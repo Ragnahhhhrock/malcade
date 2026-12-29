@@ -1,0 +1,19 @@
+name = "malcade"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "malcade.malgordon.com", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[observability]
+enabled = true
+
+# Set as a secret in the Cloudflare dashboard, never here:
+#   GA_ID  Google Analytics measurement ID (G-...). Without it, the tag is left off

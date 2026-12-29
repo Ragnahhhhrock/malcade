@@ -1,0 +1,14 @@
+@font-face{font-family:Pacifico;src:url(/fonts/pacifico.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:400;src:url(/fonts/rubik.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(/fonts/rubik-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#150d2b;color:#fff3e2;font:17px/1.55 Rubik,system-ui,sans-serif}
+.room{display:block;width:100%;height:min(68vh,56vw);min-height:260px;object-fit:cover;object-position:50% 30%}
+.in{width:min(1100px,100% - 32px);margin:auto}
+h1{font:400 clamp(44px,8vw,72px)/1.3 Pacifico,cursive;color:#ffc46b;margin:20px 0 0}
+h2{font-size:26px;font-weight:600;margin:36px 0 0}h3{font-size:18px;font-weight:600;color:#25d3ff;margin:22px 0 4px}
+.lead{font-size:20px;max-width:60ch;margin:4px 0 0}.prose p{max-width:65ch}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:0 20px}
+a{color:#fff3e2;text-decoration-color:#ff2f86;text-underline-offset:4px}a:hover{color:#ffc46b}li a{display:block;padding:9px 0}
+a:focus-visible{outline:3px solid #25d3ff;outline-offset:3px}
+footer{display:flex;gap:24px;align-items:center;padding:40px 0 32px}

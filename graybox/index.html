@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Malcade gray box</title>
+<meta name="claude:search" content="Walkable 3D gray box of a games arcade, a first-person layout mock-up. Walk between 33 plain gray cabinets, step up to one to see the playing position, open a plan view, or jump to any game from a list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#8a8a8a;color:#111;font:16px/1.4 system-ui,sans-serif;color-scheme:light;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}canvas:active{cursor:grabbing}
+button{font:600 16px/1.2 system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:#111;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid #0057d9;outline-offset:2px}button.go{background:#0057d9;color:#fff}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}#top>*{pointer-events:auto}
+#here{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;border-radius:8px;padding:12px 14px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+#here[hidden],#list[hidden],#stick[hidden]{display:none}#here b{display:block}#here span{font-size:14px;color:#444}#here button{flex:none}
+#help{position:fixed;left:12px;bottom:12px;font-size:14px;background:#ffffffd9;border-radius:6px;padding:6px 10px;margin:0;max-width:calc(100vw - 24px)}
+#list{position:fixed;top:68px;left:12px;width:min(330px,calc(100vw - 24px));max-height:calc(100% - 84px);overflow:auto;background:#fff;border-radius:8px;padding:12px}
+#list h2{font-size:15px;margin:8px 4px 4px}#list button{display:block;width:100%;text-align:left;font-weight:400;padding:0 8px}#list button:hover{background:#e8effb}
+#stick{position:fixed;left:22px;bottom:26px;width:116px;height:116px;border-radius:50%;background:#ffffff80;border:2px solid #fff;touch-action:none}#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#8a8a8a;font-size:18px}
+</style></head><body>
+<div id="load">Setting up the room…</div>
+<div id="top"><button id="plan">Plan view</button><button id="games" aria-expanded="false">Go to a game</button></div>
+<div id="list" hidden></div>
+<div id="stick" hidden><i></i></div>
+<p id="help">W A S D or arrow keys to walk. Drag to look. Click a machine to go to it.</p>
+<div id="here" hidden><div><b id="hn"></b><span id="ha"></span></div><button class="go" id="act">Step up</button></div>
+<script type="importmap">{"imports":{"three":"./lib/three.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GAMES,build} from './cabinets.js';
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer: coarse)').matches;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x8a8a8a);const C=new T.PerspectiveCamera(65,1,.05,80);C.rotation.order='YXZ';
+const O=new T.OrthographicCamera(-1,1,1,-1,.1,60);O.position.set(2.2,30,0);O.up.set(0,0,-1);O.lookAt(2.2,0,0);
+const text=(lines,bg,fg,w,h)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.max(32,512*h/w|0);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+  const step=c.height/(lines.length+.35);lines.forEach((l,i)=>{let s=step*(i?.6:.82);g.font=`700 ${s}px system-ui,sans-serif`;const m=g.measureText(l).width;if(m>480)s*=480/m;g.font=`${i?400:700} ${s}px system-ui,sans-serif`;g.fillText(l,256,step*(i+.67))});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+// Room: main hall x -16..8.6, desktop wing 8.6..20.4
+const X0=-16,X1=20.4,Z0=-10,Z1=10.6,XP=8.6,solid=[];
+const flat=c=>new T.MeshLambertMaterial({color:c});
+const slab=(w,h,d,x,y,z,c,block=1)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),flat(c));m.position.set(x,y,z);m.receiveShadow=true;S.add(m);if(block)solid.push([x-w/2,x+w/2,z-d/2,z+d/2]);return m};
+const floor=(x0,x1,c)=>{const m=new T.Mesh(new T.PlaneGeometry(x1-x0,Z1-Z0),flat(c));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0,(Z0+Z1)/2);m.receiveShadow=true;S.add(m)};
+floor(X0,XP,0xa8a8a8);floor(XP,X1,0x8f8f8f);
+const cx=(X0+X1)/2,cz=(Z0+Z1)/2,H=3.6;
+slab(X1-X0,H,.2,cx,H/2,Z0-.1,0xc9c9c9);slab(.2,H,Z1-Z0,X0-.1,H/2,cz,0xc2c2c2);slab(.2,H,Z1-Z0,X1+.1,H/2,cz,0xc2c2c2);
+slab(-6.2-X0,H,.2,(X0-6.2)/2,H/2,Z1+.1,0xc9c9c9);slab(X1+2.6,H,.2,(X1-2.6)/2,H/2,Z1+.1,0xc9c9c9);slab(3.6,.9,.2,-4.4,H-.45,Z1+.1,0xc9c9c9,0);solid.push([-7,-1,Z1,Z1+1]);
+slab(.2,H,7.6,XP,H/2,Z0+3.8,0xb8b8b8);slab(.2,H,7.6,XP,H/2,Z1-3.8,0xb8b8b8);slab(.2,.8,Z1-Z0-15.2,XP,H-.4,(Z0+Z1)/2,0xb8b8b8,0);
+const board=(l,w,h,x,y,z,ry,bg='#fff',fg='#111')=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:text(l,bg,fg,w,h)}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)};
+board(['Desktop only','Keyboard and mouse needed'],3.4,.7,XP-.12,H-.42,.3,-Math.PI/2,'#333','#fff');board(['Mobile first','Plays on phones and computers'],3.4,.7,XP+.12,H-.42,.3,Math.PI/2);board(['Mobile first','Plays on phones and computers'],4.4,.8,-4,3.0,Z0+.02,0);board(['Desktop only','Keyboard and mouse needed'],4.4,.8,14.4,3.0,Z0+.02,0,'#333','#fff');board(['Way out'],2,.45,-4.4,H-.5,Z1-.02,Math.PI);
+S.add(new T.HemisphereLight(0xffffff,0x9a9a9a,1.9));const sun=new T.DirectionalLight(0xffffff,1.7);sun.position.set(10,22,12);sun.target.position.set(2,0,0);S.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(touch?2048:4096,touch?2048:4096);Object.assign(sun.shadow.camera,{left:-24,right:24,top:18,bottom:-18,far:60});sun.shadow.normalBias=.04;sun.shadow.radius=3;
+const gm=new T.MeshLambertMaterial({vertexColors:true}),items=[],hit=[];
+const V=(a,g)=>new T.Vector3(...a).applyMatrix4(g.matrixWorld);
+for(const [slug,name,area,x,z,turn] of GAMES){const b=build(slug),g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;S.add(g);const m=new T.Mesh(b.geo,gm);m.castShadow=m.receiveShadow=true;g.add(m);g.updateMatrixWorld(true);
+  for(const s of b.signs){const q=new T.Mesh(new T.PlaneGeometry(s.w,s.h),new T.MeshBasicMaterial({map:s.k==='name'?text([name],area==='m'?'#fff':'#333',area==='m'?'#111':'#fff',s.w,s.h):text([name,'Game loads here'],'#2c2c2c','#ddd',s.w,s.h)}));q.position.set(...s.p);q.rotation.set(...s.r);g.add(q)}
+  const c=Math.abs(Math.cos(turn)),n=Math.abs(Math.sin(turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;const o={slug,name,area,g,view:V(b.view,g),look:V(b.look,g),stand:V([0,1.62,b.stand],g),box:[x-w/2,x+w/2,z-d/2,z+d/2]};solid.push(o.box);m.userData.o=o;items.push(o);hit.push(m);
+  const mk=new T.Mesh(new T.RingGeometry(.27,.32,28),new T.MeshBasicMaterial({color:0x0057d9}));mk.rotation.x=-Math.PI/2;mk.position.set(o.stand.x,.012,o.stand.z);S.add(mk)}
+R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+// Player
+const P={x:-4.4,z:9.2,yaw:0,pitch:-.04};let at=null,near=null,plan=false,glide=null,joy=[0,0];const keys=new Set,rad=.28;
+const free=(x,z)=>x>X0+rad&&x<X1-rad&&z>Z0+rad&&z<Z1-rad&&!solid.some(b=>x>b[0]-rad&&x<b[1]+rad&&z>b[2]-rad&&z<b[3]+rad);
+const face=(p,t)=>{const dx=t.x-p.x,dy=t.y-p.y,dz=t.z-p.z;return{yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))}};
+const cur=()=>({p:C.position.clone(),yaw:C.rotation.y,pitch:C.rotation.x});
+function fly(p,f,done){const a=cur();let dy=((f.yaw-a.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;glide={a,p,f,dy,t:0,len:calm?0:Math.min(1.3,.45+a.p.distanceTo(p)*.09),done}}
+function goTo(o,then){at=null;setPlan(false);const p=o.stand.clone(),f=face(p,o.look);fly(p,f,()=>{P.x=p.x;P.z=p.z;P.yaw=C.rotation.y;P.pitch=C.rotation.x;then&&then()});ui()}
+function stepUp(o){fly(o.view.clone(),face(o.view,o.look),()=>{});at=o;ui()}
+function back(){const o=at;if(!o)return;goTo(o)}
+function setPlan(v){plan=v;$('plan').textContent=v?'Back to walking':'Plan view';ui()}
+function ui(){const o=at||near,show=!!o&&!plan;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('ha').textContent=o.area==='m'?'Mobile first':'Desktop only';$('act').textContent=at?'Step away':'Step up'}$('help').hidden=plan||show&&innerWidth<1300||touch&&moved;$('stick').hidden=!touch||plan||!!at}
+let moved=false;if(touch)$('help').textContent='Use the pad to walk. Drag to look. Tap a machine to go to it.';if(touch){$('help').style.bottom='160px';$('here').style.bottom='160px'}
+$('act').onclick=()=>at?back():near&&stepUp(near);$('plan').onclick=()=>setPlan(!plan);
+const L=$('list');for(const [a,t] of [['m','Mobile first'],['d','Desktop only']]){const h=document.createElement('h2');h.textContent=t;L.append(h);for(const o of items.filter(o=>o.area===a).sort((p,q)=>p.name.localeCompare(q.name))){const b=document.createElement('button');b.textContent=o.name;b.onclick=()=>{open(false);goTo(o)};L.append(b)}}
+function open(v){L.hidden=!v;$('games').setAttribute('aria-expanded',v)}$('games').onclick=()=>open(L.hidden);
+const MV={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1};
+addEventListener('keydown',e=>{if(MV[e.code]&&!e.ctrlKey&&!e.metaKey){keys.add(e.code);e.preventDefault()}else if(e.code==='KeyE'&&!plan)$('act').click();else if(e.code==='Escape'){if(!L.hidden)open(false);else if(plan)setPlan(false);else back()}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+let drag=null;const cvs=R.domElement;cvs.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};cvs.setPointerCapture(e.pointerId);open(false)});
+cvs.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy);if(!plan&&!at&&!glide){P.yaw+=dx*.0045;P.pitch=Math.max(-1.2,Math.min(1.1,P.pitch+dy*.0045))}});
+const ray=new T.Raycaster;const end=e=>{if(!drag||e.pointerId!==drag.id)return;const tap=drag.d<8&&e.type==='pointerup';drag=null;if(!tap||at)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),plan?O:C);const h=ray.intersectObjects(hit)[0];if(h)goTo(h.object.userData.o)};cvs.addEventListener('pointerup',end);cvs.addEventListener('pointercancel',end);
+const J=$('stick'),knob=J.firstElementChild;const jm=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-58)/46,y=(e.clientY-r.top-58)/46;const l=Math.max(1,Math.hypot(x,y));joy=[x/l,y/l];knob.style.transform=`translate(${joy[0]*36}px,${joy[1]*36}px)`;moved=true};J.addEventListener('pointerdown',e=>{J.setPointerCapture(e.pointerId);jm(e)});J.addEventListener('pointermove',e=>J.hasPointerCapture(e.pointerId)&&jm(e));for(const n of['pointerup','pointercancel'])J.addEventListener(n,()=>{joy=[0,0];knob.style.transform=''});
+function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?78:65;C.updateProjectionMatrix();const w=39,h=23,a=C.aspect;let hw=w/2,hh=hw/a;if(hh<h/2+2){hh=h/2+2;hw=hh*a}O.left=-hw;O.right=hw;O.top=hh;O.bottom=-hh;O.updateProjectionMatrix()}addEventListener('resize',()=>{size();ui()});size();
+const h=self.claude?.hot;h?.snapshot?.(()=>({P:{...P}}));if(h?.data?.P)Object.assign(P,h.data.P);
+C.position.set(P.x,1.62,P.z);C.rotation.set(P.pitch,P.yaw,0);
+let last=performance.now();function step(dt){
+  if(glide){const g=glide;g.t+=dt;const u=g.len?Math.min(1,g.t/g.len):1,e=u*u*(3-2*u);C.position.lerpVectors(g.a.p,g.p,e);C.rotation.set(g.a.pitch+(g.f.pitch-g.a.pitch)*e,g.a.yaw+g.dy*e,0);if(u===1){glide=null;g.done()}}
+  else if(!at&&!plan){let f=(keys.has('KeyW')||keys.has('ArrowUp'))-(keys.has('KeyS')||keys.has('ArrowDown'))-joy[1],s=keys.has('KeyD')-keys.has('KeyA')+joy[0];P.yaw+=(keys.has('ArrowLeft')-keys.has('ArrowRight'))*dt*2;const l=Math.max(1,Math.hypot(f,s)),v=3.4*dt/l,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),dx=(-sn*f+cs*s)*v,dz=(-cs*f-sn*s)*v;if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz;C.position.set(P.x,1.62,P.z);C.rotation.set(P.pitch,P.yaw,0)}
+  if(!at){let b=null,bd=1.15;if(!glide)for(const o of items){const d=Math.hypot(o.stand.x-C.position.x,o.stand.z-C.position.z);if(d<bd){bd=d;b=o}}if(b!==near){near=b;ui()}}
+}
+function frame(n){step(Math.min(.05,(n-last)/1000));last=n;R.render(S,plan?O:C);requestAnimationFrame(frame)}
+ui();$('load').remove();requestAnimationFrame(frame);
+window.__t={items,free,P,goTo,stepUp,step,setPlan,solid,R};
+</script></body></html>
