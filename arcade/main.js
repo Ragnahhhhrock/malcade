@@ -41,7 +41,7 @@ const rings={};for(const a of['m','d']){const r=new T.InstancedMesh(new T.RingGe
 R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 let comp=null;if(!low)import('./bloom.js').then(m=>{comp=m.bloom(R,S,C);size()}).catch(()=>{});
 // ---- moving about
-const P={x:-1.4,z:5.6,yaw:0,pitch:.02},rad=.28,keys=new Set;let at=null,near=null,glide=null,joy=[0,0],inside=false,moved=false,dirty=true,full=false;
+const P={x:-1.4,z:5.6,yaw:0,pitch:innerWidth<innerHeight?-.12:.02},rad=.28,keys=new Set;let at=null,near=null,glide=null,joy=[0,0],inside=false,moved=false,dirty=true,full=false;
 const free=(x,z)=>x>X0+rad&&x<X1-rad&&z>Z0+rad&&z<Z1-rad&&!solid.some(b=>x>b[0]-rad&&x<b[1]+rad&&z>b[2]-rad&&z<b[3]+rad);
 const face=(p,t)=>{const dx=t.x-p.x,dy=t.y-p.y,dz=t.z-p.z;return{yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))}};
 function fly(p,f,done){const a={p:C.position.clone(),yaw:C.rotation.y,pitch:C.rotation.x},dy=((f.yaw-a.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;glide={a,p,f,dy,t:0,len:calm?0:Math.min(1.4,.45+a.p.distanceTo(p)*.09),done}}
