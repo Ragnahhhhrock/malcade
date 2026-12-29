@@ -27,7 +27,7 @@ export const GAMES=[
 ['crossfaderhero','Crossfader Hero','d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
 ['lanparty1998',"LAN Party '98",'d',12,6.7,PI,0xd8cdb0,0x2a4fd0,'https://lanparty1998.com/',[.325,.27,.49,.325]]
 ].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board}));
-// Narrowest page width a game lays out well at. Smaller screens show it scaled down.
-export const MIN_W={crossfaderhero:1180,lanparty1998:1000,hornetbay:1000,ranairwing:1000,flykaitak:1000,projectx15:1000,striketris:1000};
+// The page size each kind of game is laid out for. On a smaller cabinet screen the game is shown scaled down, so nothing is cut off.
+export const PAGE={m:[0,740],d:[1240,790]};
 // The only games that may ask for a camera or microphone
 export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone'};

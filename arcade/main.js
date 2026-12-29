@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {GAMES,MIN_W,ASKS} from './games.js';
+import {GAMES,PAGE,ASKS} from './games.js';
 import {build} from './cabinets.js';
 import {room,X0,X1,Z0,Z1} from './room.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=!matchMedia('(any-pointer: fine)').matches;
@@ -47,7 +47,7 @@ const face=(p,t)=>{const dx=t.x-p.x,dy=t.y-p.y,dz=t.z-p.z;return{yaw:Math.atan2(
 function fly(p,f,done){const a={p:C.position.clone(),yaw:C.rotation.y,pitch:C.rotation.x},dy=((f.yaw-a.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;glide={a,p,f,dy,t:0,len:calm?0:Math.min(1.4,.45+a.p.distanceTo(p)*.09),done}}
 function goTo(o,then){const p=o.stand.clone(),f=face(p,o.look);fly(p,f,()=>{P.x=p.x;P.z=p.z;P.yaw=C.rotation.y;P.pitch=C.rotation.x;near=o;ui();then?.()});ui()}
 // Square on to the screen, so the live game lines up with the glass exactly
-function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h/(h*.74),s.w/(h*C.aspect*.9)),e=new T.Euler(s.tilt,o.turn,0,'YXZ');return{p:s.c.clone().add(new T.Vector3(0,0,d).applyEuler(e)),f:{yaw:o.turn,pitch:s.tilt}}}
+function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h/(h*Math.min(.84,1-136/innerHeight)),s.w/(h*C.aspect*.9)),e=new T.Euler(s.tilt,o.turn,0,'YXZ');return{p:s.c.clone().add(new T.Vector3(0,0,d).applyEuler(e)),f:{yaw:o.turn,pitch:s.tilt}}}
 function rect(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=C.position.distanceTo(s.c),k=innerHeight/(h*d),w=s.w*k,t=s.h*k;return[(innerWidth-w)/2,(innerHeight-t)/2,w,t]}
 // ---- playing
 let frame=null,slow=0;
@@ -62,7 +62,7 @@ function load(o){say(`Loading ${o.name}…`);frame=document.createElement('ifram
 function say(t,link,btn){const p=document.createElement('p');p.textContent=t;const n=[p];if(link){const a=document.createElement('a');a.textContent=link[0];a.href=link[1];a.target='_blank';a.rel='noopener';n.push(a)}if(btn){const b=document.createElement('button');b.textContent=btn[0];b.onclick=btn[1];n.push(b)}$('msg').replaceChildren(...n)}
 function wall(o){say(`${o.name} is desktop only. It needs a keyboard and mouse, so come back to it on a computer.`,null,['Try it anyway',()=>load(o)])}
 function place(){if(!at)return;const b=$('bar').offsetHeight,[x,y,w,h]=full?[0,b,innerWidth,innerHeight-b]:rect(at),t=$('tube');Object.assign(t.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});t.classList.toggle('glass',!full);
-  if(frame){const m=touch?0:MIN_W[at.slug]||0,k=Math.min(1,w/Math.max(w,m));Object.assign(frame.style,{width:w/k+'px',height:h/k+'px',transform:k<1?`scale(${k})`:''})}$('full').textContent=full?'Back to the cabinet':'Fill the window'}
+  if(frame){const[pw,ph]=touch?[0,0]:PAGE[at.area],k=Math.min(1,w/Math.max(w,pw),h/Math.max(h,ph));Object.assign(frame.style,{width:w/k+'px',height:h/k+'px',transform:k<1?`scale(${k})`:''})}$('full').textContent=full?'Back to the cabinet':'Fill the window'}
 function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;if(!nav)history.replaceState(null,'',location.pathname+location.search);cvs.focus({preventScroll:true});goTo(o)}
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
 addEventListener('popstate',()=>{if(at)back(1);else{const o=by[location.hash.slice(1)];if(o){enter();goTo(o)}}});
