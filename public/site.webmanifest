@@ -1,7 +1,7 @@
 {
  "name": "Malcade",
  "short_name": "Malcade",
- "description": "A 3D arcade you can walk around, where every one of Mal Gordon's 33 browser games gets its own cabinet. Opening soon. The games are free to play now.",
+ "description": "Walk around a 3D arcade where 25 of Mal Gordon's browser games each have their own cabinet. Step up to a machine and play.",
  "start_url": "/",
  "display": "browser",
  "background_color": "#150d2b",
