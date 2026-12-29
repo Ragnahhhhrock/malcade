@@ -6,13 +6,17 @@
     "dev": "wrangler dev",
     "test": "node --test",
     "graybox": "node graybox/check.mjs",
-    "render": "node design/render.mjs 1200x630 1920x1080"
+    "render": "node design/render.mjs 1200x630 1920x1080",
+    "build": "node arcade/build.mjs",
+    "check": "node arcade/check.mjs"
   },
   "devDependencies": {
     "@fontsource/pacifico": "^5.0.0",
     "@fontsource/rubik": "^5.0.0",
     "playwright-core": "^1.50.0",
     "three": "0.170.0",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "esbuild": "0.28.2",
+    "sharp": "0.35.5"
   }
 }

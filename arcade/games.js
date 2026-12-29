@@ -1,0 +1,33 @@
+// slug, name, area (m = mobile first, d = desktop only), x, z, turn, body colour, accent, address, title box in the artwork [x0,y0,x1,y1], lettering colour if the artwork doesn't show the name, and its board colour
+const PI=Math.PI,Q=PI/2;
+export const GAMES=[
+['bellhop','Bellhop','m',-14.2,-9.2,0,0x5a86b8,0xffb347,'https://bellhop.30products30days.com/',[.02,.28,.54,.6]],
+['moonpaw','Moonpaw','m',-13,-9.2,0,0x3b1f86,0xffc34d,'https://moonpaw.30products30days.com/',[.01,.36,.53,.63]],
+['sketchbound','Sketchbound','m',-11.8,-9.2,0,0xd9bd97,0xd8472f,'https://sketchbound.30products30days.com/',[0,.2,.58,.6]],
+['typerush','Type Rush','m',-9.8,-9.2,0,0xf2bf12,0x8f6bff,'https://typerush.30products30days.com/',[.33,.2,.67,.58]],
+['bubblebauble','Bubble Bauble','m',-7.8,-9.2,0,0x16245c,0xe0263c,'https://bubblebauble.com/',[.04,.19,.35,.66]],
+['tinselpatrol','Tinsel Patrol','m',-5.4,-9.2,0,0x7a2418,0x2f8f4a,'https://tinselpatrol.com/',[.36,.36,.63,.58],'#ffe9c9',0x0f3b22],
+['stuckinline','Stuck in Line','m',-1.6,-9.2,0,0x2a2f45,0xffc83d,'https://stuckinline.com/',[.03,.16,.49,.62],'#ffc83d',0x12141f],
+['sugarbrickroad','Sugar Brick Road','m',1.4,-8.9,0,0xff6fa8,0x8fd9ff,'https://sugarbrickroad.com/',[.075,.41,.475,.76]],
+['outbackrun','Outback Run','m',-14.2,-5,Q,0xc8141c,0xffb52e,'https://outbackrun.com/',[.22,.08,.78,.62]],
+['handbrakehero','Handbrake Hero','m',-14.2,-1.6,Q,0x1747c9,0xffd21f,'https://handbrakehero.com/',[.02,.1,.7,.53]],
+['kestrelstrike','Kestrel Strike','m',-13.8,3.4,Q,0x142238,0x20f0e0,'https://kestrelstrike.30products30days.com/',[.03,.09,.62,.41]],
+['jingleflip','Jingle Flip','m',-7.7,-3,0,0xb8121f,0xffd86b,'https://jingleflip.com/',[.04,.24,.41,.655]],
+['baublesmash','Bauble Smash','m',-9.9,-3,0,0x0f5a38,0xe0263c,'https://baublesmash.com/',[.05,.27,.63,.76]],
+['pumpkinsmash','Pumpkin Smash','m',-5.4,-3,0,0x3a1766,0xff7a14,'https://pumpkinsmash.me/',[.31,.17,.67,.31]],
+['santaputt','Santa Putt','m',2.8,1.4,0,0xc3202c,0x2f9c4c,'https://santaputt.com/',[.05,.21,.44,.67]],
+['findbarry','Find Barry','m',-7.4,2.6,0,0x4fa05a,0xffd24a,'https://findbarry.30products30days.com/',[.05,.2,.47,.66]],
+['breakdancehero','Breakdance Hero','m',5.4,-7.9,0,0x25104a,0x22d8ff,'https://breakdancehero.com/',[.06,.22,.6,.58]],
+['sausagesizzlehero','Sausage Sizzle Hero','m',7.3,3.8,-Q,0xb5161c,0x1f7a48,'https://sausagesizzlehero.com/',[.05,.26,.42,.84]],
+['hornetbay','Hornet Bay','d',10.6,-7.6,0,0x7d8c9e,0x1f4f9a,'https://www.hornetbay.com/',[.04,.18,.63,.41]],
+['ranairwing','Ran Air Wing','d',14.4,-7.6,0,0xc9ced2,0xd8a51f,'https://ranairwing.com/',[.07,.22,.66,.42]],
+['projectx15','Project X-15','d',18,-7.4,0,0x17181d,0x6fe08a,'https://projectx15.com/',[.05,.3,.65,.53]],
+['flykaitak','Fly Kai Tak','d',18,-1.8,-Q,0xeef1ef,0x0d7a4e,'https://flykaitak.com/',[.04,.36,.46,.51]],
+['striketris','StrikeTris','d',19.4,1.4,-Q,0x15182a,0xffcf33,'https://striketris.com/',[.05,.23,.58,.42]],
+['crossfaderhero','Crossfader Hero','d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
+['lanparty1998',"LAN Party '98",'d',12,6.7,PI,0xd8cdb0,0x2a4fd0,'https://lanparty1998.com/',[.325,.27,.49,.325]]
+].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board}));
+// Narrowest page width a game lays out well at. Smaller screens show it scaled down.
+export const MIN_W={crossfaderhero:1180,lanparty1998:1000,hornetbay:1000,ranairwing:1000,flykaitak:1000,projectx15:1000,striketris:1000};
+// The only games that may ask for a camera or microphone
+export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone'};
