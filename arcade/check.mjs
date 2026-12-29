@@ -20,6 +20,7 @@ else{await shot(what+'1-start');console.log(await p.evaluate(()=>{const t=__t,{i
  await p.click('#act');await p.waitForTimeout(2500);await shot(what+'5-play');
  if(!phone){await p.click('#full');await shot(what+'6-full')}
  await p.click('#away');await p.waitForTimeout(800);console.log('hash after',await p.evaluate(()=>location.hash+'|'+!!__t.at+'|'+document.querySelectorAll('iframe').length));
+ if(!phone){const x=()=>p.evaluate(()=>[__t.P.x,__t.P.z].map(v=>+v.toFixed(2)).join()),a=await x();await p.keyboard.down('KeyS');await p.waitForTimeout(700);await p.keyboard.up('KeyS');console.log('walks after a game',a,await x())}
  await go(18,1);await p.waitForTimeout(2000);await shot(what+'7-desktop-only');await p.goBack();await p.waitForTimeout(500);console.log('back leaves',await p.evaluate(()=>!__t.at));
  await go(11,1);await p.waitForTimeout(2000);await shot(what+'8-pinball')}
 await b.close();s.close();
