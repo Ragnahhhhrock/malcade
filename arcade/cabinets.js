@@ -260,9 +260,9 @@ const speaker=(k,x,y,z,w,h)=>{k.box('trim',w,h,.34,x,y,z);const n=Math.max(2,Mat
 const board=(k,w,y,z,d=.3)=>{const h=.31;return k.box('acc',w,h+.03,d,0,y,z).sign(w*.95,h*.88,0,y,z+d/2+.006)};
 const TET=[[0x25d3ff,[[0,0],[0,1],[0,2],[0,3]]],[0xffd23f,[[0,0],[1,0],[0,1],[1,1]]],[0xff7a1a,[[0,0],[1,0],[2,0],[2,1]]],[0xb04dff,[[0,0],[1,0],[2,0],[1,1]]],[0x4be36a,[[0,0],[1,0],[1,1],[2,1]]],[0xff3850,[[0,1],[1,1],[1,0],[2,0]]]];
 const B={
- bellhop:k=>up(k,k=>{one('acc')(k);k.cyl('trim',.1,.02,.24,1.99,-.05).ball(0xffc34d,.085,.24,2.0,-.05,[1,.8,1]).ball('metal',.016,.24,2.075,-.05)}),
- moonpaw:k=>up(k,k=>{one(0x151020)(k);k.ring(glow(0xfff0c0,1.6),.1,-.2,2.12,-.05,[0,0,0],.2);for(const s of[-1,1])k.front(0x151020,[[-.07,0],[.07,0],[s*.02,.14]],.05,.2+s*.1,1.98,-.05)}),
- sketchbound:k=>up(k,k=>{one('red')(k);k.cyl(0xf0b323,.035,.5,.1,2.03,-.02,[0,0,Q]).cyl(0xf4d9b0,.035,.09,-.195,2.03,-.02,[0,0,Q],.004).cyl('red',.036,.06,.37,2.03,-.02,[0,0,Q])}),
+ bellhop:k=>up(k,k=>{one('acc')(k);k.cyl('trim',.1,.02,.24,2.41,-.05).ball(0xffc34d,.085,.24,2.42,-.05,[1,.8,1]).ball('metal',.016,.24,2.495,-.05)},{scr:[.56,.933],e:.42}),
+ moonpaw:k=>up(k,k=>{one(0x151020)(k);k.ring(glow(0xfff0c0,1.6),.1,-.2,2.54,-.05,[0,0,0],.2);for(const s of[-1,1])k.front(0x151020,[[-.07,0],[.07,0],[s*.02,.14]],.05,.2+s*.1,2.4,-.05)},{scr:[.56,.933],e:.42}),
+ sketchbound:k=>up(k,k=>{one('red')(k);k.cyl(0xf0b323,.035,.5,.1,2.45,-.02,[0,0,Q]).cyl(0xf4d9b0,.035,.09,-.195,2.45,-.02,[0,0,Q],.004).cyl('red',.036,.06,.37,2.45,-.02,[0,0,Q])},{scr:[.56,.933],e:.42}),
  tinselpatrol:k=>{const v=up(k,k.rig?k=>k.push('treat',0x5dff9a,-.1,1.045,.36,.046).go(.2,1.045,.36).tool([.52,1.2,.36],k=>k.ball('red',.05,.52,1.2,.36,[1,1.25,.55]).ball('red',.022,.472,1.19,.36).cyl('white',.042,.045,.52,1.13,.36)):one('red')),x=.95;
   for(let r=0;r<8;r++)for(let i=0;i<4;i++){const o=r%2?.1:0,xx=x-.4+i*.2+o;if(xx>x+.36||r<4&&Math.abs(xx-x)<.24)continue;k.box([0x9b3b28,0x86301f,0xab4a31][(r*3+i)%3],.185,.12,.36,xx+.02,.07+r*.135,-.15)}
   k.box(0x6a2a1c,.78,1.08,.3,x,.54,-.2).box(0x0c0808,.5,.5,.03,x,.28,-.035).box('wood',.98,.08,.5,x,1.16,-.13);
@@ -277,12 +277,14 @@ const B={
  outbackrun:k=>racer(k,{base:0x5f636e,more(k){k.box(0xffd23f,.3,.3,.02,.5,2.52,-.4,[0,0,PI/4]).box('trim',.24,.24,.022,.5,2.52,-.399,[0,0,PI/4]).box(0xffd23f,.21,.21,.026,.5,2.52,-.398,[0,0,PI/4]).cyl('metal',.015,.2,.5,2.38,-.42)}}),
  handbrakehero:k=>racer(k,{hand:1,rim:'white',stripe:0xffd21f,base:0x2b3040,tower:1,more(k){k.box('trim',1.3,.05,.08,0,2.38,-.4);for(const x of[-.45,-.15,.15,.45])k.cyl('trim',.095,.08,x,2.46,-.4,[Q,0,0]).cyl(glow(0xfff0c0,1.5),.076,.086,x,2.46,-.397,[Q,0,0]);k.box('white',.16,.02,.5,-.22,.945,.98,[-.15,0,0]).box('white',.16,.02,.5,.22,.945,.98,[-.15,0,0])}}),
 // a stand-up racer: a wheel, a brake button and a row of rally lamps
- tiltrally:k=>up(k,k=>{const W=0xfff3cf;k.part('tail',[0,1.1,.2],k=>{for(const s of[-1,1])k.box(glow(0xff0606,1.5),.034,.4,.02,s*.462,1.36,.142,[-.23,0,0])});
+ tiltrally:k=>up(k,k=>{const W=0xfff3cf;k.part('tail',[0,1.1,.2],k=>{for(const s of[-1,1])k.box(glow(0xff0606,1.5),.05,.42,.02,s*.4,1.42,.098,[-.23,0,0])});
+  // a chequered strip each side of the tall screen, over the brake lights
+  for(const s of[-1,1])for(let i=0;i<10;i++)for(let j=0;j<2;j++){const y=1.665+i*.042;k.box((i+j)%2?'white':'trim',.042,.042,.008,s*(.379+j*.042),y,.05-(y-1.58)*.234,[-.23,0,0])}
   // the wheel stands off the front on its column, brake to the right of it
   k.cyl('trim',.045,.24,0,1.0,.47,[1.0,0,0]).box('trim',.22,.14,.14,0,.98,.42,[.3,0,0]).wheel(.165,0,1.05,.57,-.62)
    .push('brake',0xff2a20,.34,1.05,.36,.05).go(-.34,1.05,.36,.036);
-  k.box('trim',.98,.05,.08,0,2.02,.1);for(const x of[-.36,-.12,.12,.36])k.cyl('trim',.095,.08,x,2.1,.1,[Q,0,0]).cyl(glow(W,1.7),.076,.086,x,2.1,.105,[Q,0,0]);
-  for(const s of[-1,1])k.box('acc',.012,.1,.76,s*.538,.1,.02)},{w:1,scr:[.88,.568]}),
+  k.box('trim',.98,.05,.08,0,2.44,.1);for(const x of[-.36,-.12,.12,.36])k.cyl('trim',.095,.08,x,2.52,.1,[Q,0,0]).cyl(glow(W,1.7),.076,.086,x,2.52,.105,[Q,0,0]);
+  for(const s of[-1,1])k.box('acc',.012,.1,.76,s*.538,.1,.02)},{w:1,scr:[.58,.967],e:.42}),
 // a skate ramp to stand on, with a board you ride
  kickflipcity:k=>{const ramp=[[-1.1,0],[.55,0],[.55,.03],...[...Array(9)].map((_,i)=>{const a=i/8*Q;return[.45-Math.sin(a)*1.0,.03+(1-Math.cos(a))*.95]}),[-1.1,.98]];
   k.box(0xd9cdb8,2.3,.12,2.5,0,.06,.2).box('acc',2.34,.05,2.54,0,.03,.2);for(const s of[-1,1])k.side(0x7cc4d8,ramp.map(([z,y])=>[z,y+.12]),.32,s*.94).tube('metal',[s*.78,1.12,-.6],[s*1.1,1.12,-.6],.028);

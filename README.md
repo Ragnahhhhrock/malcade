@@ -24,7 +24,7 @@ Tabla Hero's drum head is `arcade/drum.js`. Kickflip City's board is a `deck` co
 
 Vehicle games mix four kinds of cabinet, all in `cabinets.js`: `plane` (a sit-in cockpit shaped after the 1987 deluxe motion cabinets: Ran Air Wing, Hornet Bay), `jet` (a small aircraft you sit in: Fly Kai Tak, Project X-15), `racer` (a moving car shaped after the 1986 deluxe cabinets: Outback Run, Handbrake Hero) and `up` with `w:1` (fixed stand-up machines with no motion: Tilt Rally with a wheel, Kestrel Strike with an 8-way stick). Each game sets its own colours and extras. `node arcade/check-look.mjs <slug>` takes pictures of a machine from all round.
 
-Sugar Brick Road sits in `mouth`, a giant open mouth with the screen in its throat. Its Camera button starts the game's own face control: turn your head to steer, open your mouth to chomp. Press it again to go back to the stick. Kestrel Strike and Kickflip City run in their mobile layouts on tall screens.
+Sugar Brick Road sits in `mouth`, a giant open mouth with the screen in its throat. Its Camera button starts the game's own face control: turn your head to steer, open your mouth to chomp. Press it again to go back to the stick. Kestrel Strike, Kickflip City, Tilt Rally, Bellhop, Moonpaw and Sketchbound run in their mobile layouts on tall screens.
 
 Lights: machines listed in `MARQUEE` (`cabinets.js`) have bulbs chasing round their name board. While you play, Start flashes until you press it, every lit button flares when pressed, and the brake lights on the three car machines follow the brake (`lights` in `machine.js`). `node arcade/check-lights.mjs <slug>` checks them.
 
