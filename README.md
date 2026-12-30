@@ -45,7 +45,7 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 
 - `src/play.js` serves the games read-only under `/g/<slug>/`, so the cabinet can reach their controls. The games' own sites are not changed, and scores and visit counts are not sent. A game's text hook must match its live page: if a game changes, check its machine again.
 - `arcade/machine.js` has each machine's controls, seat position, CRT glass and hydraulics. `public/bridge.js` runs inside the game.
-- `arcade/floor.js` runs the idle machines: demo loops on the nearest screens, blinking lamps, and sound that grows as you walk closer (the Background sound button turns it off, also while playing, and the choice is remembered). The loops are `public/attract/<slug>.mp4` and `.mp3`. A machine without them shows its artwork and stays quiet.
+- `arcade/floor.js` runs the idle machines: demo loops on the nearest screens, blinking lamps, and sound that grows as you walk closer (the Background sound button turns it off, also while playing, and the choice is remembered). On a touch screen the room is silent while you play, because a phone may stop the game's sound when anything else plays, and `public/bridge.js` starts a game's sound again if the phone stopped it. The loops are `public/attract/<slug>.mp4` and `.mp3`. A machine without them shows its artwork and stays quiet.
 - `arcade/attract.mjs video|sound <port> <slug>` records a loop from a local copy of the game (`GAMES=<folder of repos>`, `BUILT=<folder of built games>`).
 - `arcade/check-machines.mjs <slug> [phone]` plays a machine in headless Chrome. `CONTROLS=1` works every control and lists what the game received. `arcade/check-floor.mjs` walks the room.
 

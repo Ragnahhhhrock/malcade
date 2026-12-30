@@ -134,7 +134,7 @@ export class Machine{
     const e=Math.exp(-dt*3.2);c.sx=(c.sx||0)*e;c.sy=(c.sy||0)*e;c.kick=to(c.kick||0,c.is?1:0,14);const k=c.kick*(1+Math.sin(this.t*70))*.5,p=c.p,s=this.parts.sled;
     p.position.set(c.rest.x+x*.095,c.rest.y,c.rest.z+y*.06+k*.012);if(s)s.position.x=c.rest.x+x*.095;p.rotation.set(-Math.tanh(c.sy*.002)*.35+k*.03,-Math.tanh(c.sx*.0022)*.7,0,'YXZ')}
   glassAt(x,y){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),this.C);const h=r.intersectObject(this.glass)[0];if(h)this.tip=h.uv;return h&&this.glass.visible?[((h.uv.x-.5)/FIT+.5)*this.d.page[0],((.5-h.uv.y)/FIT+.5)*this.d.page[1]]:null}
-  down(e){if(this.lock){this.look2(e);return true}const c=this.pick(e.clientX,e.clientY);tags.className='dim';if(c){const h={c,x:e.clientX,y:e.clientY,v:Array.isArray(c.v)?[...c.v]:c.v};this.ptrs.set(e.pointerId,h);if(c.slide)this.take();if(c.t==='press'||c.t==='shift')this.press(c,true);else{c.hand=h.v;c.held++;if(c.t==='sling')this.sling(c,0,0,'down')}return true}
+  down(e){try{this.w?.__cabWake?.()}catch{/* the game has left the page */}if(this.lock){this.look2(e);return true}const c=this.pick(e.clientX,e.clientY);tags.className='dim';if(c){const h={c,x:e.clientX,y:e.clientY,v:Array.isArray(c.v)?[...c.v]:c.v};this.ptrs.set(e.pointerId,h);if(c.slide)this.take();if(c.t==='press'||c.t==='shift')this.press(c,true);else{c.hand=h.v;c.held++;if(c.t==='sling')this.sling(c,0,0,'down')}return true}
     if(this.slate?.down(e)){this.ptrs.set(e.pointerId,{slate:1});return true}
     if(this.drum?.down(e)){this.ptrs.set(e.pointerId,{drum:1});return true}
     if(this.smash?.down(e)){this.ptrs.set(e.pointerId,{smash:1});return true}

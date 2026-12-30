@@ -24,7 +24,17 @@
   const know = (m) => { if (!own.has(m)) own.set(m, { v: V.get.call(m), m: U.get.call(m) }); return own.get(m); };
   Object.defineProperty(HTMLMediaElement.prototype, 'volume', { ...V, get() { return know(this).v; }, set(v) { if (!(v >= 0 && v <= 1)) { V.set.call(this, v); return; } know(this).v = v; if (wired.has(this)) V.set.call(this, v); else lvl(this); } });
   Object.defineProperty(HTMLMediaElement.prototype, 'muted', { ...U, get() { return know(this).m; }, set(m) { know(this).m = !!m; if (wired.has(this)) U.set.call(this, !!m); else lvl(this); } });
-  const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { know(this); lvl(this); return play.call(this); };
+  // Phones can stop a game's sound when something else starts to play. Unless the game stopped it, start it again: at once, and on the next touch
+  const ctxs = new Set, media = new Set, M = HTMLMediaElement.prototype, seen = () => !document.hidden;
+  const wake = window.__cabWake = () => { if (!seen()) return; for (const c of ctxs) { if (c.state === 'closed') ctxs.delete(c); else if (c.state !== 'running' && !c.__rest) c.resume().catch(() => {}); } for (const m of media) if (m.paused && !m.ended && m.currentSrc) play.call(m).catch(() => {}); else if (!m.paused) m.__tries = 0; };
+  document.addEventListener('visibilitychange', () => setTimeout(wake, 200));
+  const play = M.play, stop = M.pause, load = M.load;
+  M.play = function () { know(this); lvl(this); if (!this.__heard) { this.__heard = 1; this.addEventListener('pause', () => { if (media.has(this) && (this.__tries = (this.__tries || 0) + 1) < 6) setTimeout(wake, 150 * this.__tries); }); this.addEventListener('ended', () => media.delete(this)); }
+    const r = play.call(this); r?.then(() => { if (!this.paused) media.add(this); }, () => {}); return r; };
+  M.pause = function () { media.delete(this); return stop.call(this); }; M.load = function () { media.delete(this); return load.call(this); };
+  for (const n of ['AudioContext', 'webkitAudioContext']) { const C = window[n]; if (!C || C.__cab) continue;
+    const K = class extends C { constructor(...a) { super(...a); ctxs.add(this); let ran = 0; this.addEventListener('statechange', () => { if (this.state === 'running') ran = 1; else if (ran && !this.__rest) setTimeout(wake, 150); }); } suspend() { this.__rest = true; return super.suspend(); } resume() { this.__rest = false; return super.resume(); } };
+    K.__cab = 1; window[n] = K; }
   addEventListener('play', (e) => { if (e.target instanceof HTMLMediaElement) { know(e.target); lvl(e.target); } }, true);
   if (window.AudioNode) {
     const mix = new WeakMap, con = AudioNode.prototype.connect, dis = AudioNode.prototype.disconnect;

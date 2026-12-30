@@ -75,7 +75,7 @@ function stepUp(o){if(at)return;if(o.give)return o.press();fl.own(o);if(o.m&&!(t
   $('pn').textContent=o.name;$('new').href=o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
   fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(o.tab)say(`${o.name} opens in its own tab.`,['Play '+o.name,o.url]);else if(touch&&o.area==='d')wall(o);else load(o)})}
 // A working machine: sit at it, and the game runs on its own screen
-function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();went(o);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=$('hush').hidden=false;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
+function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();went(o);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=false;$('hush').hidden=touch;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
   const f0=C.fov;m.look=look;fly(c.p,{yaw:e.y,pitch:e.x},()=>{if(at!==o)return;volume(o,volOf(o));$('vol').hidden=false;C.fov=c.fov;C.updateProjectionMatrix();$('play').hidden=false;$('play').className='cab';$('tube').hidden=true;$('note').textContent=`Loading ${o.name}…`;m.loaded=()=>{$('note').textContent=''};m.enter()});glide.fov=[f0,c.fov]}
 // Each machine keeps its own volume. The slider is squared, which sounds even to the ear
 const volOf=o=>{try{const v=localStorage.getItem('vol:'+o.slug);return v===null?100:+v}catch{return 100}};
