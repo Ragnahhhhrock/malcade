@@ -41,4 +41,4 @@ export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root),shad
     if(G.demo){const k=G.t%18;shade(.1);if(k<11){logo(220,92);text(LINE,W/2,290,28,ICE,'center')}else{shade(.4);table(G,190)}if(blink(G.t,1))text('PRESS START',W/2,H-130,46,AMB,'center')}
     if(G.fade){x.fillStyle=`rgba(4,10,28,${Math.min(1,G.fade*1.4)})`;x.fillRect(0,0,W,H)}}}
 // what the missions read to say how far you have got
-const goalOf=G=>({tank:G.tank,gates:G.gates,got:G.got,hits:G.hits,watch:G.watch,left:()=>G.targets.filter(t=>!t.dead).length});
+const goalOf=G=>({tank:G.tank,gates:G.gates,got:G.got,hits:G.hits,hp:G.targets[0]?.hp??0,watch:G.watch,left:()=>G.targets.filter(t=>!t.dead).length});

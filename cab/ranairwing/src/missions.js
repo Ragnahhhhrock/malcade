@@ -24,7 +24,7 @@ export const MISSIONS=[
 {name:'FLEET AIR DEFENCE',line:'Two bogeys are circling the ship',hint:'Yellow: missile. Red: gun',ac:'a4',start:'cat',arm:'aim',land:1,fuel:105,sea:.45,sky:DUSK,
   setup(g){for(let i=0;i<2;i++)g.orbit(g.target('a4x',{tag:'BOGEY '+(i+1),air:1,r:9,hp:8}),0,-500,1500+i*450,280+i*110,140,i?3.6:1.2,60)},tick:g=>g.left()===0,goal:g=>`BOGEYS ${2-g.left()} OF 2`},
 {name:'MARITIME STRIKE',line:'Sink the enemy ship. Keep turning: she shoots back',hint:'Yellow button: bomb',ac:'a4',start:'cat',arm:'bomb',land:1,fuel:115,sea:.45,sky:OCEAN,
-  setup(g){g.target('big',{tag:'ENEMY SHIP',x:300,z:-5200,h:1.2,r:40,hp:8,flak:1,upd(t,dt){t.x-=Math.sin(t.h)*9*dt;t.z-=Math.cos(t.h)*9*dt}})},tick:g=>g.left()===0,goal:g=>`HITS ${Math.min(2,Math.ceil((8-(g.targets[0]?.hp??0))/4))} OF 2`},
+  setup(g){g.target('big',{tag:'ENEMY SHIP',x:300,z:-5200,h:1.2,r:40,hp:8,flak:1,upd(t,dt){t.x-=Math.sin(t.h)*9*dt;t.z-=Math.cos(t.h)*9*dt}})},tick:g=>g.left()===0,goal:g=>`HITS ${Math.min(2,Math.ceil((8-(g.hp))/4))} OF 2`},
 {name:'THE DISABLED MERCHANTMAN',date:'25 May 1977',line:'Somewhere in the haze a ship needs help. Fly past each contact',hint:'Stay low and pass close',ac:'s2',start:'air',land:1,fuel:120,sea:.35,sky:GULF,
   setup(g){const s=[[-500,-3100],[900,-4300],[-900,-5400]],k=1+(Math.random()*2|0);s.forEach(([x,z],i)=>{const m=i===k?'big':['supply','perth','derwent'][i];g.target(m,{tag:'CONTACT',x,z,h:rnd(0,6),r:45,hp:1e9,find:i===k?2:1,who:i===k?'THAT IS HER!':{supply:'HMAS SUPPLY',perth:'HMAS PERTH',derwent:'HMAS DERWENT'}[m]})});g.from(0,140,-1300)},
   tick:g=>g.found,goal:g=>'FIND THE MERCHANT SHIP'},
