@@ -2,10 +2,38 @@
 import * as T from 'three';
 const L=['ArrowLeft','KeyA'],R=['ArrowRight','KeyD'],U=['ArrowUp','KeyW'],D=['ArrowDown','KeyS'];
 const START={n:'start',t:'press',keys:['Enter','Digit1'],r:.075,tag:'Start',key:'Enter',down:[0,-.015,0]};
+const NAME_OF=k=>[].concat(k)[0].replace(/^Key|^Digit/,'');
+const hit=(n,tag,k,send,o={})=>({n,t:'press',keys:[].concat(k),send,r:.06,tag,key:NAME_OF(k),down:[0,-.012,0],...o});
+const UPR={eye:[0,1.63,.98],look:[0,1.245,.14],fov:56,tall:{eye:[0,1.68,1.16],look:[0,1.24,.14],fov:66}};
+const stick=o=>({n:'stick',t:'stick',keys:[L,R,U,D],r:.11,tag:'Stick',key:'arrows',at:[0,.17,0],...o});
+const flown={eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[0,1.66,1.02],look:[0,1.12,-.5],fov:78},ride:'plane'},dash=a=>a.map(([tag,k,o],i)=>({n:'p'+i,t:'press',keys:[k],send:k,r:.06,tag,key:NAME_OF(k),down:[0,-.01,-.012],...o}));
+const lever=o=>({n:'throttle',t:'lever',keys:[['Equal','PageUp','NumpadAdd'],['Minus','PageDown','NumpadSubtract']],set:'thr',from:'thr',r:.13,tag:'Throttle',key:'+ −',at:[0,.18,0],...o});
+const rudder=(a,b,o)=>[{n:'rudl',t:'pedal',keys:[a],send:a,r:.1,tag:'Rudder',key:'Q',at:[0,-.12,.05],...o},{n:'rudr',t:'pedal',keys:[b],send:b,r:.1,tag:'Rudder',key:'E',at:[0,-.12,.05],...o}];
+const ENTER={...START,keys:['Enter']};
+const jump=(tag)=>({page:[640,480],...UPR,start:['.primary'],controls:[hit('jump',tag,['Space','ArrowUp'],'Space',{r:.1}),START]});
+const WH={page:[780,560],eye:[0,1.66,.6],look:[0,1.2,-.33],fov:56,tall:{eye:[0,1.72,.8],look:[0,1.18,-.33],fov:68}};
 const pad=(i,k,e,tag)=>({n:'pad'+i,t:'press',keys:k,send:e,r:.27,tag,key:tag,down:[0,-.012,0]});
 // page: the size the game is laid out at. eye/look: the player's head (tall: for phones held upright).
 // Controls: t is how it moves, keys work it from a keyboard, `set` is the game's own input, `send` a key the game reads.
 export const DEF={
+bellhop:jump('Jump'),moonpaw:jump('Jump'),sketchbound:jump('Jump'),
+typerush:{page:[640,480],...UPR,tall:{...UPR.tall,fov:78},start:['#next','#again','#begin','#play'],controls:[...[0,1,2,3].map(i=>hit('k'+i,String(i+1),'Digit'+(i+1),'Digit'+(i+1),{r:.07})),START]},
+tinselpatrol:{page:[440,594],rig:2,eye:[.05,1.66,1.02],look:[.05,1.275,.12],fov:54,tall:{eye:[.05,1.7,1.14],look:[.05,1.29,.12],fov:66},start:['#nameBtn','#resume','#again','#play'],controls:[{n:'tool',t:'tool',gap:.07,tag:'Swipe the cats away'},hit('treat','Treat','Space',null,{click:'#treat',r:.07}),START]},
+stuckinline:{page:[800,637],eye:[0,1.5,.62],look:[0,1.13,-.2],fov:56,tall:{eye:[0,1.58,.8],look:[0,1.1,-.2],fov:66},start:['#rejoin'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],rep:90,tag:'Look and walk'}),hit('find','Find me','KeyF',null,{click:'#find'}),hit('front','Front','KeyG',null,{click:'#tofront'}),START]},
+sugarbrickroad:{page:[1000,720],eye:[0,1.52,.52],look:[0,1.2,-.4],fov:68,tall:{eye:[0,1.6,.82],look:[0,1.12,-.4],fov:80},start:['#pResume','#oAgain','#bTouch'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],tag:'Turn'}),hit('chomp','Chomp','Space','Space',{r:.08}),START]},
+handbrakehero:{page:[930,600],eye:[0,1.5,.8],look:[0,1.09,-.8],fov:62,tall:{eye:[.03,1.62,1.35],look:[.03,1.12,-.8],fov:76},ride:'car',start:['#card button.go','#go'],controls:[{n:'wheel',t:'turn',keys:[L,R],set:'steer',r:.23,tag:'Steer',key:'← →'},{n:'gas',t:'pedal',keys:U,set:'gas',r:.1,tag:'Gas',key:'↑',at:[0,-.18,.09]},{n:'brake',t:'pedal',keys:D,set:'brake',r:.09,tag:'Brake',key:'↓',at:[0,-.18,.09]},{n:'shift',t:'pedal',pull:.7,keys:['Space','ShiftLeft'],set:'hand',r:.13,tag:'Handbrake',key:'Space',at:[0,.38,0]},START]},
+kestrelstrike:{page:[960,643],...flown,start:['#start','#winGo','#contB','#again','#toB','#resume'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],r:.15,at:[0,.27,0]}),...dash([['Gun','Space'],['Bomb','KeyB'],['Nuke','KeyN'],['Pause','KeyP']]),START]},
+hornetbay:{page:[1120,750],...flown,start:'cab',controls:[stick({set:['r','p'],r:.15,at:[0,.27,0]}),lever(),...rudder('Comma','Period',{key:''}),...dash([['Fire','Space'],['Gear','KeyG'],['Hook','KeyH'],['Brakes','KeyB'],['Weapon','Tab']]),ENTER]},
+projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[stick({pad:[0,1],r:.15,at:[0,.27,0]}),lever({set:null,from:null,pad:'thr',v0:1}),...rudder('KeyQ','KeyE'),...dash([['Drop','Space'],['Light','KeyI'],['Cut','KeyO'],['Gear','KeyL'],['View','KeyC']]),START]},
+flykaitak:{page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
+baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[{n:'tool',t:'tool',gap:.1,tilt:.5,tag:'Swing the mallet'},{...START,down:[0,0,-.015]}]},
+pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[{n:'tool',t:'tool',gap:.1,tilt:.5,tag:'Swing the mallet'},{...START,down:[0,0,-.015]}]},
+santaputt:{page:[1000,614],eye:[0,1.7,.75],look:[0,1.0,-1.6],fov:50,tall:{eye:[0,1.7,.95],look:[0,1.0,-1.6],fov:74},start:['#subBtn','#playBtn'],controls:[{n:'putter',t:'sling',keys:['Space',L,R],r:.16,tag:'Pull back, aim, let go',key:'Space + ← →',at:[0,-.05,0]},START]},
+findbarry:{page:[840,623],eye:[0,1.36,.52],look:[0,.76,.08],fov:62,tall:{eye:[0,1.5,.5],look:[0,.76,.1],fov:70},start:['[data-act=go]','.primary'],controls:[{n:'tool',t:'tool',gap:.012,flat:1,tag:'Tap Barry'},{n:'ball',t:'ball',keys:[L,R,U,D],r:.09,tag:'Look about',key:'arrows'},START]},
+sausagesizzlehero:{page:[440,762],eye:[0,1.6,.86],look:[0,1.42,-.3],fov:64,tall:{eye:[0,1.64,1.0],look:[0,1.38,-.3],fov:86},start:['#resume','dialog[open] .red','.red'],controls:[{n:'tool',t:'tool',gap:.02,tilt:.35,tag:'Tongs'},hit('onion','Onion','KeyO','KeyO',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),hit('add','Snag','Space','Space',{r:.06}),hit('sauce','Sauce','KeyS','KeyS',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),START]},
+striketris:{page:[960,720],...UPR,fps:1,start:['#resume','#startBtn'],controls:[stick({keys:[['KeyA'],['KeyD'],['KeyW'],['KeyS']],out:['KeyA','KeyD','KeyW','KeyS'],tag:'Move',key:'WASD'}),{n:'gun',t:'gun',r:.09,tag:'Click the screen to aim',key:'mouse',at:[0,.18,.05]},hit('jump','Jump','Space','Space',{r:.045}),hit('reload','Reload','KeyR','KeyR',{r:.045}),hit('block','Block','KeyG','KeyG',{r:.045}),{...ENTER,r:.04}]},
+crossfaderhero:{page:[1240,790],eye:[0,1.78,.98],look:[0,1.32,-.2],fov:58,tall:{eye:[0,1.9,1.35],look:[0,1.28,-.1],fov:88},start:'cab',controls:[{n:'pa',t:'spin',keys:['KeyZ'],send:'KeyZ',r:.24,tag:'Deck A: hold',key:'Z'},{n:'pb',t:'spin',keys:['KeyM'],send:'KeyM',r:.24,tag:'Deck B: hold',key:'M'},hit('ga','Play','KeyX','KeyX',{spin:'pa',r:.05}),hit('gb','Play','Comma','Comma',{spin:'pb',key:',',r:.05}),{n:'fader',t:'slide',keys:[['ArrowLeft'],['ArrowRight']],out:['ArrowLeft','ArrowRight'],r:.09,tag:'Crossfader',key:'← →'},ENTER]},
+lanparty1998:{page:[1000,750],eye:[0,1.24,.72],look:[0,.98,.05],fov:52,tall:{eye:[0,1.34,.98],look:[0,.96,.05],fov:64},start:['#enter-btn'],controls:[{n:'mouse',t:'mimic'},{n:'board',t:'typing'},{...START,tag:'Use',r:.05,down:[0,0,-.01]}]},
 outbackrun:{page:[930,600],eye:[0,1.5,.8],look:[0,1.09,-.8],fov:62,tall:{eye:[.03,1.62,1.35],look:[.03,1.12,-.8],fov:76},ride:'car',start:['#btn-initials-ok','#btn-map-continue','#btn-continue','#btn-hs-retry','#btn-start'],controls:[
   {n:'wheel',t:'turn',keys:[L,R],set:'steerTarget',r:.23,tag:'Steer',key:'← →',at:[0,.0,0]},{n:'gas',t:'pedal',keys:U,set:'gas',r:.1,tag:'Gas',key:'↑',at:[0,-.18,.09]},{n:'brake',t:'pedal',keys:D,set:'brake',r:.09,tag:'Brake',key:'↓',at:[0,-.18,.09]},
   {n:'shift',t:'shift',keys:['ShiftLeft','ShiftRight'],send:'ShiftLeft',r:.1,tag:'Gear',key:'Shift',at:[0,.24,0]},START]},
@@ -16,9 +44,9 @@ ranairwing:{page:[960,643],eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[
 jingleflip:{page:[400,750],eye:[0,2.02,1.12],look:[0,.93,.16],fov:58,tall:{eye:[0,2.05,1.1],look:[0,.95,.14],fov:76},start:['#playBtn'],controls:[
   {n:'fl',t:'press',keys:['ArrowLeft','KeyZ','KeyA'],send:'ArrowLeft',r:.13,tag:'Left flipper',key:'←',down:[.02,0,0],at:[-.02,.03,0]},{n:'fr',t:'press',keys:['ArrowRight','Slash','KeyD'],send:'ArrowRight',r:.13,tag:'Right flipper',key:'→',down:[-.02,0,0],at:[.02,.03,0]},
   {n:'plunger',t:'plunger',keys:['Space','ArrowDown'],send:'Space',r:.12,tag:'Plunger',key:'Space',at:[0,.05,.1]},START]},
-breakdancehero:{page:[900,604],eye:[0,2.2,2.05],look:[0,.86,-.5],fov:64,tall:{eye:[0,2.5,2.2],look:[0,.8,-.35],fov:86},start:['#again','#r','#play'],controls:[
+breakdancehero:{page:[414,718],eye:[0,1.95,1.36],look:[0,.83,-.55],fov:73,tall:{eye:[0,2.05,1.45],look:[0,.95,-.5],fov:76},start:['#again','#r','#play'],controls:[
   pad(0,L,'ArrowLeft','←'),pad(1,D,'ArrowDown','↓'),pad(2,U,'ArrowUp','↑'),pad(3,R,'ArrowRight','→'),START]},
-bubblebauble:{page:[440,594],rig:2,eye:[0,1.64,.98],look:[0,1.32,.12],fov:50,tall:{eye:[.05,1.7,1.14],look:[.05,1.29,.12],fov:66},start:['#resume','#next','#play','#retry','#back'],controls:[
+bubblebauble:{page:[440,594],rig:2,eye:[.05,1.66,1.02],look:[.05,1.275,.12],fov:54,tall:{eye:[.05,1.7,1.14],look:[.05,1.29,.12],fov:66},start:['#resume','#next','#play','#retry','#back'],controls:[
   {n:'cannon',t:'aim',keys:[L,R],set:'aim',r:.12,tag:'Aim',key:'← →',at:[0,.12,-.05]},{n:'fire',t:'press',keys:['Space'],send:'Space',r:.07,tag:'Fire',key:'Space',down:[0,-.012,0]},{...START,r:.055}]}};
 const NAME={Space:' ',ShiftLeft:'Shift',Enter:'Enter'},keyName=c=>NAME[c]||(c.startsWith('Key')?c[3].toLowerCase():c);
 const VERT='varying vec2 vS;void main(){vS=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -40,28 +68,28 @@ void main(){vec2 c=vS*2.-1.;float old=step(look,1.5)*step(.5,look),any=step(.5,l
  a=mix(1.,a,lit);vec3 fl=vec3(.85,.95,1.)*lit*(1.-smoothstep(.55,1.,on))*1.4;
  a=clamp(mix(1.,a,e),0.,1.);gl_FragColor=vec4((glare+tri*(1.-a)+fl)*e,a);}`;
 const FIT=.95; // tubes leave a dark border round the picture, so nothing hides behind the curved edge
-let layer,tags;
+const AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);let layer,tags;
 export class Machine{
   constructor(d,o){Object.assign(this,{d,...o,on:0,open:false,ptrs:new Map,frame:null,pose:{x:0,z:0,y:0},vel:{x:0,z:0,y:0},want:{x:0,z:0,y:0},last:{},t:0,look:1,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches});
-    this.controls=d.controls.map(c=>{const p=o.parts[c.n];return{...c,p,rest:p.position.clone(),q:p.quaternion.clone(),turn:p.userData.axis,held:0,v:c.t==='stick'?[0,0]:0,aim:0,sent:undefined,at:c.at||[0,0,0],down:c.down}});
+    this.controls=d.controls.map(c=>{const p=o.parts[c.n];return{...c,p,rest:p.position.clone(),q:p.quaternion.clone(),turn:p.userData.axis,held:0,v:c.t==='stick'?[0,0]:c.v0||0,aim:0,sent:undefined,at:c.at||[0,0,0],down:c.down,show:!['mimic','typing'].includes(c.t),grab:!['tool','mimic','typing'].includes(c.t)}});
     const s=o.screen,m=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,blending:T.NoBlending,uniforms:{t:{value:0},on:{value:0},look:{value:1},asp:{value:s.w/s.h},calm:{value:this.motion?1:0}}});
     this.glass=new T.Mesh(new T.PlaneGeometry(s.w,s.h),m);this.glass.position.set(...s.p);this.glass.rotation.set(...s.r);this.glass.translateZ(.004);this.glass.visible=false;this.glass.renderOrder=5;this.cab.add(this.glass)}
   seat(asp){const d=this.d,v=asp<1&&d.tall?d.tall:d,y=this.lift;return{eye:new T.Vector3(v.eye[0],v.eye[1]+y,v.eye[2]),look:new T.Vector3(v.look[0],v.look[1]+y,v.look[2]),fov:v.fov}}
-  enter(){this.open=true;if(this.parts.seat)this.parts.seat.visible=false;/* you are sitting in it */this.on=0;this.keys=new Set;this.lastG=null;
+  enter(){this.wake?.();this.open=true;if(this.parts.seat)this.parts.seat.visible=false;/* you are sitting in it */this.on=0;this.keys=new Set;this.lastG=null;
     if(!layer){layer=document.createElement('div');layer.id='crt';document.body.prepend(layer);tags=document.createElement('div');tags.id='tags';document.body.append(tags)}
-    const f=this.frame=document.createElement('iframe');f.title=this.name;f.allow='autoplay; gamepad; fullscreen';f.tabIndex=-1;f.style.width=this.d.page[0]+'px';f.style.height=this.d.page[1]+'px';f.src=`/g/${this.slug}/`;
+    const f=this.frame=document.createElement('iframe');f.title=this.name;f.allow='autoplay; gamepad; fullscreen; clipboard-write; accelerometer; gyroscope'+(this.asks?'; '+this.asks:'');f.tabIndex=-1;f.style.width=this.d.page[0]+'px';f.style.height=this.d.page[1]+'px';f.src=`/g/${this.slug}/`;
     f.onload=()=>{if(f!==this.frame)return;this.w=f.contentWindow;this.ready=true;this.glass.visible=true;f.classList.add('on');this.loaded?.()};layer.replaceChildren(f);
-    window.__cabKey=e=>this.key(e,e.type==='keydown');
-    tags.replaceChildren(...this.controls.map(c=>{const t=c.el=document.createElement('span');t.innerHTML='<b></b><kbd></kbd>';t.firstChild.textContent=c.tag===c.key?'':c.tag;t.lastChild.textContent=this.touch?'':c.key;if(this.touch&&c.tag===c.key)t.firstChild.textContent=c.tag;return t}));tags.hidden=false;tags.className='';this.fade=setTimeout(()=>tags.className='dim',14000)}
-  leave(){this.open=this.ready=false;if(this.parts.seat)this.parts.seat.visible=true;clearTimeout(this.fade);this.frame?.remove();this.frame=this.w=null;this.glass.visible=false;delete window.__cabKey;this.ptrs.clear();if(tags)tags.hidden=true;for(const c of this.controls){c.held=0;c.v=c.t==='stick'?[0,0]:0;c.sent=undefined;this.show(c)}for(const k of['x','y','z'])this.pose[k]=this.vel[k]=this.want[k]=0;this.move()}
+    window.__cabLock=()=>{if(!this.d.fps||this.touch)return false;this.cvs.requestPointerLock();return true};window.__cabUnlock=()=>document.exitPointerLock();window.__cabKey=e=>this.key(e,e.type==='keydown');
+    tags.replaceChildren(...this.controls.filter(c=>c.show).map(c=>{const t=c.el=document.createElement('span');t.innerHTML='<b></b><kbd></kbd>';t.firstChild.textContent=c.tag===c.key?'':c.tag;t.lastChild.textContent=this.touch?'':c.key||'';if(this.touch&&c.tag===c.key)t.firstChild.textContent=c.tag;return t}));tags.hidden=false;tags.className='';this.fade=setTimeout(()=>tags.className='dim',14000)}
+  leave(){if(document.pointerLockElement)document.exitPointerLock();this.tip=null;this.open=this.ready=false;if(this.parts.seat)this.parts.seat.visible=true;clearTimeout(this.fade);this.frame?.remove();this.frame=this.w=null;this.glass.visible=false;delete window.__cabKey;this.ptrs.clear();if(tags)tags.hidden=true;for(const c of this.controls){c.held=0;c.v=c.t==='stick'?[0,0]:c.v0||0;c.sent=undefined;c.on=c.going=c.is=false;c.dirs=null;c.pull=0;c.drag=null;this.show(c)}this.rest?.();for(const k of['x','y','z'])this.pose[k]=this.vel[k]=this.want[k]=0;this.move()}
   get game(){try{return this.w?.__cab}catch{return null}}
   // ---- to the game
   send(code,down){const w=this.w;if(!w)return;const t=w.document.activeElement||w.document.body,e=new w.KeyboardEvent(down?'keydown':'keyup',{key:keyName(code),code,bubbles:true,cancelable:true});t.dispatchEvent(e)}
-  start(){const w=this.w;if(!w)return;if(this.d.start==='cab')return this.game?.start();
-    for(const s of this.d.start){const b=w.document.querySelector(s);if(b&&b.getClientRects().length&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})){b.click();return}}}
+  start(){const w=this.w;if(!w)return;if(this.d.start==='cab')return this.game?.start();const tap=()=>{this.send('Enter',true);this.send('Enter',false)};
+    for(const s of this.d.start){const b=w.document.querySelector(s);if(b&&b.getClientRects().length&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})){b.click();return}}tap()}
   out(c){const g=this.game,v=c.t==='stick'?c.v.map(n=>+n.toFixed(3)):+c.v.toFixed(3),s=String(v);if(s===c.sent)return;const was=c.sent;c.sent=s;if(was===undefined&&!+c.v)return;
     if(c.t==='stick')c.set.forEach((n,i)=>g?.set(n,v[i]));else if(c.set)g?.set(c.set,v);}
-  press(c,down){c.held+=down?1:-1;if(c.held<0)c.held=0;const now=c.held>0;if(now===!!c.is)return;c.is=now;if(c.n==='start'){if(now)this.start()}else if(c.send)this.send(c.send,now);if(now&&navigator.vibrate&&this.touch)navigator.vibrate(8)}
+  press(c,down){c.held+=down?1:-1;if(c.held<0)c.held=0;const now=c.held>0;if(now===!!c.is)return;c.is=now;if(c.n==='start'){if(now)this.start()}else if(c.send)this.send(c.send,now);if(now&&c.click)this.w?.document.querySelector(c.click)?.click();if(now&&c.spin){const p=this.controls.find(q=>q.n===c.spin);p.going=!p.going}if(now&&navigator.vibrate&&this.touch)navigator.vibrate(8)}
   // ---- keyboard. Returns true when the key belongs to the cabinet
   key(e,down){if(!this.open||e.ctrlKey||e.metaKey||e.altKey||e.code==='Escape'&&!down)return false;const k=e.code;if(k==='Escape')return this.esc(),true;
     if(down===this.keys.has(k))return this.uses(k);down?this.keys.add(k):this.keys.delete(k);
@@ -70,33 +98,43 @@ export class Machine{
   uses(k){return this.controls.some(c=>c.keys.flat().includes(k))}
   drop(){for(const k of[...this.keys||[]])this.key({code:k},false);for(const id of[...this.ptrs.keys()])this.up({pointerId:id})}
   // ---- hands on the machine
+  tapAt(k,g,held){return this.point(k,g,{},held)}
   spot(c){return new T.Vector3(...c.at).applyQuaternion(c.q).add(c.rest).applyMatrix4(this.cab.matrixWorld)}
   px(c){const p=this.spot(c),d=p.distanceTo(this.C.position),s=p.clone().project(this.C),k=innerHeight/2/Math.tan(this.C.fov*Math.PI/360);return[(s.x+1)/2*innerWidth,(1-s.y)/2*innerHeight,Math.max(c.r*k/d,this.touch?30:16)]}
-  pick(x,y){let b=null,m=1;for(const c of this.controls){const[a,d,r]=this.px(c),q=Math.hypot(x-a,y-d)/r;if(q<m){m=q;b=c}}return b}
-  glassAt(x,y){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),this.C);const h=r.intersectObject(this.glass)[0];return h&&this.glass.visible?[((h.uv.x-.5)/FIT+.5)*this.d.page[0],((.5-h.uv.y)/FIT+.5)*this.d.page[1]]:null}
-  down(e){const c=this.pick(e.clientX,e.clientY);tags.className='dim';if(c){const h={c,x:e.clientX,y:e.clientY,v:c.t==='stick'?[...c.v]:c.v};this.ptrs.set(e.pointerId,h);if(c.t==='press'||c.t==='shift')this.press(c,true);else{c.hand=h.v;c.held++}return true}
-    const g=this.glassAt(e.clientX,e.clientY);if(g&&this.ready){const el=this.point('down',g,e);this.ptrs.set(e.pointerId,{g,el,s:g,e});return true}return false}
-  moveTo(e){const h=this.ptrs.get(e.pointerId);if(!h){if(e.pointerType==='mouse'){const c=this.pick(e.clientX,e.clientY),g=!c&&this.glassAt(e.clientX,e.clientY);if(g&&this.ready)this.point('move',g,e);return c?'grab':g?this.cursor||'default':'default'}return}
+  mid(){const s=this.screen,p=new T.Vector3(0,-s.h*.44,0).applyEuler(new T.Euler(...s.r)).add(new T.Vector3(...s.p)).applyMatrix4(this.cab.matrixWorld).project(this.C);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]}
+  pick(x,y){let b=null,m=1;for(const c of this.controls){if(!c.grab)continue;const[a,d,r]=this.px(c),q=Math.hypot(x-a,y-d)/r;if(q<m){m=q;b=c}}return b}
+  get lock(){return document.pointerLockElement===this.cvs}
+  look2(e,k){const w=this.w,d=w.document,t=d.pointerLockElement||d.body,o={bubbles:true,cancelable:true,view:w,movementX:e.movementX,movementY:e.movementY,button:e.button<0?0:e.button,buttons:e.buttons,clientX:this.d.page[0]/2,clientY:this.d.page[1]/2};t.dispatchEvent(new w.MouseEvent('mouse'+k,o));const g=this.controls.find(c=>c.t==='gun');if(g){if(k==='move'){g.sx=(g.sx||0)+e.movementX;g.sy=(g.sy||0)+e.movementY}else g.is=k==='down'}}
+  glassAt(x,y){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),this.C);const h=r.intersectObject(this.glass)[0];if(h)this.tip=h.uv;return h&&this.glass.visible?[((h.uv.x-.5)/FIT+.5)*this.d.page[0],((.5-h.uv.y)/FIT+.5)*this.d.page[1]]:null}
+  down(e){if(this.lock){this.look2(e,'down');return true}const c=this.pick(e.clientX,e.clientY);tags.className='dim';if(c){const h={c,x:e.clientX,y:e.clientY,v:c.t==='stick'?[...c.v]:c.v};this.ptrs.set(e.pointerId,h);if(c.t==='press'||c.t==='shift')this.press(c,true);else{c.hand=h.v;c.held++;if(c.t==='sling')this.sling(c,0,0,'down')}return true}
+    const g=this.glassAt(e.clientX,e.clientY);if(g&&this.ready){const T0=this.controls.find(c=>c.t==='tool');if(T0)T0.whack=1;const el=this.point('down',g,e);this.ptrs.set(e.pointerId,{g,el,s:g,e});return true}return false}
+  moveTo(e){if(this.lock){this.look2(e,'move');return}const h=this.ptrs.get(e.pointerId);if(!h){if(e.pointerType==='mouse'){const c=this.pick(e.clientX,e.clientY),g=!c&&this.glassAt(e.clientX,e.clientY);if(!g)this.tip=null;if(g&&this.ready)this.point('move',g,e);return c?'grab':g?this.cursor||'default':'default'}return}
     if(h.g){const g=this.glassAt(e.clientX,e.clientY);if(g){if(h.scroll||e.pointerType!=='mouse'&&Math.abs(g[1]-h.s[1])>14&&this.scroller(h.el)){h.scroll=this.scroller(h.el);h.scroll?.scrollBy(0,h.g[1]-g[1])}else this.point('move',g,e,h.el);h.g=g}return'default'}
     const c=h.c,dx=(e.clientX-h.x)/innerHeight,dy=(e.clientY-h.y)/innerHeight,cl=n=>Math.max(-1,Math.min(1,n));
-    if(c.t==='turn')c.hand=cl(h.v+dx*4.2);else if(c.t==='aim')c.hand=cl(h.v+dx*4);else if(c.t==='stick')c.hand=[cl(h.v[0]+dx*5),cl(h.v[1]+dy*5)];else if(c.t==='lever')c.hand=Math.max(0,Math.min(1,h.v-dy*4));else if(c.t==='plunger')c.hand=Math.max(0,Math.min(1,dy*6));return'grabbing'}
-  up(e){const h=this.ptrs.get(e.pointerId);if(!h)return;this.ptrs.delete(e.pointerId);if(h.g){if(h.scroll)return;this.point('up',h.g,h.e,h.el);return}const c=h.c;if(c.t==='press'||c.t==='shift')this.press(c,false);else c.held=Math.max(0,c.held-1)}
+    if(c.t==='turn')c.hand=cl(h.v+dx*4.2);else if(c.t==='aim')c.hand=cl(h.v+dx*4);else if(c.t==='stick')c.hand=[cl(h.v[0]+dx*5),cl(h.v[1]+dy*5)];else if(c.t==='lever')c.hand=Math.max(0,Math.min(1,h.v-dy*4));else if(c.t==='slide')c.hand=cl(h.v+dx*5);else if(c.t==='ball'){this.roll(c,(e.clientX-(h.lx??h.x))/innerHeight*1400,(e.clientY-(h.ly??h.y))/innerHeight*1400);h.lx=e.clientX;h.ly=e.clientY}else if(c.t==='spin')c.turned=dx*6;else if(c.t==='sling')this.sling(c,dx*620,dy*620,'move');else if(c.t==='plunger')c.hand=Math.max(0,Math.min(1,dy*6));return'grabbing'}
+  up(e){if(this.lock){this.look2(e,'up');return}const h=this.ptrs.get(e.pointerId);if(!h)return;this.ptrs.delete(e.pointerId);if(h.g){if(e.pointerType==='touch')this.tip=null;if(h.scroll)return;this.point('up',h.g,h.e,h.el);return}const c=h.c;if(c.t==='sling')this.sling(c,0,0,'up');if(c.t==='ball')this.loose(c);if(c.t==='press'||c.t==='shift')this.press(c,false);else c.held=Math.max(0,c.held-1)}
+  roll(c,dx,dy){const[W,H]=this.d.page;c.spin=[dx,dy];if(!this.ready)return;c.wait=[(c.wait?.[0]||0)+dx,(c.wait?.[1]||0)+dy];if(!c.drag){if(Math.hypot(...c.wait)<14)return;c.drag=[W/2,H/2];c.el=this.tapAt('down',c.drag)}
+    c.drag=[c.drag[0]-c.wait[0],c.drag[1]-c.wait[1]];c.wait=[0,0];this.tapAt('move',c.drag,c.el);if(c.drag[0]<40||c.drag[0]>W-40||c.drag[1]<40||c.drag[1]>H-40)this.loose(c)}
+  loose(c){if(c.drag)this.tapAt('up',c.drag,c.el);c.drag=null;c.wait=null}
+  sling(c,x,y,k){const[W,H]=this.d.page,l=Math.hypot(x,y),m=l>130?130/l:1,g=[W/2+x*m,H/2+y*m];if(!this.ready)return;if(k==='down'){c.drag=[W/2,H/2];c.el=this.tapAt('down',c.drag);return}if(!c.drag)return;if(k==='move'){c.drag=g;c.pull=Math.min(1,l/130);c.dir=x/130;this.tapAt('move',g,c.el)}else{this.tapAt('up',c.drag,c.el);c.drag=null;c.swing=c.pull;c.pull=0;c.dir=0}}
   scroller(el){for(let n=el;n&&n.nodeType===1;n=n.parentElement){const o=this.w.getComputedStyle(n).overflowY;if(n.scrollHeight>n.clientHeight+4&&/auto|scroll/.test(o))return n}const r=this.w.document.scrollingElement;return r&&r.scrollHeight>r.clientHeight+4?r:null}
   wheelAt(e){const g=this.glassAt(e.clientX,e.clientY);if(!g||!this.ready)return;const el=this.w.document.elementFromPoint(...g),E=this.w.WheelEvent;if(el?.dispatchEvent(new E('wheel',{deltaY:e.deltaY,clientX:g[0],clientY:g[1],bubbles:true,cancelable:true})))this.scroller(el)?.scrollBy(0,e.deltaY)}
   // A finger or mouse on the glass becomes the same event inside the game
   point(k,g,e,held){const w=this.w,x=Math.max(0,Math.min(this.d.page[0]-1,g[0])),y=Math.max(0,Math.min(this.d.page[1]-1,g[1])),el=w.document.elementFromPoint(x,y)||w.document.body,to=held||el;
-    const o={clientX:x,clientY:y,screenX:x,screenY:y,bubbles:true,cancelable:true,composed:true,view:w,button:k==='move'?-1:0,buttons:k==='up'||k==='move'&&!held?0:1,pointerId:1,pointerType:'mouse',isPrimary:true};
-    to.dispatchEvent(new w.PointerEvent('pointer'+k,o));to.dispatchEvent(new w.MouseEvent('mouse'+k,{...o,button:0}));
+    const o={clientX:x,clientY:y,screenX:x,screenY:y,bubbles:true,cancelable:true,composed:true,view:w,button:k==='move'?-1:e.button===2?2:0,buttons:k==='up'||k==='move'&&!held?0:e.button===2?2:1,movementX:this.lp?x-this.lp[0]:0,movementY:this.lp?y-this.lp[1]:0,pointerId:1,pointerType:'mouse',isPrimary:true};
+    this.lp=[x,y];to.dispatchEvent(new w.PointerEvent('pointer'+k,o));to.dispatchEvent(new w.MouseEvent('mouse'+k,{...o,button:o.button<0?0:o.button}));
+    if(el.type==='range'&&(k==='down'||held===el)&&k!=='up'){const r=el.getBoundingClientRect(),lo=+(el.min||0),hi=+(el.max||100);el.value=lo+(hi-lo)*Math.max(0,Math.min(1,(x-r.left)/r.width));el.dispatchEvent(new w.Event('input',{bubbles:true}));el.dispatchEvent(new w.Event('change',{bubbles:true}));return el}
+    if(e.button===2){if(k==='up')el.dispatchEvent(new w.MouseEvent('contextmenu',{...o,button:2}));return el}
     if(k==='move')this.cursor=w.getComputedStyle(el).cursor;
-    if(k==='up'&&(el===held||held?.contains(el))){const a=el.closest('a[href]');if(a&&new URL(a.href).origin!==location.origin){window.open(a.href,'_blank','noopener');return el}if(el.matches('input,textarea,select'))el.focus();el.click()}return el}
+    if(k==='up'&&(el===held||held?.contains(el))){const a=el.closest('a[href]');if(a&&new URL(a.href).origin!==location.origin){window.open(a.href,'_blank','noopener');return el}if(el.matches('input,textarea,select'))el.focus();else this.cvs?.focus({preventScroll:true});el.click();const n=performance.now();if(this.lc&&this.lc.el===el&&n-this.lc.t<400){el.dispatchEvent(new w.MouseEvent('dblclick',{...o,detail:2}));this.lc=null}else this.lc={el,t:n}}return el}
   // ---- each frame
   show(c){const p=c.p,v=c.v;if(c.t==='turn')p.quaternion.setFromAxisAngle(new T.Vector3(...c.turn).normalize(),-v*1.9).multiply(c.q);
-    else if(c.t==='aim')p.rotation.z=-v*.8;else if(c.t==='stick')p.rotation.set(v[1]*.32,0,-v[0]*.36);else if(c.t==='lever')p.rotation.x=.5-v;else if(c.t==='pedal')p.rotation.x=-v*.38;else if(c.t==='plunger')p.position.z=c.rest.z+v*.1;else if(c.t==='shift')p.rotation.x=.24-v*.48;
+    else if(c.t==='aim')p.rotation.z=-v*.8;else if(c.t==='stick'){if(c.yoke){p.rotation.z=-v[0]*.9;p.position.z=c.rest.z+v[1]*.07}else p.rotation.set(v[1]*.32,0,-v[0]*.36)}else if(c.t==='lever')p.rotation.x=.5-v;else if(c.t==='pedal')p.rotation.x=c.pull&&c.t==='pedal'?v*c.pull*.6:-v*.38;else if(c.t==='slide')p.position.x=c.rest.x+v*.1;else if(c.t==='sling')p.rotation.set((c.pull||0)*-.55+(c.swing||0)*.5,0,(c.dir||0)*-.3);else if(c.t==='mimic'){if(this.tip)p.position.set(c.rest.x+(this.tip.x-.5)*.09,c.rest.y,c.rest.z-(this.tip.y-.5)*.07)}else if(c.t==='typing')p.position.y=c.rest.y-v*.006;else if(['tool','ball','spin','gun'].includes(c.t));else if(c.t==='plunger')p.position.z=c.rest.z+v*.1;else if(c.t==='shift')p.rotation.x=.24-v*.48;
     else p.position.set(c.rest.x+c.down[0]*v,c.rest.y+c.down[1]*v,c.rest.z+c.down[2]*v)}
   pads(){const g=[...navigator.getGamepads?.()||[]].find(Boolean);if(!g)return;const b=i=>g.buttons[i]?.pressed,ax=i=>Math.abs(g.axes[i]||0)>.12?g.axes[i]:0;
-    for(const c of this.controls){const n=c.n;if(c.t==='turn'||c.t==='aim')c.stick=c.t==='turn'?ax(0):0,c.nudge=c.t==='aim'?ax(0):0;else if(c.t==='stick')c.stick=[ax(0),ax(1)];else if(n==='gas')c.stick=g.buttons[7]?.value||(b(0)?1:0);else if(n==='brake')c.stick=g.buttons[6]?.value||(b(1)?1:0);
-      else if(c.t==='press'||c.t==='shift'){const on={start:b(9),fl:b(4)||b(14),fr:b(5)||b(15),fire:b(0),shift:b(2)||b(5),pad0:b(14)||b(2),pad1:b(13)||b(0),pad2:b(12)||b(3),pad3:b(15)||b(1),p0:b(0)}[n];if(!!on!==!!c.gp){c.gp=!!on;this.press(c,!!on)}}else if(c.t==='plunger')c.stick=b(0)?1:0}}
-  update(dt){this.t+=dt;const u=this.glass.material.uniforms;u.t.value=this.t;u.look.value=this.look;if(this.ready&&this.on<1){this.on=this.motion?Math.min(1,this.on+dt*1.5):1;u.on.value=this.on}
+    for(const c of this.controls){const n=c.n;if(c.t==='turn'||c.t==='aim')c.stick=c.t==='turn'?ax(0):0,c.nudge=c.t==='aim'?ax(0):0;else if(c.t==='stick')c.stick=[ax(0),ax(1)];else if(c.t==='slide')c.nudge=ax(0);else if(n==='gas')c.stick=g.buttons[7]?.value||(b(0)?1:0);else if(n==='brake')c.stick=g.buttons[6]?.value||(b(1)?1:0);
+      else if(c.t==='press'||c.t==='shift'){const on={start:b(9),fl:b(4)||b(14),fr:b(5)||b(15),fire:b(0),shift:b(2)||b(5),pad0:b(14)||b(2),pad1:b(13)||b(0),pad2:b(12)||b(3),pad3:b(15)||b(1),p0:b(0),jump:b(0),chomp:b(0),add:b(0),find:b(0),treat:b(0),k0:b(14)||b(2),k1:b(13)||b(0),k2:b(15)||b(1),k3:b(12)||b(3),onion:b(2),sauce:b(1),reload:b(2),block:b(3),front:b(1),p1:b(1),p2:b(2),p3:b(3),p4:b(8),ga:b(4),gb:b(5)}[n];if(!!on!==!!c.gp){c.gp=!!on;this.press(c,!!on)}}else if(c.t==='plunger')c.stick=b(0)?1:0}}
+  update(dt){this.t+=dt;this.dt=dt;const u=this.glass.material.uniforms;u.t.value=this.t;u.look.value=this.look;if(this.ready&&this.on<1){this.on=this.motion?Math.min(1,this.on+dt*1.5):1;u.on.value=this.on}
     this.pads();const K=k=>k.some(x=>this.keys.has(x)),g=this.state=this.game?.get?.();
     for(const c of this.controls){const hand=[...this.ptrs.values()].some(h=>h.c===c),to=(a,b,r)=>a+Math.max(-r*dt,Math.min(r*dt,b-a));
       if(c.t==='turn')c.v=to(c.v,hand?c.hand:c.stick||K(c.keys[1])-K(c.keys[0]),hand?14:6);
@@ -105,10 +143,26 @@ export class Machine{
       else if(c.t==='lever'){const k=K(c.keys[0])-K(c.keys[1]);if(hand)c.v=c.hand;else if(k)c.v=Math.max(0,Math.min(1,c.v+k*dt*.7));else if(g&&c.from){c.v=to(c.v,g[c.from]??c.v,2);c.sent=String(+c.v.toFixed(3));}}
       else if(c.t==='pedal')c.v=to(c.v,hand||K(c.keys)?1:c.stick||0,9);
       else if(c.t==='plunger'){c.v=to(c.v,hand?c.hand:K(c.keys)||c.stick?1:0,hand?20:c.is?1.4:9);const pull=hand?c.hand>.12:K(c.keys)||!!c.stick;if(pull!==!!c.is){c.is=pull;this.send(c.send,pull)}}
+      else if(c.t==='slide')c.v=hand?c.hand:Math.max(-1,Math.min(1,c.v+(K(c.keys[1])-K(c.keys[0])+(c.nudge||0))*dt*1.4));
+      else if(c.t==='ball'){const x=K(c.keys[1])-K(c.keys[0]),y=K(c.keys[3])-K(c.keys[2]);if(x||y){c.kb=1;this.roll(c,x*dt*620,y*dt*620)}else if(c.kb){c.kb=0;this.loose(c)}if(c.spin){c.p.rotateOnWorldAxis(AX,c.spin[1]*.006);c.p.rotateOnWorldAxis(AZ,-c.spin[0]*.006);c.spin=null}}
+      else if(c.t==='spin'){const on=hand||K(c.keys);if(on!==!!c.is){c.is=on;this.send(c.send,on)}if(hand&&c.turned!==undefined){c.p.rotation.y+=c.turned-(c.was||0);c.was=c.turned}else{c.was=0;c.turned=undefined;if(c.going&&!on)c.p.rotation.y-=dt*3.5}}
+      else if(c.t==='sling'){const h=K(['Space']);c.ang=Math.max(-3.1,Math.min(3.1,(c.ang||0)+(K(c.keys[2])-K(c.keys[1]))*dt*1.3));if(h&&!hand){if(!c.kb){c.kb=.12;this.sling(c,0,0,'down')}c.kb=Math.min(1,c.kb+dt*.75);this.sling(c,-Math.sin(c.ang)*c.kb*130,Math.cos(c.ang)*c.kb*130,'move')}else if(c.kb){c.kb=0;this.sling(c,0,0,'up')}c.swing=(c.swing||0)*Math.exp(-dt*7)}
+      else if(c.t==='tool')this.wield(c,dt);else if(c.t==='typing')c.v=to(c.v,this.keys.size?1:0,16);
+      else if(c.t==='gun'){c.sx=(c.sx||0)*Math.exp(-dt*9);c.sy=(c.sy||0)*Math.exp(-dt*9);c.kick=to(c.kick||0,c.is?1:0,14);c.p.rotation.set(-c.sy*.0022+c.kick*.05*(1+Math.sin(this.t*70))*.5,-c.sx*.003,0)}
       else if(c.t==='shift')c.v=to(c.v,g?.gear?1:0,8);else c.v=to(c.v,c.held?1:0,16);
-      if(c.set&&!(c.t==='lever'&&!hand&&!K(c.keys.flat())))this.out(c);this.show(c)}
+      if(c.set&&!(c.t==='lever'&&!hand&&!K(c.keys.flat())))this.out(c);this.press2(c);this.show(c)}
     const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
-    this.ride(g,dt);this.place()}
+    this.ride(g||(this.d.ride==='plane'&&!this.w?.__cab&&this.ready?this.guess():null),dt);this.place()}
+  // games that don't say how they are flying: the cabinet follows the stick
+  guess(){const s=this.controls[0].v;return{on:true,air:true,nose:s[1]*.28,wing:-s[0]*.38,rpm:.6}}
+  // Sticks and pedals for games that listen to keys: pushed far enough counts as pressed
+  press2(c){if(c.out&&c.t==='stick'){const w=[c.v[0]<-.4,c.v[0]>.4,c.v[1]<-.4,c.v[1]>.4],was=c.dirs||[0,0,0,0];c.dirs=w.map((o,i)=>{const n=performance.now();if(o&&!was[i]){this.send(c.out[i],true);return n+260}if(!o&&was[i]){this.send(c.out[i],false);return 0}if(o&&c.rep&&n>was[i]){this.send(c.out[i],true);return n+c.rep}return was[i]})}
+    else if(c.t==='pedal'&&c.send){const o=c.v>.3;if(o!==!!c.on){c.on=o;this.send(c.send,o)}}
+    else if(c.t==='slide'){const want=.5+c.v/2;c.cur??=.5;for(let i=0;i<3&&Math.abs(want-c.cur)>.045;i++){const r=want>c.cur;this.send(c.out[+r],true);this.send(c.out[+r],false);c.cur+=r?.05:-.05}}
+    const P=c.pad!==undefined&&this.w?.__pad;if(P){if(c.t==='stick'){P.axes[0]=c.v[0];P.axes[1]=c.v[1]}else if(c.pad==='thr'){c.cur??=1;const d=c.v-c.cur,k=Math.max(-1,Math.min(1,d/.02));for(const[i,v]of[[7,Math.max(0,k)],[6,Math.max(0,-k)]]){P.buttons[i].value=v}c.cur=Math.max(0,Math.min(1,c.cur+k*.5*this.dt))}}}
+  // A tool in your hand: it hovers over the glass and comes down where you press
+  wield(c,dt){const s=this.screen,k=1-Math.exp(-dt*22);c.whack=Math.max(0,(c.whack||0)-dt*5);const held=[...this.ptrs.values()].some(h=>h.g),w=held?1:c.whack;let to=c.rest,rx=0;if(this.tip){to=new T.Vector3((this.tip.x-.5)*s.w,(this.tip.y-.5)*s.h,c.gap*(1.6-w)).applyEuler(new T.Euler(...s.r)).add(new T.Vector3(...s.p));rx=(c.tilt||0)*(1-w)}
+    c.p.position.lerp(to,k);c.p.rotation.x+=(rx-c.p.rotation.x)*k}
   // ---- the rams: where the game wants the cabinet, then a damped spring to get there
   ride(g,dt){const w=this.want,t=this.t;if(!this.d.ride)return;w.x=w.y=w.z=0;let shake=0;const cl=(n,m)=>Math.max(-m,Math.min(m,n));
     if(g?.on&&this.motion){
@@ -124,5 +178,5 @@ export class Machine{
   place(){if(!this.frame)return;const[W,H]=this.d.page,s=this.screen,C=this.C,iw=innerWidth,ih=innerHeight;C.updateMatrixWorld();this.glass.updateWorldMatrix(true,false);
     const m=new T.Matrix4().set(iw/2,0,0,iw/2,0,-ih/2,0,ih/2,0,0,1,0,0,0,0,1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse).multiply(this.glass.matrixWorld).multiply(new T.Matrix4().set(s.w*FIT/W,0,0,-s.w*FIT/2,0,-s.h*FIT/H,0,s.h*FIT/2,0,0,1,0,0,0,0,1));
     const e=m.elements,k=1/e[15];e[2]=e[6]=e[14]=0;e[8]=e[9]=e[11]=0;e[10]=1/k;this.frame.style.transform=`matrix3d(${e.map(v=>+(v*k).toPrecision(9)).join()})`;
-    for(const c of this.controls){const[x,y,r]=this.px(c);c.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}}
+    for(const c of this.controls){if(!c.el)continue;const[x,y]=c.t==='tool'?this.mid():this.px(c);c.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}}
 }

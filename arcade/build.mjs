@@ -16,8 +16,3 @@ if(dir){const {default:sharp}=await import('sharp');fs.mkdirSync('public/art',{r
   const title=g.letters?await sharp({text:{text:`<span foreground="${g.letters}">${g.name}</span>`,font:'Rubik SemiBold',fontfile:'public/fonts/rubik-600.woff2',rgba:true,width:Math.round(W*.86),height:Math.round(H*.62)}}).png().toBuffer():await sharp(f).extract({left:l,top:t,width:w,height:h}).resize(tw,th,{fit:'fill'}).ensureAlpha().composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
   const strip=await sharp(back).composite([{input:title,gravity:'centre'}]).png().toBuffer();
   await sharp({create:{width:W,height:336+H,channels:3,background:'#000'}}).composite([{input:await sharp(f).resize(W,336,{fit:'fill'}).png().toBuffer(),left:0,top:0},{input:strip,left:0,top:336}]).webp({quality:80}).toFile(`public/art/${g.slug}.webp`)}}
-// The preview page: the same arcade, with a few working machines to try
-{const {DEF}=await import('./machine.js').catch(()=>({DEF:{}})),pick=GAMES.filter(g=>DEF[g.slug]);let h=fs.readFileSync('public/index.html','utf8');
- h=h.replace('<meta name="author"','<meta name="robots" content="noindex">\n<meta name="author"').replace(/<title>[^<]*/,'<title>Malcade preview: working machines').replace(/<link rel="canonical"[^>]*>\n/,'').replace(/<p class="lead">[^<]*/,`<p class="lead">${pick.length} machines to try. The game runs on the machine’s own screen, and you play it with the machine’s own controls.`)
-  .replace(/<p class="go">[\s\S]*?<\/p>/,`<p class="go"><button id="in" class="main">Walk in</button><button id="see" hidden>See all</button>${pick.map(g=>`<button data-try="${g.slug}">${g.name}${g.area==='d'?' (computers only)':''}</button>`).join('')}</p>`);
- fs.writeFileSync('public/preview.html',h)}

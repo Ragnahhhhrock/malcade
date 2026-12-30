@@ -1,6 +1,9 @@
+import {DEF,Machine} from './machine.js';
 import * as T from 'three';
 import {GAMES,PAGE,ASKS} from './games.js';
 import {build} from './cabinets.js';
+import {floor} from './floor.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {room,X0,X1,Z0,Z1} from './room.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=!matchMedia('(any-pointer: fine)').matches;
 let C;const low=q.has('low')||touch,EYE=1.62,FOV=()=>C.aspect<1?76:62;
@@ -8,7 +11,6 @@ const doc=document.documentElement;
 let R;try{R=new T.WebGLRenderer({antialias:low,alpha:true,powerPreference:'high-performance'})}catch{doc.className='plain'}
 if(R)start();
 async function start(){
-const mach=location.pathname.startsWith('/preview')?await import('./machine.js'):null; // working machines, on the preview page for now
 R.setPixelRatio(Math.min(devicePixelRatio,low?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.2;
 const cvs=R.domElement;cvs.tabIndex=-1;cvs.setAttribute('aria-hidden','true');document.body.prepend(cvs);
 const S=new T.Scene();C=new T.PerspectiveCamera(62,1,.05,60);C.rotation.order='YXZ';
@@ -16,7 +18,9 @@ await Promise.all(['80px Pacifico','80px Rubik'].map(f=>document.fonts.load(f).c
 // one shiny material for every cabinet: roughness and metalness travel with each part
 const solidMat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1});
 solidMat.onBeforeCompile=s=>{s.vertexShader='attribute vec2 rm;varying vec2 vRm;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRm=rm;');s.fragmentShader='varying vec2 vRm;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRm.y;')};
-const litMat=new T.MeshBasicMaterial({vertexColors:true});
+const litMat=new T.MeshBasicMaterial({vertexColors:true}),clock={value:0};
+// The lamps of an idle machine: start blinks, the other buttons take turns
+const lamp=new T.MeshBasicMaterial({vertexColors:true});lamp.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader='attribute float bl;varying float vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bl;');s.fragmentShader='uniform float clock;varying float vB;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vB>.5){float f=vB<1.5?step(.45,fract(clock*.9)):step(.5,fract(clock*1.3-vB*1.9));diffuseColor.rgb*=clock==0.?1.:mix(.22,1.35,f);}')};lamp.customProgramCacheKey=()=>'lamp';
 // artwork: `a` is brightness, tube (1 = picture tube with scan lines and curved glass)
 const artMat=map=>{const m=new T.MeshBasicMaterial({map});m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 a;attribute vec2 st;varying vec2 vA;varying vec2 vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=a;vS=st;');
   s.fragmentShader='varying vec2 vA;varying vec2 vS;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -31,19 +35,22 @@ function artGeo(g,list){const sg=list.find(a=>a.k==='name'),strip=Math.round(640
   const G=new T.BufferGeometry;for(const[n,d,s]of[['position',pos,3],['uv',uv,2],['a',a,2],['st',st,2]])G.setAttribute(n,new T.Float32BufferAttribute(d,s));return G}
 const items=[],hit=[],by={},ld=new T.TextureLoader;let waiting=0;
 const V=(a,g)=>new T.Vector3(...a).applyMatrix4(g.matrixWorld);
-for(const g of GAMES){const D=mach?.DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={};
+for(const g of GAMES){const D=DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
   if(b.under){const u=new T.Mesh(b.under.solid,solidMat);u.castShadow=u.receiveShadow=true;spot.add(u)}
-  for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,litMat));o.add(q)}
+  for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,litMat));live.add(q)}
+  // at rest the working pieces are one mesh, so a room full of machines stays quick to draw
+  for(const[k,m]of[['solid',solidMat],['lit',lamp]]){const gs=b.parts.filter(p=>p[k]).map(p=>p[k].clone().translate(...p.p));if(gs.length){const M=new T.Mesh(mergeGeometries(gs),m);M.castShadow=k==='solid';M.receiveShadow=true;idle.add(M)}}
   spot.updateMatrixWorld(true);
   const m=new T.Mesh(b.solid,solidMat);m.castShadow=m.receiveShadow=true;o.add(m);if(b.lit)o.add(new T.Mesh(b.lit,litMat));
   waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,b.art),artMat(tx)));o.updateMatrixWorld(true);
   const s=b.art.find(a=>a.k==='screen'),c=Math.abs(Math.cos(g.turn)),n=Math.abs(Math.sin(g.turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;
   const it={...g,screen:{c:V(s.p,o),w:s.w,h:s.h,tilt:s.r[0]},look:V(b.look,o),stand:V([0,EYE,b.stand],o),box:[g.x-w/2,g.x+w/2,g.z-d/2,g.z+d/2]};
-  m.userData.o=it;if(D)it.m=new mach.Machine(D,{slug:g.slug,name:g.name,cab:o,parts,screen:s,lift:b.lift,C,touch,esc:()=>back()});items.push(it);hit.push(m);by[g.slug]=it}
+  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,screen:s,lift:b.lift,C,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it}
 const solid=[...room(S,R,low,items),...items.map(o=>o.box)];
 const rings={};for(const a of['m','d']){const r=new T.InstancedMesh(new T.RingGeometry(.25,.3,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:new T.Color(a==='m'?0xff2f86:0x25d3ff).multiplyScalar(1.5)}),items.filter(o=>o.area===a).length);items.filter(o=>o.area===a).forEach((o,i)=>r.setMatrixAt(i,new T.Matrix4().makeTranslation(o.stand.x,.014,o.stand.z)));r.frustumCulled=false;S.add(r);rings[a]=r}
 R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 let comp=null;if(!low)import('./bloom.js').then(m=>{comp=m.bloom(R,S,C);size()}).catch(()=>{});
+const fl=floor({items,mat:artMat,C,touch,wake:()=>{dirty=true}});
 // ---- moving about
 const P={x:-1.4,z:5.6,yaw:0,pitch:innerWidth<innerHeight?-.12:.02},rad=.28,keys=new Set;let at=null,near=null,glide=null,joy=[0,0],inside=false,moved=false,dirty=true,full=false;
 const free=(x,z)=>x>X0+rad&&x<X1-rad&&z>Z0+rad&&z<Z1-rad&&!solid.some(b=>x>b[0]-rad&&x<b[1]+rad&&z>b[2]-rad&&z<b[3]+rad);
@@ -55,7 +62,7 @@ function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h
 function rect(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=C.position.distanceTo(s.c),k=innerHeight/(h*d),w=s.w*k,t=s.h*k;return[(innerWidth-w)/2,(innerHeight-t)/2,w,t]}
 // ---- playing
 let frame=null,slow=0;
-function stepUp(o){if(at)return;if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);history.pushState({g:o.slug},'','#'+o.slug);
+function stepUp(o){if(at)return;fl.own(o);if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);history.pushState({g:o.slug},'','#'+o.slug);
   $('pn').textContent=o.name;$('new').href=o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
   fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(touch&&o.area==='d')wall(o);else load(o)})}
 // A working machine: sit at it, and the game runs on its own screen
@@ -65,7 +72,7 @@ function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaterni
 const volOf=o=>{try{const v=localStorage.getItem('vol:'+o.slug);return v===null?100:+v}catch{return 100}};
 function volume(o,n,save){const i=$('vol').querySelector('input');i.value=n;i.setAttribute('aria-label',`${o.name} volume`);$('vol').querySelector('output').textContent=n+'%';window.__cabLevel=(n/100)**2;try{o.m.w?.__cabVol?.(window.__cabLevel);if(save)localStorage.setItem('vol:'+o.slug,n)}catch{/* private window: not remembered */}}
 let look=1;const LOOKS=['CRT off','1980s CRT','1990s CRT'];
-if(mach){for(const b of document.querySelectorAll('[data-try]'))b.onclick=()=>{enter();moved=true;goTo(by[b.dataset.try],()=>stepUp(by[b.dataset.try]))};{const i=$('vol').querySelector('input');i.oninput=()=>at?.m&&volume(at,+i.value,true);i.onpointerup=()=>cvs.focus({preventScroll:true})}$('look').onclick=()=>{look=(look+1)%3;at.m.look=look;crt();cvs.focus()};$('ride').onclick=()=>{const m=at.m;m.motion=!m.motion;$('ride').textContent=m.motion?'Motion on':'Motion off';cvs.focus()};
+{{const i=$('vol').querySelector('input');i.oninput=()=>at?.m&&volume(at,+i.value,true);i.onpointerup=()=>cvs.focus({preventScroll:true})}$('look').onclick=()=>{look=(look+1)%3;at.m.look=look;crt();cvs.focus()};$('ride').onclick=()=>{const m=at.m;m.motion=!m.motion;$('ride').textContent=m.motion?'Motion on':'Motion off';cvs.focus()};
   const crt=()=>{$('look').textContent=LOOKS[look];doc.dataset.crt=look};crt();
   const on=(n,f)=>cvs.addEventListener(n,e=>{if(at?.m?.open)f(at.m,e)});on('pointerdown',(m,e)=>{if(m.down(e))cvs.setPointerCapture(e.pointerId);cvs.focus({preventScroll:true})});on('pointermove',(m,e)=>{const c=m.moveTo(e);if(c)cvs.style.cursor=c});on('pointerup',(m,e)=>m.up(e));on('pointercancel',(m,e)=>m.up(e));cvs.addEventListener('wheel',e=>{if(at?.m?.open){e.preventDefault();at.m.wheelAt(e)}},{passive:false});
   addEventListener('blur',()=>at?.m?.open&&at.m.drop())}
@@ -78,13 +85,13 @@ function say(t,link,btn){const p=document.createElement('p');p.textContent=t;con
 function wall(o){say(`${o.name} is desktop only. It needs a keyboard and mouse, so come back to it on a computer.`,null,['Try it anyway',()=>load(o)])}
 function place(){if(!at||at.m)return;const b=$('bar').offsetHeight,[x,y,w,h]=full?[0,b,innerWidth,innerHeight-b]:rect(at),t=$('tube');Object.assign(t.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});t.classList.toggle('glass',!full);
   if(frame){const[pw,ph]=touch?[0,0]:PAGE[at.area],k=Math.min(1,w/Math.max(w,pw),h/Math.max(h,ph));Object.assign(frame.style,{width:w/k+'px',height:h/k+'px',transform:k<1?`scale(${k})`:''})}$('full').textContent=full?'Back to the cabinet':'Fill the window'}
-function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;if(!nav)history.replaceState(null,'',location.pathname+location.search);if(o.m){o.m.leave();const e=new T.Euler().setFromQuaternion(C.quaternion,'YXZ');C.rotation.set(e.x,e.y,0);C.fov=FOV();C.updateProjectionMatrix();cvs.style.cursor='';$('play').className='';$('tube').hidden=false;$('look').hidden=$('ride').hidden=$('vol').hidden=true;$('note').textContent=''}cvs.focus({preventScroll:true});goTo(o)}
+function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;fl.own(null);if(!nav)history.replaceState(null,'',location.pathname+location.search);if(o.m){o.m.leave();const e=new T.Euler().setFromQuaternion(C.quaternion,'YXZ');C.rotation.set(e.x,e.y,0);C.fov=FOV();C.updateProjectionMatrix();cvs.style.cursor='';$('play').className='';$('tube').hidden=false;$('look').hidden=$('ride').hidden=$('vol').hidden=true;$('note').textContent=''}cvs.focus({preventScroll:true});goTo(o)}
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
 addEventListener('popstate',()=>{if(at)back(1);else{const o=by[location.hash.slice(1)];if(o){enter();goTo(o)}}});
 // ---- panels and prompts
 function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('ha').textContent=o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area}
   $('hud').hidden=!inside||!!at;$('help').hidden=!inside||!!at||moved;$('stick').hidden=!touch||!inside||!!at;dirty=true}
-function enter(){if(inside)return;inside=true;$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
+function enter(){if(inside)return;inside=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
 function list(v){$('list').hidden=!v;$('games').setAttribute('aria-expanded',v);if(v)$('list').querySelector('a').focus({preventScroll:true})}
 $('act').onclick=()=>near&&stepUp(near);$('in').onclick=enter;$('see').onclick=()=>{enter();list(true)};$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
 $('list').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);moved=true;goTo(by[a.dataset.g],()=>$('act').focus({preventScroll:true}))});
@@ -92,6 +99,7 @@ if(touch)$('help').textContent='Walk with the pad. Drag to look around. Tap a ma
 const MV={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1};
 addEventListener('keydown',e=>{if(!inside)return;if(at?.m?.open&&!e.target.closest?.('button,a,input')){if(at.m.key(e,true))e.preventDefault();return}if(e.code==='Escape'){if(!$('list').hidden)list(false);else back()}else if(at||e.ctrlKey||e.metaKey||e.altKey||!$('list').hidden)return;else if(MV[e.code]){keys.add(e.code);if(!moved){moved=true;ui()}e.preventDefault()}else if(e.code==='KeyE'&&near)stepUp(near)});
 addEventListener('keyup',e=>{keys.delete(e.code);if(at?.m?.open)at.m.key(e,false)});addEventListener('blur',()=>keys.clear());
+const noisy=()=>{$('noise').textContent=fl.on?'Sound on':'Sound off';$('noise').setAttribute('aria-pressed',fl.on)};$('noise').onclick=()=>{fl.toggle();noisy();cvs.focus({preventScroll:true})};noisy();for(const n of['pointerdown','keydown'])addEventListener(n,()=>inside&&fl.ctx?.state!=='running'&&fl.enter());
 let drag=null;cvs.addEventListener('pointerdown',e=>{if(drag||!inside||at)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};cvs.setPointerCapture(e.pointerId);list(false)});
 cvs.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,k=touch?.006:.0042;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy);if(!glide){P.yaw+=dx*k;P.pitch=Math.max(-1.2,Math.min(1,P.pitch+dy*k))}});
 const ray=new T.Raycaster,end=e=>{if(!drag||e.pointerId!==drag.id)return;const tap=drag.d<8&&e.type==='pointerup';drag=null;if(!tap||at||glide)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);const h=ray.intersectObjects(hit)[0];if(h){const o=h.object.userData.o;moved=true;near===o?stepUp(o):goTo(o)}};cvs.addEventListener('pointerup',end);cvs.addEventListener('pointercancel',end);
@@ -105,13 +113,13 @@ function step(dt){
   if(inside&&(f||s)){const l=Math.max(1,Math.hypot(f,s)),v=3.4*dt/l,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),dx=(-sn*f+cs*s)*v,dz=(-cs*f-sn*s)*v;if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz}
   C.position.set(P.x,EYE,P.z);C.rotation.set(P.pitch,P.yaw,0);
   let b=null,bd=1.15;for(const o of items){const d=Math.hypot(o.stand.x-P.x,o.stand.z-P.z);if(d<bd){bd=d;b=o}}if(b!==near){near=b;ui()}}
-// Draw only when something changed, rest while a game is running, and ease off on slower machines
-let last=performance.now(),key='',n=0,sum=0,skip=20;
-function tick(t){requestAnimationFrame(tick);const raw=t-last;last=t;step(Math.min(.05,raw/1000));
-  const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;comp?comp.render():R.render(S,C);
+// Idle machines keep the picture moving, about 30 a second when you stand still. Rest while a page covers the room, and ease off on slower machines
+let seen=0,last=performance.now(),key='',n=0,sum=0,skip=20;
+function tick(t){requestAnimationFrame(tick);const raw=t-last;last=t;step(Math.min(.05,raw/1000));fl.tick();if(!calm)clock.value=t/1000%600+.01;if((!at||at.m)&&!calm&&t-seen>30)dirty=true;
+  const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;seen=t;comp?comp.render():R.render(S,C);
   if(skip>0)skip--;else if(raw<250){sum+=raw;if(++n===45){const avg=sum/n;n=sum=0;if(avg>30){if(R.getPixelRatio()>1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.75));else if(comp)comp=null;else if(R.getPixelRatio()>.7)R.setPixelRatio(.7);size();skip=20}}}}
 size();C.position.set(P.x,EYE,P.z);const first=by[location.hash.slice(1)];ui();doc.className='ready';
 if(first){enter();moved=true;C.position.copy(first.stand);const f=face(first.stand,first.look);C.rotation.set(f.pitch,f.yaw,0);goTo(first)}
 requestAnimationFrame(tick);
-window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit};
+window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl};
 }
