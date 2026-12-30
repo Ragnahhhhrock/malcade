@@ -1,0 +1,7 @@
+// Pictures of one machine from round about, and from its seat. Usage: node arcade/check-look.mjs <slug> [port]
+import {chromium} from 'playwright-core';import {serve,route,launch} from './local.mjs';
+const [,,slug,port='8500']=process.argv,s=await serve(+port),b=await chromium.launch(launch),p=await b.newPage({viewport:{width:700,height:560}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));await route(p);
+await p.goto(`http://localhost:${port}/`);await p.waitForFunction(()=>window.__t?.ready,null,{timeout:40000});await p.evaluate(()=>{__t.enter();document.body.insertAdjacentHTML('beforeend','<style>body>*:not(canvas):not(#crt){visibility:hidden}</style>')});await p.waitForTimeout(500);
+let i=0;for(const[x,y,z]of[[-2.6,1.7,2.6],[2.9,1.8,1.2],[-2.9,1.5,-2.2],[0,1.6,3.3],[-1.6,2.6,-2.6]]){await p.evaluate(([g,x,y,z])=>{const o=__t.by[g],s=Math.sin(o.turn),c=Math.cos(o.turn);__t.P.x=o.x+c*x+s*z;__t.P.z=o.z-s*x+c*z;__t.C.position.set(__t.P.x,y,__t.P.z);__t.C.lookAt(o.x,1.3,o.z);__t.C.updateMatrixWorld();__t.P.yaw=__t.C.rotation.reorder('YXZ').y;__t.P.pitch=__t.C.rotation.x;__t.draw()},[slug,x,y,z]);await p.waitForTimeout(900);await p.screenshot({path:`/tmp/malcade/l-${slug}-${i++}.jpg`,type:'jpeg',quality:88})}
+await p.evaluate(g=>{const t=__t;t.goTo(t.by[g],()=>t.stepUp(t.by[g]))},slug);await p.waitForFunction(()=>__t.at?.m?.on>=1,null,{timeout:45000});await p.waitForTimeout(700);await p.screenshot({path:`/tmp/malcade/l-${slug}-5.jpg`,type:'jpeg',quality:88});
+await b.close();s.close();process.exit();
