@@ -22,7 +22,7 @@ The three drawing games (Shape Rush, Shape Recall, Doodle Duel) share one cabine
 
 Tabla Hero's drum head is `arcade/drum.js`. Kickflip City's board is a `deck` control in `machine.js`. Tilt Rally is steered through the game's own tilt steering. `node arcade/check-hands.mjs <slug> [phone]` plays these three.
 
-The five aircraft games share one sit-in cockpit, `plane` in `cabinets.js`, shaped after the 1987 deluxe motion cabinets. Each game sets its own colours, engines and canopy drawing. `node arcade/check-look.mjs <slug>` takes pictures of a machine from all round.
+Vehicle games mix four kinds of cabinet, all in `cabinets.js`: `plane` (a sit-in cockpit shaped after the 1987 deluxe motion cabinets: Ran Air Wing, Hornet Bay), `jet` (a small aircraft you sit in: Fly Kai Tak, Project X-15), `racer` (a moving car shaped after the 1986 deluxe cabinets: Outback Run, Handbrake Hero) and `up` with `w:1` (fixed stand-up machines with no motion: Tilt Rally with a wheel, Kestrel Strike with an 8-way stick). Each game sets its own colours and extras. `node arcade/check-look.mjs <slug>` takes pictures of a machine from all round.
 
 - `src/play.js` serves the games read-only under `/g/<slug>/`, so the cabinet can reach their controls. The games' own sites are not changed, and scores and visit counts are not sent. A game's text hook must match its live page: if a game changes, check its machine again.
 - `arcade/machine.js` has each machine's controls, seat position, CRT glass and hydraulics. `public/bridge.js` runs inside the game.
