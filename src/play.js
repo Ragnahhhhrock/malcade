@@ -39,7 +39,7 @@ export const PLAY = {
   sausagesizzlehero: { from: 'https://sausagesizzlehero.com' },
   striketris: { from: 'https://striketris.com' },
   crossfaderhero: { from: 'https://crossfaderhero.com', tail: cab(`
-    start(){const all=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),n=document.querySelector('input[placeholder*=flyer]');if(n&&!n.value)all().find(b=>/suggest/i.test(b.textContent))?.click();setTimeout(()=>{const v=all(),b=v.find(b=>/decks|enter|start|let.s go|set up|continue|skip|save|done|got it/i.test(b.textContent));b?.click()},120)},set(){},get(){return{on:false}}`) },
+    start(){const all=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),n=document.querySelector('input[placeholder*=flyer]');if(n&&!n.value)all().find(b=>/suggest/i.test(b.textContent))?.click();setTimeout(()=>{const v=all(),t=r=>v.find(b=>r.test(b.textContent)),x=t(/skip/i)||t(/go to the decks|enter|start|let.s go|set up|continue|save|done|got it/i);if(x)return x.click();},120)},set(){},get(){return{on:false}}`) },
   lanparty1998: { from: 'https://lanparty1998.com', net: 'wss://room.lanparty1998.com https://room.lanparty1998.com', cdn: 'https://cdn.emulatorjs.org' },
   jingleflip: { from: 'https://jingleflip.com' },
   breakdancehero: { from: 'https://breakdancehero.com' },

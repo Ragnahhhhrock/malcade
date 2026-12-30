@@ -23,3 +23,13 @@ test('working machines: games are served read-only under /g/, with their control
 test('volume slider: on the page, and wired into the games', () => {
   assert.match(html, /<label id="vol" hidden>.*<input type="range"/); assert.match(fs.readFileSync('public/bridge.js', 'utf8'), /__cabVol/);
 });
+
+test('every game is a working machine with a demo loop and a sound', async () => {
+  const { DEF } = await import('../arcade/machine.js'), { PLAY } = await import('../src/play.js'), { loud } = await import('../arcade/floor.js');
+  for (const { slug } of GAMES) { assert.ok(DEF[slug], slug); assert.ok(PLAY[slug], slug); for (const x of ['mp4', 'mp3']) assert.ok(fs.statSync(`public/attract/${slug}.${x}`).size > 9000, `${slug}.${x}`); }
+  assert.equal(loud(1), 1); assert.equal(loud(12), 0); for (let d = 1; d < 11; d++) assert.ok(loud(d) > loud(d + 1), `louder at ${d} m`);
+});
+
+test('the preview address goes to the arcade', async () => {
+  const r = await worker.fetch(new Request('https://malcade.malgordon.com/preview'), {}); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://malcade.malgordon.com/');
+});

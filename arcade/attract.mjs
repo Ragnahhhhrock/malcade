@@ -2,7 +2,7 @@
 // The game runs from a local copy of its repo while a simple bot plays it. For the picture the page's clock is stepped by hand, so a slow computer still records smooth play.
 // Usage: GAMES=<folder> BUILT=<folder> node arcade/attract.mjs video|sound <port> <slug>
 import {chromium} from 'playwright-core';import fs from 'fs';import {spawnSync,spawn} from 'child_process';import {serve,route,launch} from './local.mjs';import {DEF} from './machine.js';import {build} from './cabinets.js';
-const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,hornetbay:760,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
+const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
 const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(+process.env.SEED||4242),pick=a=>a[R()*a.length|0];
 // ---- bots. f(i) is called for each frame of play, 15 a second; k taps or holds a key for a number of frames
 const jumper=(every,hold=3)=>({f:(i,a)=>i%every===0&&a.k('Space',hold)});
@@ -23,15 +23,16 @@ const BOT={
  findbarry:{go:6,skip:8,f:async(i,a)=>{const n=i%45;if(i<4)return a.e(`document.querySelector('[data-act=zoomin]')?.click()`);if(n===2){await a.move(W*.7,H*.6);await a.down()}else if(n>2&&n<26)await a.move(W*(.7-(n-2)*.016),H*(.6-(n-2)*.006*(i<45?1:-1)));else if(n===27)await a.up();else if(n===36)await a.click(W*(.4+R()*.2),H*(.4+R()*.2))}},
  breakdancehero:{skip:78,f:(i,a)=>i%5===0&&a.k(pick(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']),2)},
  sausagesizzlehero:{f:(i,a)=>{if(i%14===2&&i<60)return a.k('Space');if(i%40===30)return a.k('KeyO');if(i%40===36)return a.k('KeyS')}},
- hornetbay:{...flyer({thr:1,p:.3,skip:85,f:(i,a)=>{if(i===3||i===60)a.k('Escape'.slice(0,0)||'KeyB');if(i===70)a.k('KeyG');if(i===80)a.k('KeyV')}}),go:5},ranairwing:flyer({thr:1,p:-.2}),flykaitak:flyer({r:.35,p:0}),
- projectx15:{go:2,skip:10,f:(i,a)=>{if(i===2)a.k('Space',3);if(i===14)a.k('KeyI',3);if(i>30)return a.e(`(()=>{const p=window.__pad;if(p){p.axes[1]=.35;p.axes[0]=${(Math.sin(i/14)*.3).toFixed(2)}}})()`)}},
+ hornetbay:{...flyer({thr:1,p:.55,skip:85,f:(i,a)=>{if(i===3||i===60)a.k('Escape'.slice(0,0)||'KeyB');if(i===70)a.k('KeyG');}}),go:5},ranairwing:flyer({thr:1,p:.12,r:.35,skip:45,f:(i,a)=>i===14&&a.k('KeyZ',2)}),flykaitak:flyer({r:.35,p:0}),
+ projectx15:{go:2,skip:34,f:(i,a)=>{if(i===0)return a.e(`[...document.querySelectorAll('button')].find(b=>/hide displays/i.test(b.textContent))?.click()`);if(i===2)a.k('Space',3);if(i===14)a.k('KeyI',3);if(i>30)return a.e(`(()=>{const p=window.__pad;if(p){p.axes[1]=.85;p.axes[0]=${(Math.sin(i/14)*.3).toFixed(2)}}})()`)}},
  striketris:{skip:4,f:(i,a)=>{if(i%30===8)a.k(pick(['KeyA','KeyD','KeyW']),9);if(i%26===3)a.look([1,1,-1,1][i/26&3]*7,(i%52<26?-.35:.35),14);if(i%24===12)a.k('Space',2);if(i%11<4)return a.fire(i%11===0)}},
- crossfaderhero:{go:4,skip:14,f:(i,a)=>{if(i===2)a.k('KeyX');if(i===12)a.k('Comma');if(i%8===0)a.k(i%96<48?'ArrowRight':'ArrowLeft');if(i%31===20)a.k(pick(['Digit1','Digit2','Digit7','Digit8']))}},
+ crossfaderhero:{usb:1,go:6,skip:70,f:(i,a)=>{const b=t=>a.e(`[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&${t})?.click()`);if(i===1)return b(`/choose music folder/i.test(b.textContent)`);if(i===34)return b(`b.matches('.load-a')`);if(i===40)return a.e(`[...document.querySelectorAll('.load-b')].at(-1)?.click()`);if(i===50)return b(`b.textContent.trim()==='Close'`);if(i===58)a.k('KeyX');if(i===62)a.k('Comma');if(i%8===0)a.k(i%96<48?'ArrowRight':'ArrowLeft');if(i%31===20)a.k(pick(['Digit1','Digit2','Digit7','Digit8']))}},
  lanparty1998:{skip:6,f:(i,a)=>{if(i%60===2)a.k('KeyD',14);if(i%60===24)a.k('KeyW',7);if(i%60===38)a.k('KeyA',22);if(i%60===34)a.k('KeyS',9)}},
 };
 const B=BOT[slug],s=await serve(+port);let ws=null;if(B.ws)ws=spawn('node',['server.js'],{cwd:process.env.GAMES+'/'+slug,env:{...process.env,PORT:String(+port+1000)},stdio:'ignore'});
 const b=await chromium.launch(launch),p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:W>470?.5:1,bypassCSP:!!B.ws});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,140)));await route(p);
 if(ws)await p.addInitScript(u=>{const N=WebSocket;window.WebSocket=class extends N{constructor(){super(u)}}},`ws://localhost:${+port+1000}/ws`);
+if(B.usb){await p.addInitScript(()=>{delete window.showDirectoryPicker;delete Window.prototype.showDirectoryPicker});p.on('filechooser',f=>f.setFiles(process.env.USB).catch(e=>console.log('usb',e.message.slice(0,90))))}
 const video=mode==='video',step=async()=>{if(!video)return p.waitForTimeout(DT);await p.clock.fastForward(DT).catch(()=>{});await p.evaluate(d=>{for(const a of document.getAnimations()){try{const e=a.effect.getComputedTiming().endTime,t=(+a.currentTime||0)+d;if(t>=e)a.finish();else{a.pause();a.currentTime=t}}catch{/* gone */}}},DT)};
 if(video)await p.clock.install({time:new Date('2026-06-01T10:00:00')});else await p.addInitScript(()=>{ // a tap on everything the game plays
   const N=AudioNode.prototype.connect,rec=c=>{if(!c.__r){c.__r=c.createMediaStreamDestination();(window.__recs??=[]).push(c.__r)}return c.__r};AudioNode.prototype.connect=function(d,...a){if(d instanceof AudioDestinationNode&&!(d.context instanceof OfflineAudioContext))N.call(this,rec(d.context));return N.call(this,d,...a)};
@@ -48,7 +49,7 @@ if(video){fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp,{recursive
   const shot=()=>p.screenshot({path:`${tmp}/${String(n++).padStart(4,'0')}.jpg`,type:'jpeg',quality:88,timeout:20000}).catch(()=>{n--});
   for(let i=0;i<40;i++){await step();await new Promise(r=>setTimeout(r,90))}
   for(let i=0;i<N1;i++){await step();await label(i%30<15?'INSERT COIN':'PRESS START',true);if(i%15>=9)await label('',true);await shot()}
-  await label('',true);for(let g=0;g<(B.go||1);g++){await start();for(let i=0;i<10;i++){await step();await new Promise(r=>setTimeout(r,25))}}
+  await label('',true);for(let g=0;g<(B.go||1);g++){await start();for(let i=0;i<(slug==='crossfaderhero'?26:10);i++){await step();await new Promise(r=>setTimeout(r,25))}}
   for(let i=0;i<(B.skip||0);i++){await run(i);await step()}
   for(let i=0;i<N2;i++){await run(i+(B.skip||0));await step();await label(i%16<10?'DEMO':'',false);await shot()}
   fs.mkdirSync('public/attract',{recursive:true});const w=W>H?320:2*Math.round(Math.min(320,320*W/H*1.25)/2);
