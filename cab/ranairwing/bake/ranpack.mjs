@@ -1,4 +1,0 @@
-import fs from 'fs';import {pack,cull} from './pack.mjs';const M=JSON.parse(fs.readFileSync('ran.json'));console.log('deck',M.deck);
-const orange=(r,g,b)=>{const l=(r+g+b)/3;return l>45?[Math.min(255,120+l*.75),Math.min(170,40+l*.42),18].map(v=>v|0):[r,g,b]};
-const o={a4:pack(M.a4,{grid:.012,scale:1.35}),a4x:pack(M.a4,{grid:.2,scale:1.35,tint:orange}),drone:pack(M.drone,{scale:1.7,tint:orange}),s2x:pack(M.s2,{grid:.24,scale:1.25,tint:orange}),aim9:pack(M.aim9,{grid:.04}),raft:pack(M.raft),sub:pack(M.sub),perth:pack(M.e_HMASPerth,{grid:.3}),ship:pack(cull(M.ship,t=>Math.max(t[1],t[4],t[7])>-1),{grid:.8,scale:1.3}),rocket:pack(M.drone,{grid:.05,scale:.8})};
-o.a4.f=[[0,0,8.2]];o.a4x.f=[[0,0,8.2]];for(const[n,m]of Object.entries(o))console.log(n,m.n/3,'tris',m.s,(m.p.length+m.c.length)>>10,'KB');fs.writeFileSync('/home/user/malcade/cab/ranairwing/src/models.json',JSON.stringify(o));console.log(fs.statSync('/home/user/malcade/cab/ranairwing/src/models.json').size>>10)

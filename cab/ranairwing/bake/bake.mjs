@@ -15,13 +15,14 @@ const out=await p.evaluate(f=>window.__x('('+f+')()'),String(()=>{const res={};
       for(const j of flip?[0,2,1]:[0,1,2]){let d=c;if(VC)d=[c[0]*VC.getX(i+j),c[1]*VC.getY(i+j),c[2]*VC.getZ(i+j)];v.fromBufferAttribute(P,i+j).applyMatrix4(M);pos.push(v.x,v.y,v.z);col.push(...d.map(x=>Math.min(255,x*255|0)))}}}}
    for(const c of o.children)walk(c)};walk(g);return{pos,col}};
  const top=g=>g;
- setType('a4');loadStores(PRESETS.clean.s);const gs=new Set([gearG,hookG]);if(partsA4.legs)partsA4.legs.forEach(l=>gs.add(l.g||l));a4G.visible=true;
- res.a4=bake(a4G,o=>gs.has(o)||o===partsA4.gearG||o===partsA4.hookG,.09);
- res.drone=bake(droneMesh());res.sleeve=bake(sleeveMesh());res.sub=bake(subMesh());res.raft=bake(raftMesh(true));res.aim9=bake(storeMesh('aim9'));
- {const s=life.makeS2(true);const P=s.userData.P||{};res.s2=bake(s,o=>o===P.gearG||o===P.hookG)}
- res.info={escKeys:Object.keys(escorts[0]),s2:Object.keys(s2F.userData.P),shipKids:ship.children.length};
- for(const e of escorts)res['e_'+(e.name||'x').replace(/\W/g,'')]=bake(e.g);
- life.guard.visible=true;res.seaking=bake(life.guard);res.ship=bake(ship,o=>o.userData&&o.userData.mode,2.2);res.deck=DECK_Y;
+ const shot=(g,ty)=>{ac.gear=false;ac.hook=false;ac.flap=0;animateParts(0,true);const cut=ty==="a4"?.09:0,c=bake(g,o=>!o.visible||o===gearG||o===hookG||o===partsS2.gearG||o===partsS2.hookG||(partsA4.legs||[]).includes(o),cut);ac.gear=true;ac.hook=true;ac.flap=0;animateParts(0,true);res[ty]=c;res[ty+"full"]=bake(g,()=>false,cut)};
+ loadStores(PRESETS.clean.s);setType('a4');a4G.visible=true;shot(a4G,'a4');setType('s2');s2F.visible=true;loadStores(PRESETS2.clean.s);shot(s2F,'s2');setType('a4');
+ res.sleeve=bake(sleeveMesh());res.sub=bake(subMesh());res.raft=bake(raftMesh(false));res.big=bake(raftMesh(true));res.aim9=bake(storeMesh('aim9'));res.rkt=bake(rocketMesh(true));res.bomb=bake(storeMesh('mk82'));res.torp=bake(storeMesh('torp'));res.drone=bake(droneMesh());
+ for(const e of escorts)res['e_'+(e.name||'x').replace(/\W/g,'')]=bake(e.g);life.guard.visible=true;res.seaking=bake(life.guard);
+ {const g=new THREE.Group();buildPilot(g);res.pilot=bake(g)}
+ for(const p of parkedSky)p.visible=true;const big=o=>o.isMesh&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width===600;
+ res.ship=bake(ship,o=>big(o)||parkedSky.includes(o)||o===life.guard||o.isSprite,2.2);res.parked=parkedSky.map(p=>[p.position.x,p.position.y,p.position.z,p.rotation.y]);
+ res.deckpng=deckTexture().image.toDataURL('image/png');res.info={DECK_Y};
  return res}));
-const {info,...M}=out;console.log(JSON.stringify(info));fs.writeFileSync('ran.json',JSON.stringify(M));for(const[n,m]of Object.entries(M)){if(!m.pos)continue;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<m.pos.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],m.pos[i+k]);hi[k]=Math.max(hi[k],m.pos[i+k])}console.log(n,m.pos.length/9,'tris',lo.map(v=>v.toFixed(1)).join(),hi.map(v=>v.toFixed(1)).join())}
+const {info,...M}=out;console.log(JSON.stringify(info));fs.writeFileSync('ran2.json',JSON.stringify(M));for(const[n,m]of Object.entries(M)){if(!m.pos)continue;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<m.pos.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],m.pos[i+k]);hi[k]=Math.max(hi[k],m.pos[i+k])}console.log(n,m.pos.length/9,'tris',lo.map(v=>v.toFixed(1)).join(),hi.map(v=>v.toFixed(1)).join())}
 await b.close();s.close();process.exit()
