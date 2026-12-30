@@ -17,6 +17,8 @@ const WH={page:[414,690],eye:[0,2.2,1.75],look:[0,1.4,.1],fov:62,tall:{eye:[0,2.
 const pad=(i,k,e,tag)=>({n:'pad'+i,t:'press',keys:k,send:e,r:.27,tag,key:tag,down:[0,-.012,0]});
 // The arcade flight games: a stick with two buttons on it, and a throttle to push all the way up. Holding one with the mouse also moves the stick
 const knob=(n,tag,k)=>({...hit(n,tag,k,k),rides:'stick',r:.05,down:[0,-.012,-.004]}),FLY=[stick({set:['r','p'],r:.13,at:[0,.2,0]}),knob('red','Gun','Space'),knob('yel','Missile','KeyF'),lever({keys:[['ShiftLeft','ShiftRight','Equal','NumpadAdd','PageUp'],['Minus','NumpadSubtract','PageDown']],key:'Shift',v0:.5,rate:4})];
+// RAN Air Wing: the yellow button fires whatever the mission carries, and the lever springs back to cruise
+const FLYER=FLY.map(c=>c.n==='yel'?{...c,tag:'Weapon'}:c.t==='lever'?{...c,from:null,spring:.5,rate:5}:c);
 // page: the size the game is laid out at. eye/look: the player's head (tall: for phones held upright).
 // Controls: t is how it moves, keys work it from a keyboard, `set` is the game's own input, `send` a key the game reads.
 // The drawing machines are all one cabinet. pad: the tablet's colours, the part of the game it draws on, and what else it does
@@ -41,7 +43,7 @@ kestrelstrike:{page:[414,690],eye:[0,1.72,1.24],look:[0,1.42,.1],fov:58,tall:{ey
 hornetbay:HORNET==='arcade'?{page:[1120,750],...flown,run:'hornetbay-arcade',start:'cab',controls:[...FLY,START]}:
  {page:[1120,750],...flown,start:'cab',controls:[stick({set:['r','p'],r:.15,at:[0,.27,0]}),lever(),...rudder('Comma','Period',{key:''}),...dash([['Fire','Space'],['Gear','KeyG'],['Hook','KeyH'],['Brakes','KeyB'],['Weapon','Tab']]),ENTER]},
 projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[stick({pad:[0,1],r:.15,at:[0,.27,0]}),lever({set:null,from:null,pad:'thr',v0:1}),...dash([['Drop','Space'],['Light','KeyI'],['Gear','KeyL']]),START]},
-flykaitak:KAITAK==='arcade'?{page:[1120,750],...flown,run:'flykaitak-arcade',start:'cab',controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever({keys:[['Equal','PageUp','NumpadAdd','ShiftLeft'],['Minus','PageDown','NumpadSubtract','KeyZ']],v0:.45}),START]}:
+flykaitak:KAITAK==='arcade'?{page:[1120,750],...flown,run:'flykaitak-arcade',start:'cab',controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever({keys:[['Equal','PageUp','NumpadAdd','ShiftLeft'],['Minus','PageDown','NumpadSubtract','KeyZ']],key:'Shift Z',v0:.45}),START]}:
  {page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
 baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[MALLET,START]},
 pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[MALLET,START]},
@@ -55,7 +57,7 @@ crossfaderhero:{page:[1240,790],eye:[0,1.78,.98],look:[0,1.32,-.2],fov:58,tall:{
 lanparty1998:{page:[1000,750],eye:[0,1.24,.72],look:[0,.98,.05],fov:52,tall:{eye:[0,1.34,.98],look:[0,.96,.05],fov:64},start:['#enter-btn'],controls:[{n:'mouse',t:'mimic'},{n:'board',t:'typing'},{...START,tag:'Use',r:.05,down:[0,0,-.01]}]},
 outbackrun:{page:[930,600],eye:[0,1.5,.8],look:[0,1.09,-.8],fov:62,tall:{eye:[.03,1.62,1.35],look:[.03,1.12,-.8],fov:76},ride:'car',start:['#btn-initials-ok','#btn-map-continue','#btn-continue','#btn-hs-retry','#btn-start'],controls:[
   {n:'wheel',t:'turn',keys:[L,R],set:'steerTarget',r:.23,tag:'Steer',key:'← →',at:[0,.0,0]},{n:'gas',t:'pedal',keys:U,set:'gas',r:.1,tag:'Gas',key:'↑',at:[0,-.18,.09]},{n:'brake',t:'pedal',keys:D,set:'brake',r:.09,tag:'Brake',key:'↓',at:[0,-.18,.09]},START]},
-ranairwing:RAN==='arcade'?{page:[1120,750],...flown,run:'ranairwing-arcade',start:'cab',controls:[...FLY,START]}:
+ranairwing:RAN==='arcade'?{page:[1120,750],...flown,run:'ranairwing-arcade',start:'cab',controls:[...FLYER,START]}:
  {page:[960,643],eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[0,1.66,1.02],look:[0,1.12,-.5],fov:78},ride:'plane',start:'cab',controls:[
   {n:'stick',t:'stick',keys:[L,R,U,D],set:['r','p'],r:.15,tag:'Stick',key:'arrows',at:[0,.27,0]},{n:'throttle',t:'lever',keys:[['Equal','PageUp','NumpadAdd'],['Minus','PageDown','NumpadSubtract']],set:'thr',from:'thr',r:.13,tag:'Throttle',key:'+ −',at:[0,.18,0]},
   {n:'rudl',t:'pedal',keys:['KeyQ'],axis:['y',-1],r:.1,tag:'Rudder',key:'Q',at:[0,-.12,.05]},{n:'rudr',t:'pedal',keys:['KeyE'],axis:['y',1],r:.1,tag:'Rudder',key:'E',at:[0,-.12,.05]},
@@ -177,7 +179,7 @@ export class Machine{
       if(c.t==='turn'||c.t==='deck')c.v=to(c.v,hand?c.hand:c.stick||K(c.keys[1])-K(c.keys[0]),hand?14:6);
       else if(c.t==='aim')c.v=hand?c.hand:Math.max(-1,Math.min(1,c.v+(K(c.keys[1])-K(c.keys[0])+(c.nudge||0))*dt*.95));
       else if(c.t==='stick'){const w=hand?c.hand:[c.stick?.[0]||K(c.keys[1])-K(c.keys[0]),c.stick?.[1]||K(c.keys[3])-K(c.keys[2])];c.v=c.v.map((a,i)=>to(a,w[i],hand?16:7))}
-      else if(c.t==='lever'){const k=K(c.keys[0])-K(c.keys[1]);if(hand)c.v=c.hand;else if(k)c.v=Math.max(0,Math.min(1,c.v+k*dt*(c.rate||.7)));else if(g&&c.from){c.v=to(c.v,g[c.from]??c.v,2);c.sent=String(+c.v.toFixed(3));}}
+      else if(c.t==='lever'){const k=K(c.keys[0])-K(c.keys[1]);if(hand)c.v=c.hand;else if(k)c.v=Math.max(0,Math.min(1,c.v+k*dt*(c.rate||.7)));else if(c.spring!=null)c.v=to(c.v,c.spring,5);else if(g&&c.from){c.v=to(c.v,g[c.from]??c.v,2);c.sent=String(+c.v.toFixed(3));}}
       else if(c.t==='pedal')c.v=to(c.v,hand||K(c.keys)?1:c.stick||0,9);
       else if(c.t==='plunger'){c.v=to(c.v,hand?c.hand:K(c.keys)||c.stick?1:0,hand?20:c.is?1.4:9);const pull=hand?c.hand>.12:K(c.keys)||!!c.stick;if(pull!==!!c.is){c.is=pull;this.send(c.send,pull)}}
       else if(c.t==='slide')c.v=hand?c.hand:Math.max(-1,Math.min(1,c.v+(K(c.keys[1])-K(c.keys[0])+(c.nudge||0))*dt*1.4));
@@ -189,7 +191,7 @@ export class Machine{
       else if(c.slide)this.gun(c,dt,hand,K,to);
       else if(c.t==='gun'){c.sx=(c.sx||0)*Math.exp(-dt*9);c.sy=(c.sy||0)*Math.exp(-dt*9);c.kick=to(c.kick||0,c.is?1:0,14);c.p.rotation.set(-c.sy*.0022+c.kick*.05*(1+Math.sin(this.t*70))*.5,-c.sx*.003,0)}
       else if(c.t==='shift')c.v=to(c.v,g?.gear?1:0,8);else c.v=to(c.v,c.held?1:0,16);
-      if(c.set&&!(c.t==='lever'&&!hand&&!K(c.keys.flat())))this.out(c);this.press2(c);this.show(c)}
+      if(c.set&&!(c.t==='lever'&&c.spring==null&&!hand&&!K(c.keys.flat())))this.out(c);this.press2(c);this.show(c)}
     this.lights(g);this.smash?.update(dt);this.drum?.update(dt);const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
     this.ride(g||(this.d.ride==='plane'&&!this.w?.__cab&&this.ready?this.guess():null),dt);this.place()}
   // Lit buttons and switches: Start flashes until you press it, the rest glow and flare when pressed. Brake lights follow the brake
