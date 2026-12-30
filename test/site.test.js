@@ -45,4 +45,4 @@ test('every game has a permanent address with its own title and share picture', 
 });
 
 test('the menu holds every game once, under a parent and a child, with its picture',async()=>{const {MENU,html:menu}=await import('../arcade/menu.mjs');const s=MENU.flatMap(p=>p[1].flatMap(c=>c[1]));assert.deepEqual([...s].sort(),GAMES.map(g=>g.slug).sort());assert.ok(html.includes(menu()),'run npm run build');const fs=await import('node:fs');for(const g of s)assert.ok(fs.existsSync(`public/thumb/${g}.webp`),g)});
-test('the Donate links on the page match the one on the change machine',()=>{const url=fs.readFileSync('arcade/change.js','utf8').match(/DONATE=\{url:'([^']+)'/)[1],on=[...html.matchAll(/data-give href="([^"]+)"/g)].map(m=>m[1]);assert.equal(on.length,3);for(const u of on)assert.equal(u,url)});
+test('the Donate links on the page match the one on the change machine',()=>{const url=fs.readFileSync('arcade/change.js','utf8').match(/DONATE=OWN\?null:\{url:'([^']+)'/)[1],on=[...html.matchAll(/data-give href="([^"]+)"/g)].map(m=>m[1]);assert.equal(on.length,3);for(const u of on)assert.equal(u,url)});

@@ -1,6 +1,7 @@
 // slug, name, area (m = mobile first, d = desktop only), x, z, turn, body colour, accent, address, title box in the artwork [x0,y0,x1,y1], lettering colour if the artwork doesn't show the name, and its board colour
+import {keeps,games} from './own.js';
 const PI=Math.PI,Q=PI/2;
-export const GAMES=[
+export const MALCADE=[
 ['bellhop','Bellhop','m',-14.2,-9.2,0,0x5a86b8,0xffb347,'https://bellhop.30products30days.com/',[.02,.28,.54,.6]],
 ['moonpaw','Moonpaw','m',-13,-9.2,0,0x3b1f86,0xffc34d,'https://moonpaw.30products30days.com/',[.01,.36,.53,.63]],
 ['sketchbound','Sketchbound','m',-11.8,-9.2,0,0xd9bd97,0xd8472f,'https://sketchbound.30products30days.com/',[0,.2,.58,.6]],
@@ -33,9 +34,14 @@ export const GAMES=[
 ['crossfaderhero','Crossfader Hero','d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
 ['lanparty1998',"LAN Party '98",'d',12,6.7,PI,0xd8cdb0,0x2a4fd0,'https://lanparty1998.com/',[.325,.27,.49,.325]]
 ].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board}));
+// Floor space for a copy's own games (own.js): the places of any machines it leaves out, then these gaps along the walls, [x, z, quarter turns]
+const GAPS=[[-3.8,7.2,2],[1.2,7.2,2],[2.4,7.2,2],[3.6,7.2,2],[-7.4,7.2,2],[4.8,7.2,2],[-8.6,7.2,2],[7.8,5.6,-1],[7.8,6.8,-1],[-13.2,7.2,2],[7.8,-3.6,-1],[7.8,-4.8,-1],[-15.4,5.2,1],[-15.4,6.4,1],[9.4,2.2,1],[9.4,-4.4,1],[9.4,3.4,1],[9.4,4.6,1],[9.4,5.8,1],[9.4,7,1],[12.2,-9.2,0],[13.6,7.2,2],[14.8,7.2,2],[16,7.2,2]],BIG=['outbackrun','handbrakehero','hornetbay','ranairwing','projectx15','flykaitak'];
+export const KEPT=MALCADE.filter(g=>keeps(g.slug));
+export const SPOTS=[...MALCADE.filter(g=>!KEPT.includes(g)).map(g=>({x:g.x,z:g.z,turn:g.turn,area:g.area,big:BIG.includes(g.slug)})).sort((a,b)=>Math.hypot(a.x+1.4,a.z-5.6)-Math.hypot(b.x+1.4,b.z-5.6)),...GAPS.map(([x,z,q])=>({x,z,turn:q*Q,area:x<8.6?'m':'d',big:false}))];
+export const GAMES=[...KEPT,...games(SPOTS)];
 // The page size each kind of game is laid out for. On a smaller cabinet screen the game is shown scaled down, so nothing is cut off.
 export const PAGE={m:[0,740],d:[1240,790]};
 // The only games that may ask for a camera or microphone
-export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone'};
+export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone',...Object.fromEntries(GAMES.filter(g=>g.asks).map(g=>[g.slug,g.asks]))};
 // Find Barry has two machines: 'trackball' (stand up, trackball and buttons) or 'touch' (one giant touch screen)
 export const BARRY='trackball';

@@ -1,6 +1,7 @@
 // The Sticky Carpet room: carpet, panelling, neon and light. Returns the solid boxes a player can't walk through.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {SITE} from './own.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 export const X0=-16,X1=20.4,Z0=-10,Z1=8,XP=8.6,H=4.2;
 const PI=Math.PI,PINK=0xff2f86,BLUE=0x25d3ff,AMBER=0xffc46b;
@@ -46,8 +47,8 @@ export function room(S,R,low,games){
   // lettering
   const neon=(lines,w,h,x,y,z,ry,c,k=1.5)=>{const t=cv(1024,Math.round(1024*h/w),(g,W,H)=>{g.textAlign='center';g.textBaseline='middle';lines.forEach(([s,f,sz,cy,solid])=>{g.font=`${sz*W/1024}px ${f}`;g.shadowColor=c;g.shadowBlur=solid?0:26;if(solid){g.fillStyle='#fff3e2';g.fillText(s,W/2,H*cy)}else{g.strokeStyle=c;g.lineWidth=7;g.lineJoin='round';g.strokeText(s,W/2,H*cy);g.shadowBlur=0;g.strokeStyle='#fff';g.lineWidth=1.6;g.strokeText(s,W/2,H*cy)}})});
     const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,color:new T.Color(k,k,k),fog:false}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)};
-  neon([['Malcade','Pacifico',220,.5]],6.6,1.8,-1.4,3.02,Z0+.09,0,'#ffc46b',1.7);
-  neon([['Malcade','Pacifico',220,.5]],5,1.37,-13+3,3.0,Z1-.09,PI,'#ffc46b',1.5);
+  const big=Math.min(220,1700/SITE.name.length);neon([[SITE.name,'Pacifico',big,.5]],6.6,1.8,-1.4,3.02,Z0+.09,0,'#ffc46b',1.7);
+  neon([[SITE.name,'Pacifico',big,.5]],5,1.37,-13+3,3.0,Z1-.09,PI,'#ffc46b',1.5);
   const sign=(a,b,w,x,y,z,ry,c)=>neon([[a,'Pacifico',130,.36],[b,'Rubik',52,.82,1]],w,w*.3,x,y,z,ry,c,1.5);
   const mb=['Mobile first','Plays on phones and computers'],db=['Desktop only','Needs a keyboard and mouse'];
   sign(...mb,3.6,-10.6,3.05,Z0+.09,0,'#ff5fa6');sign(...mb,3.2,5.4,3.05,Z0+.09,0,'#ff5fa6');sign(...mb,3.6,X0+.09,3.05,-.8,PI/2,'#ff5fa6');

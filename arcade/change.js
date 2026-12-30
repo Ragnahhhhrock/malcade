@@ -1,10 +1,11 @@
 // The change machine: an old note changer on the back wall. Its big lit button opens the donation page in a new tab.
 // Everything about donations is here. To send them somewhere else, change DONATE (and the two links in public/index.html).
-// Set DONATE to null and the machine and its buttons are gone.
+// Set DONATE to null and the machine and its buttons are gone, as they are in a copy (my-arcade.json), so a copy never collects money for Mal.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {Kit,glow} from './cabinets.js';
-export const DONATE={url:'https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05',price:'A$5'};
+import {OWN} from './own.js';
+export const DONATE=OWN?null:{url:'https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05',price:'A$5'};
 const Q=Math.PI/2,Z=.29,AT=[-3.05,-9.45];
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const text=(g,s,x,y,size,c,f='Rubik',w=600)=>{g.font=`${w} ${size}px ${f}`;g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)};

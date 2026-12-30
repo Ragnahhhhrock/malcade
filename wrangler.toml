@@ -12,6 +12,9 @@ binding = "ASSETS"
 run_worker_first = true
 not_found_handling = "404-page"
 
+# Cloudflare's branch builds need this block, even empty. Analytics stay off there: GA_ID is only set on the live site
+[previews]
+
 [observability]
 enabled = true
 
