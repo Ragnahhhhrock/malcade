@@ -2,8 +2,8 @@
 import {keeps,games} from './own.js';
 // The Hornet Bay cabinet: 'arcade' (Hornet Bay Arcade, the shooter made for the cabinet, in cab/hornetbay) or 'sim' (the flight simulator at hornetbay.com)
 export const HORNET='arcade';
-// The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (cab/ranairwing, cab/flykaitak) or 'sim' (ranairwing.com, flykaitak.com)
-// RAN stays on 'sim' until Mal has approved its arcade version
+// The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (in cab/) or 'sim' (ranairwing.com, flykaitak.com)
+// RAN Air Wing's arcade version is not in this repo yet, so RAN stays on 'sim'
 export const RAN='sim',KAITAK='arcade';
 const ARCADE={hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;

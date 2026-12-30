@@ -1,6 +1,0 @@
-// clusters vertices to a grid (drops the triangles that collapse), turns, scales, tints, and packs
-export function pack(m,{grid=0,scale=1,tint,skipTiny=0}={}){const pos=[],col=[],p=m.pos,c=m.col,s=v=>grid?Math.round(v/grid)*grid:v,seen=new Set;for(let i=0;i<p.length;i+=9){const v=[];for(let k=0;k<9;k++)v.push(s(p[i+k]));const a=v.slice(0,3)+'',b=v.slice(3,6)+'',d=v.slice(6)+'';if(a===b||b===d||a===d)continue;const id=[a,b,d].sort().join('|');if(grid&&seen.has(id))continue;seen.add(id);
-  const u=[v[3]-v[0],v[4]-v[1],v[5]-v[2]],w=[v[6]-v[0],v[7]-v[1],v[8]-v[2]],ar=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);if(ar<1e-7)continue;
-  for(let k=0;k<9;k++)pos.push(v[k]*scale);for(let k=0;k<9;k+=3)col.push(...(tint?tint(c[i+k],c[i+k+1],c[i+k+2]):[c[i+k],c[i+k+1],c[i+k+2]]))}
- let mx=0;for(const v of pos)mx=Math.max(mx,Math.abs(v));const q=new Int16Array(pos.map(v=>Math.round(v/mx*32767)));return{s:+mx.toFixed(4),n:pos.length/3,p:Buffer.from(q.buffer).toString('base64'),c:Buffer.from(new Uint8Array(col)).toString('base64'),f:[]}}
-export const cull=(m,f)=>{const pos=[],col=[];for(let i=0;i<m.pos.length;i+=9){const t=m.pos.slice(i,i+9);if(f(t)){pos.push(...t);col.push(...m.col.slice(i,i+9))}}return{pos,col}};
