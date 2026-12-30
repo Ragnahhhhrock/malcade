@@ -46,6 +46,14 @@ export const PLAY = {
   shaperush: { from: 'https://shaperush.me' },
   shaperecall: { from: 'https://shaperush.me', home: 'recall/' },
   doodleduel: { from: 'https://doodleduel.me' },
+  tiltrally: { from: 'https://tiltrally.com', css: '#left,#right,#tiltBtn{display:none!important}', // steered through the game's own tilt steering. The phone's real tilt is kept out
+    hook: ['<script src="game.js', "<script>addEventListener('deviceorientation',(e)=>{if(e.isTrusted)e.stopImmediatePropagation()},true);if(window.DeviceOrientationEvent?.requestPermission)DeviceOrientationEvent.requestPermission=async()=>'granted'</script>"],
+    tail: cab(`$:(i)=>document.getElementById(i),v:0,
+    set(n,v){if(n==='brake'){const d=v>.3;if(d!==!!this.b){this.b=d;dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}return}
+      this.v=v;if(/off/.test(this.$('tiltBtn').textContent))this.$('tiltBtn').click();const g=v*22,a=screen.orientation?.angle||window.orientation||0;dispatchEvent(Object.assign(new Event('deviceorientation'),{gamma:g,beta:a===90?g:-g}))},
+    get(){const h=(i)=>this.$(i).classList.contains('hidden');return{on:!h('speed')&&h('pause')&&h('over'),speed:Math.min(1,parseInt(this.$('speed').textContent)/190)||0,steer:this.v}}`) },
+  kickflipcity: { from: 'https://www.kickflipcity.com', tail: cab(`set(){},get(){const S=window.KFC?.S;return{on:!document.getElementById('hud').hidden,air:S?.mode==='air'}}`) },
+  tablahero: { from: 'https://tablahero.com' },
   jingleflip: { from: 'https://jingleflip.com' },
   breakdancehero: { from: 'https://breakdancehero.com' },
 };

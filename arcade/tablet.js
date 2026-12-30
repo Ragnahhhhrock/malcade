@@ -13,7 +13,8 @@ export class Slate{
     const u=((R.origin.x+R.direction.x*t)/this.s.w+.5)*W,v=(.5-(R.origin.y+R.direction.y*t)/this.s.h)*H;return!any&&(u<0||v<0||u>W||v>H)?null:[Math.max(0,Math.min(W,u)),Math.max(0,Math.min(H,v))]}
   get cv(){return this.m.w.document.querySelector('#cv')}
   seen(q){const w=this.m.w,b=w?.document.querySelector(q);return b&&!b.disabled&&b.getClientRects().length&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})?b:null}
-  top(b){const r=b.getBoundingClientRect(),e=this.m.w.document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(b===e||b.contains(e))}
+  // on top of everything else. A start button further down its panel is scrolled to first
+  top(b){if(this.nudged!==b){const q=b.getBoundingClientRect(),P=this.m.scroller(b);if(P&&P!==this.m.w.document.scrollingElement&&q.bottom>P.getBoundingClientRect().bottom)b.scrollIntoView({block:'center'});this.nudged=b}const r=b.getBoundingClientRect(),e=this.m.w.document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(b===e||b.contains(e))}
   // the part of the game the tablet stands for, and the part of the tablet that stands for it
   board(){const r=this.cv.getBoundingClientRect(),b=this.d.board?this.d.board(this.m.w):[r.x,r.y,r.width,r.height],k=Math.min((W-(b[2]/b[3]>1.3?0:0))/b[2],(H-(b[2]/b[3]>1.3?0:28))/b[3]);return{b,k,x:(W-b[2]*k)/2,y:(H-b[3]*k)/2}}
   toGame(p){const{b,k,x,y}=this.board(),q=[b[0]+(p[0]-x)/k,b[1]+(p[1]-y)/k];return[Math.max(b[0]+1,Math.min(b[0]+b[2]-1,q[0])),Math.max(b[1]+1,Math.min(b[1]+b[3]-1,q[1]))]}

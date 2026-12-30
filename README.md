@@ -2,7 +2,7 @@
 
 A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser games. Lives at https://malcade.malgordon.com.
 
-- `arcade/`: the arcade. `games.js` lists the 28 games, `cabinets.js` builds each cabinet, `room.js` the room, `main.js` the walking and playing.
+- `arcade/`: the arcade. `games.js` lists the 31 games, `cabinets.js` builds each cabinet, `room.js` the room, `main.js` the walking and playing.
   `npm run build` bundles it into `public/arcade` (commit the result, the deploy doesn't build). Set `ART_DIR` to a folder of 1200x630 game pictures to redraw `public/art` too. `npm run check` walks the built arcade in Chrome.
 - `public/`: the site.
 - `src/worker.js`: Cloudflare Worker. Serves the site with security headers and adds Google Analytics when `GA_ID` is set.
@@ -19,6 +19,8 @@ A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser
 Every game runs on its cabinet's own screen, and the cabinet's controls play it. On a phone, the desktop-only games still open their own site after a warning.
 
 The three drawing games (Shape Rush, Shape Recall, Doodle Duel) share one cabinet, `easel` in `cabinets.js`. `arcade/tablet.js` is its tablet: strokes drawn on it are passed to the game's canvas, and it turns into a keyboard when Doodle Duel wants a guess. `node arcade/check-draw.mjs <slug> [phone]` plays them.
+
+Tabla Hero's drum head is `arcade/drum.js`. Kickflip City's board is a `deck` control in `machine.js`. Tilt Rally is steered through the game's own tilt steering. `node arcade/check-hands.mjs <slug> [phone]` plays these three.
 
 - `src/play.js` serves the games read-only under `/g/<slug>/`, so the cabinet can reach their controls. The games' own sites are not changed, and scores and visit counts are not sent. A game's text hook must match its live page: if a game changes, check its machine again.
 - `arcade/machine.js` has each machine's controls, seat position, CRT glass and hydraulics. `public/bridge.js` runs inside the game.
