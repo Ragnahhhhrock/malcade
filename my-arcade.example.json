@@ -12,6 +12,7 @@
   "games": [
     {
       "name": "First Game",
+      "about": "Race to the coast before the sun goes down.",
       "url": "https://first-game.example.com/",
       "category": "Racing",
       "cabinet": "car",

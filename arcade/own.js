@@ -15,6 +15,6 @@ export function place(list,spots){const free=[...spots];return list.map((g,i)=>{
   const cabinet=g.cabinet||'upright',big=BIG.includes(cabinet),area=g.desktop?'d':'m',fits=s=>!big||s.big,score=s=>(s.area!==area)*2+(s.big&&!big);
   const s=free.filter(fits).sort((a,b)=>score(a)-score(b))[0];if(!s)throw Error(big&&free.length?`No space for ${g.name} as a ${cabinet}: that needs the place of one of Malcade's own car or aircraft machines. Remove one of those, or make this one "upright" or "tall".`:`No floor space left for ${g.name}. Remove one of the other machines first.`);
   free.splice(free.indexOf(s),1);const[c,a]=COLOURS[i%COLOURS.length];
-  return{own:true,slug:g.slug||slugOf(g.name),name:g.name,area,x:s.x,z:s.z,turn:s.turn,body:hex(g.colour,c),acc:hex(g.accent,a),url:g.url,title:[.3,.3,.7,.7],cabinet,category:g.category||'Games',tab:g.open==='tab',asks:g.asks}})}
+  return{own:true,slug:g.slug||slugOf(g.name),name:g.name,area,x:s.x,z:s.z,turn:s.turn,body:hex(g.colour,c),acc:hex(g.accent,a),url:g.url,title:[.3,.3,.7,.7],cabinet,category:g.category||'Games',about:g.about||'',tab:g.open==='tab',asks:g.asks}})}
 export const games=spots=>OWN?place(MY.games||[],spots):[];
 export default MY;

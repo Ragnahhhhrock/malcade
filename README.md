@@ -46,3 +46,7 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 - `arcade/floor.js` runs the idle machines: demo loops on the nearest screens, blinking lamps, and sound that grows as you walk closer. The loops are `public/attract/<slug>.mp4` and `.mp3`. A machine without them shows its artwork and stays quiet.
 - `arcade/attract.mjs video|sound <port> <slug>` records a loop from a local copy of the game (`GAMES=<folder of repos>`, `BUILT=<folder of built games>`).
 - `arcade/check-machines.mjs <slug> [phone]` plays a machine in headless Chrome. `CONTROLS=1` works every control and lists what the game received. `arcade/check-floor.mjs` walks the room.
+
+## The tour behind the home screen
+
+`arcade/tour.js` changes the view behind the home screen every 15 seconds: one flight through the room, then slow orbits of two machines. The card shows the machine's thumbnail, what the game is and its controls (`ABOUT`), and opens that machine. It stops when somebody walks in, can be paused, and holds each view still for people who ask for reduced motion. After moving machines or walls, run `node arcade/check-tour.mjs` to see that every flight and orbit is still clear.

@@ -7,7 +7,7 @@ const web=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
 // What is wrong with my-arcade.json, in words
 export function problems(m){const p=[],seen=new Set;
   for(const k of['name','by'])if(!m[k])p.push(`"${k}" is missing.`);for(const k of['address','source'])if(!web(m[k]))p.push(`"${k}" must be a full address that starts with https://`);
-  const ours=new Set(MALCADE.map(g=>g.slug));for(const s of[...(Array.isArray(m.malcadeGames)?m.malcadeGames:[]),...(m.remove||[])])if(!ours.has(s))p.push(`"${s}" is not one of Malcade's games. Use the name in its address, such as "outbackrun".`);
+  if(!GAMES.length)p.push('There are no games. Keep some of Malcade\'s, or add your own to "games".');const ours=new Set(MALCADE.map(g=>g.slug));for(const s of[...(Array.isArray(m.malcadeGames)?m.malcadeGames:[]),...(m.remove||[])])if(!ours.has(s))p.push(`"${s}" is not one of Malcade's games. Use the name in its address, such as "outbackrun".`);
   for(const g of m.games||[]){const n=g.name||'A game with no name',s=g.slug||slugOf(g.name||'');if(!g.name)p.push('A game has no "name".');else if(!/^[a-z0-9]+$/.test(s))p.push(`${n}: add a "slug" of small letters and numbers, for its address.`);
     if(TAKEN.includes(s))p.push(`${n}: its address, /${s}, is already used. Give it another "slug".`);if(ours.has(s))p.push(`${n}: /${s} belongs to one of Malcade's games. Give yours another "slug".`);if(seen.has(s))p.push(`${n}: two games share the address /${s}. Give one another "slug".`);seen.add(s);
     if(!web(g.url))p.push(`${n}: "url" must start with https://`);if(g.cabinet&&!CABINETS.includes(g.cabinet))p.push(`${n}: "cabinet" must be one of ${CABINETS.join(', ')}.`);
@@ -27,7 +27,7 @@ export function page(t){const rep=(re,s)=>{if(!re.test(t))throw Error(`index.htm
     rep(new RegExp(`<meta (name|property)="${k}" content="[^"]*">`),`<meta ${/^og:/.test(k)?'property':'name'}="${k}" content="${v}">`);
   rep(/<title>[^<]*/,`<title>${n}`);rep(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${SITE.address}/">`);
   rep(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:SITE.name,url:SITE.address+'/',author:{'@type':'Person',name:MY.by}}).replace(/</g,'\\u003c')}</script>`);
-  rep(/<h1>[^<]*/,`<h1>${n}`);rep(/<p class="lead">[^<]*/,`<p class="lead">${d}`);
+  rep(/<h1[^>]*>[^<]*/,`<h1${SITE.name.length>9?' style="font-size:clamp(34px,4.6vw,60px)"':''}>${n}`);rep(/<p class="lead">[^<]*/,`<p class="lead">${d}`);
   rep(/<footer[^>]*>[\s\S]*?<\/footer>/,`<footer style="flex-wrap:wrap;gap:12px 24px">${credit(badge)}<a href="/privacy">Privacy</a><a href="${esc(MY.source)}">Source code</a></footer>`);
   rep(/<!-- menu -->[\s\S]*<!-- \/menu -->/,`<!-- menu -->\n${menu()}\n<!-- /menu -->`);return t}
 const small=(t,title,d,path,body)=>{for(const[k,v]of Object.entries({description:d,author:esc(MY.by),'application-name':esc(SITE.name),'apple-mobile-web-app-title':esc(SITE.name),'og:site_name':esc(SITE.name),'og:url':SITE.address+path,'og:title':title,'og:description':d,'og:image':SITE.address+'/og-image.jpg','og:image:alt':`The name ${esc(SITE.name)} in lights`,'twitter:title':title,'twitter:description':d,'twitter:image':SITE.address+'/og-image.jpg','twitter:image:alt':`The name ${esc(SITE.name)} in lights`}))t=t.replace(new RegExp(`(<meta (?:name|property)="${k}" content=")[^"]*`),(m,a)=>a+v);

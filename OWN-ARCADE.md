@@ -36,6 +36,7 @@ Each game in `games` needs a `name` and a `url`. The rest is optional.
 | Setting | What it is |
 | --- | --- |
 | `cabinet` | `upright`, `tall` (a tall phone-shaped screen), `car`, `plane` or `jet` |
+| `about` | A sentence about the game, for the tour on the opening page |
 | `category` | Where it goes in the menu |
 | `colour`, `accent` | Cabinet colours, such as `#c8141c` |
 | `picture` | A picture file for the cabinet, best at 1200 x 630 |
