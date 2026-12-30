@@ -1,6 +1,6 @@
 // Everything drawn in 3D: aircraft, ground, sky, buildings, clouds, smoke and fire.
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import MODELS from './models.json';import {W,H} from './config.js';
+import MODELS from 'game/models.json';import {W,H} from 'game/config.js';
 T.ColorManagement.enabled=false;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 export const solid=new T.MeshLambertMaterial({vertexColors:true});
@@ -35,7 +35,7 @@ export function island(){const k=new Kit;k.put(new T.CylinderGeometry(70,120,22,
 // ---- sky and ground, coloured by the stage
 const N=`float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
-export const U={top:{value:new T.Color},low:{value:new T.Color},sun:{value:new T.Color},sunAt:{value:new T.Vector3(0,.2,-1)},gA:{value:new T.Color},gB:{value:new T.Color},night:{value:0},scroll:{value:0},t:{value:0},kind:{value:0},kind2:{value:0},mixk:{value:0}};
+export const U={top:{value:new T.Color},low:{value:new T.Color},sun:{value:new T.Color},sunAt:{value:new T.Vector3(0,.2,-1)},gA:{value:new T.Color},gB:{value:new T.Color},night:{value:0},scroll:{value:0},t:{value:0},kind:{value:0},kind2:{value:0},mixk:{value:0},haze:{value:1500}};
 export const sky=new T.Mesh(new T.SphereGeometry(3000,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:U,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 top,low,sun,sunAt;uniform float night;varying vec3 d;${N}
   void main(){vec3 v=normalize(d);float h=clamp(v.y*2.6,0.,1.);h=mix(h,floor(h*14.)/14.,.45);vec3 c=mix(low,top,pow(h,.7));float s=dot(v,normalize(sunAt));
@@ -43,7 +43,7 @@ export const sky=new T.Mesh(new T.SphereGeometry(3000,24,16),new T.ShaderMateria
   if(night>.01&&v.y>.0){vec2 q=vec2(atan(v.x,-v.z)*70.,v.y*90.);float r=h2(floor(q));vec2 f=fract(q)-.5;c+=night*step(.965,r)*smoothstep(.22,.0,length(f))*r;}
   gl_FragColor=vec4(c,1.);}`}));sky.renderOrder=-10;sky.frustumCulled=false;
 export const ground=new T.Mesh(new T.PlaneGeometry(6000,3400,1,1).rotateX(-Math.PI/2).translate(0,0,-1450),new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec3 w;varying float dz;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 m=viewMatrix*p;dz=-m.z;gl_Position=projectionMatrix*m;}',
-  fragmentShader:`uniform vec3 gA,gB,low,sun;uniform float scroll,t,night,kind,kind2,mixk;varying vec3 w;varying float dz;${N}
+  fragmentShader:`uniform vec3 gA,gB,low,sun;uniform float scroll,t,night,kind,kind2,mixk,haze;varying vec3 w;varying float dz;${N}
   vec3 pat(float k,vec2 p,float far){float near=1.-far;
     if(k<.5){float a=vn(p*vec2(.012,.03)+vec2(0.,t*.12)),b=vn(p*vec2(.05,.13)+vec2(t*.4,0.));vec3 c=mix(gA,gB,smoothstep(.25,.8,a*.65+b*.35*near));
       vec2 q=p*vec2(.055,.16),i=floor(q);float r=h2(i),g=step(.9,r)*step(abs(fract(q.y)-.5),.16)*step(abs(fract(q.x)-.5),.34*fract(r*31.));c+=near*g*(.32+.35*fract(sin(t*3.+r*90.)))*mix(vec3(1.),sun,.5);
@@ -56,28 +56,28 @@ export const ground=new T.Mesh(new T.PlaneGeometry(6000,3400,1,1).rotateX(-Math.
       float edge=max(step(f.x,.03),step(f.y,.03));b=mix(b,gB*1.25,edge*.6);float road=step(abs(p.x+26.*sin(p.y*.0026)),9.);b=mix(b,vec3(.3,.29,.3),road);b=mix(b,vec3(.95,.8,.3),step(abs(p.x+26.*sin(p.y*.0026)),.6)*step(.5,fract(p.y/28.)));return b;}
     float a=vn(p*.0045),b=vn(p*.013),c=vn(p*.04);return mix(gA,gB,smoothstep(.2,.85,a*.5+b*.35+c*.15*near));}
   void main(){vec2 p=vec2(w.x,w.z-scroll);float far=smoothstep(200.,1900.,dz);vec3 c=pat(kind,p,far);if(mixk>.001)c=mix(c,pat(kind2,p,far),mixk);
-    float f=1.-exp(-pow(dz/1500.,2.2));gl_FragColor=vec4(mix(c,low,clamp(f,0.,1.)),1.);}`}));ground.frustumCulled=false;
+    float f=1.-exp(-pow(dz/haze,2.2));gl_FragColor=vec4(mix(c,low,clamp(f,0.,1.)),1.);}`}));ground.frustumCulled=false;
 // ---- blocks of the city: one instanced box with windows drawn in the shader
 export const BN=120;
 const bg=new T.BoxGeometry(1,1,1).translate(0,.5,0);
 export const city=new T.InstancedMesh(bg,new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec3 q,n,c;varying float dz;void main(){vec3 s=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));q=position*s;n=normal;c=instanceColor;vec4 m=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);dz=-m.z;gl_Position=projectionMatrix*m;}',
-  fragmentShader:`uniform vec3 low,sun;uniform float night;varying vec3 q,n,c;varying float dz;${N}
+  fragmentShader:`uniform vec3 low,sun;uniform float night,haze;varying vec3 q,n,c;varying float dz;${N}
   void main(){float l=.62+.3*max(0.,n.y)+.22*max(0.,n.x)+.12*max(0.,n.z);vec3 o=c*l;if(n.y<.5){vec2 p=vec2(abs(n.x)>.5?q.z:q.x,q.y)/vec2(5.2,6.4);vec2 f=fract(p);float win=step(.22,f.x)*step(f.x,.82)*step(.28,f.y)*step(f.y,.8),r=h2(floor(p)+c.xy*91.),k=1.-smoothstep(260.,900.,dz);
     vec3 day=mix(o*.62,low,.28),nt=mix(o*.25,vec3(1.,.8,.42),step(.5,r)*(.55+.45*r));o=mix(o,mix(day,nt,night),win*mix(.45,1.,k));}
-    o*=mix(1.,.55,night*(1.-step(.5,n.y)*0.));float fg=1.-exp(-pow(dz/1500.,2.2));gl_FragColor=vec4(mix(o,low,fg),1.);}`}),BN);
+    o*=mix(1.,.55,night*(1.-step(.5,n.y)*0.));float fg=1.-exp(-pow(dz/haze,2.2));gl_FragColor=vec4(mix(o,low,fg),1.);}`}),BN);
 city.instanceColor=new T.InstancedBufferAttribute(new Float32Array(BN*3),3);city.frustumCulled=false;
 const hg=new T.ConeGeometry(1,1,7,2).translate(0,.5,0).toNonIndexed();{const p=hg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),a=Math.sin(p.getX(i)*9+p.getZ(i)*7)*.12*(1-y);p.setX(i,p.getX(i)*(1+a));p.setZ(i,p.getZ(i)*(1-a))}hg.computeVertexNormals()}
 export const HN=44;export const hills=new T.InstancedMesh(hg,new T.MeshLambertMaterial({flatShading:true}),HN);hills.instanceColor=new T.InstancedBufferAttribute(new Float32Array(HN*3).fill(1),3);hills.frustumCulled=false;
 // ---- smoke, fire, sparks and clouds: one pool of billboards. glow 1 adds light, 0 covers
 export class Puffs{
-  constructor(n){this.n=n;this.i=0;this.a=Array.from({length:n},()=>({life:0}));const q=new T.InstancedBufferGeometry;q.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,-1,0,1,1,0,-1,1,0]),3));
+  constructor(n,cut=40){this.n=n;this.cut=cut;this.i=0;this.a=Array.from({length:n},()=>({life:0}));const q=new T.InstancedBufferGeometry;q.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,-1,0,1,1,0,-1,1,0]),3));
     this.P=new T.InstancedBufferAttribute(new Float32Array(n*4),4);this.C=new T.InstancedBufferAttribute(new Float32Array(n*4),4);this.G=new T.InstancedBufferAttribute(new Float32Array(n*2),2);for(const[k,b]of[['at',this.P],['col',this.C],['gl',this.G]]){b.setUsage(T.DynamicDrawUsage);q.setAttribute(k,b)}
     this.mesh=new T.Mesh(q,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
       vertexShader:'attribute vec4 at,col;attribute vec2 gl;varying vec4 c;varying vec2 u;varying float g;void main(){c=col;u=position.xy;g=gl.x;float a=gl.y;vec4 m=viewMatrix*vec4(at.xyz,1.);m.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*at.w;gl_Position=projectionMatrix*m;}',
       fragmentShader:'varying vec4 c;varying vec2 u;varying float g;void main(){float r=length(u);if(r>1.)discard;float a=c.a*mix(smoothstep(1.,.15,r)*(.9+.1*sin(u.x*3.+c.r*9.)*sin(u.y*3.5)),pow(1.-r,1.4),g);gl_FragColor=vec4(c.rgb*a,a*(1.-g));}'}));this.mesh.frustumCulled=false;this.mesh.renderOrder=5}
   add(o){const p=this.a[this.i];this.i=(this.i+1)%this.n;Object.assign(p,{vx:0,vy:0,vz:0,size:4,grow:0,life:1,max:o.life||1,r:1,g:1,b:1,a:1,glow:0,rot:Math.random()*6,drag:0,world:1},o)}
   // particles hang in the air, so they come towards you as fast as you fly
-  step(dt,speed){let n=0;const P=this.P.array,C=this.C.array,G=this.G.array;for(const p of this.a){if(p.life<=0)continue;p.life-=dt;if(p.life<=0)continue;const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;p.vz*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz+speed*p.world)*dt;p.size+=p.grow*dt;if(p.z>40){p.life=0;continue}
+  step(dt,speed){let n=0;const P=this.P.array,C=this.C.array,G=this.G.array;for(const p of this.a){if(p.life<=0)continue;p.life-=dt;if(p.life<=0)continue;const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;p.vz*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz+speed*p.world)*dt;p.size+=p.grow*dt;if(p.z>this.cut){p.life=0;continue}
       const u=p.life/p.max,f=u>.85&&!p.glow?(1-u)/.15:Math.min(1,u*1.6);P.set([p.x,p.y,p.z,p.size],n*4);C.set([p.r,p.g,p.b,p.a*f],n*4);G.set([p.glow,p.rot],n*2);n++}
     this.mesh.geometry.instanceCount=n;this.P.needsUpdate=this.C.needsUpdate=this.G.needsUpdate=true}
   clear(){for(const p of this.a)p.life=0}
