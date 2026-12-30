@@ -15,3 +15,5 @@ The scripts expect to sit in `/tmp/film`, with this repo at `/home/user/malcade`
 5. `python3 edit.py wide` and `python3 edit.py tall` cut the shots together with effects and music. Add frame numbers to get stills instead.
 
 Thumbnails for LinkedIn, YouTube and YouTube Shorts: film the stills with `film.mjs tall t1`, `wide t1` and `wide t4`, then run `node thumbs.mjs <folder>`.
+
+Small portrait file (about 8 MB): `ffmpeg -i malcade-promo-tall.mp4 -c:v libx264 -preset veryslow -crf 31 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart small.mp4`.
