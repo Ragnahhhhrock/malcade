@@ -1,6 +1,6 @@
 // Turns a copy of this repo into an arcade of your own games: `npm run mine`. Reads my-arcade.json (see OWN-ARCADE.md). Safe to run again after a change.
 import fs from 'fs';import {pathToFileURL} from 'url';
-import MY,{OWN,SITE,CABINETS,slugOf} from './own.js';import {GAMES,MALCADE,KEPT} from './games.js';import {html as menu,write} from './menu.mjs';
+import MY,{OWN,SITE,CABINETS,slugOf} from './own.js';import {GAMES,MALCADE,KEPT} from './games.js';import {html as menu,write} from './menu.mjs';import {DONATE} from './change.js';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),css=n=>'#'+n.toString(16).padStart(6,'0');
 const TAKEN=['privacy','404','index','preview','arcade','art','attract','fonts','g','share','thumb'];
 const web=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
@@ -8,6 +8,7 @@ const web=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
 export function problems(m){const p=[],seen=new Set;
   for(const k of['name','by'])if(!m[k])p.push(`"${k}" is missing.`);for(const k of['address','source'])if(!web(m[k]))p.push(`"${k}" must be a full address that starts with https://`);
   if(!GAMES.length)p.push('There are no games. Keep some of Malcade\'s, or add your own to "games".');const ours=new Set(MALCADE.map(g=>g.slug));for(const s of[...(Array.isArray(m.malcadeGames)?m.malcadeGames:[]),...(m.remove||[])])if(!ours.has(s))p.push(`"${s}" is not one of Malcade's games. Use the name in its address, such as "outbackrun".`);
+  if(m.donate!==undefined&&m.donate!==false&&!web(m.donate?.url))p.push('"donate" must be false, or have a "url" that starts with https://');
   for(const g of m.games||[]){const n=g.name||'A game with no name',s=g.slug||slugOf(g.name||'');if(!g.name)p.push('A game has no "name".');else if(!/^[a-z0-9]+$/.test(s))p.push(`${n}: add a "slug" of small letters and numbers, for its address.`);
     if(TAKEN.includes(s))p.push(`${n}: its address, /${s}, is already used. Give it another "slug".`);if(ours.has(s))p.push(`${n}: /${s} belongs to one of Malcade's games. Give yours another "slug".`);if(seen.has(s))p.push(`${n}: two games share the address /${s}. Give one another "slug".`);seen.add(s);
     if(!web(g.url))p.push(`${n}: "url" must start with https://`);if(g.cabinet&&!CABINETS.includes(g.cabinet))p.push(`${n}: "cabinet" must be one of ${CABINETS.join(', ')}.`);
@@ -29,7 +30,9 @@ export function page(t){const rep=(re,s)=>{if(!re.test(t))throw Error(`index.htm
   rep(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:SITE.name,url:SITE.address+'/',author:{'@type':'Person',name:MY.by}}).replace(/</g,'\\u003c')}</script>`);
   rep(/<h1[^>]*>[^<]*/,`<h1${SITE.name.length>9?' style="font-size:clamp(34px,4.6vw,60px)"':''}>${n}`);rep(/<p class="lead">[^<]*/,`<p class="lead">${d}`);
   rep(/<footer[^>]*>[\s\S]*?<\/footer>/,`<footer style="flex-wrap:wrap;gap:12px 24px">${credit(badge)}<a href="/privacy">Privacy</a><a href="${esc(MY.source)}">Source code</a></footer>`);
-  t=t.replace(/<a [^>]*data-give[^>]*>[^<]*<\/a>/g,''); // Malcade's Donate buttons pay Mal, so a copy has none
+  // the Donate buttons say who the money goes to. With "donate": false they stay in the page, hidden and with no link, so the setting can be changed back
+  let gives=0;t=t.replace(/<a [^>]*data-give[^>]*>[^<]*<\/a>/g,a=>{const i=gives++,last=a.includes('id="give"');return`<a class="btn${last?' main':''}" data-give${DONATE?` href="${esc(DONATE.url)}" title="${esc(DONATE.label)}"`:''} target="_blank" rel="noopener"${last?' id="give"':''}${last||!DONATE?' hidden':''}>${i||!DONATE?'Donate':esc(DONATE.label.split(', ')[0])}</a>`});
+  if(gives!==3)throw Error('index.html no longer has its three Donate buttons. Update arcade/mine.mjs to match.');
   rep(/<!-- menu -->[\s\S]*<!-- \/menu -->/,`<!-- menu -->\n${menu()}\n<!-- /menu -->`);return t}
 const small=(t,title,d,path,body)=>{for(const[k,v]of Object.entries({description:d,author:esc(MY.by),'application-name':esc(SITE.name),'apple-mobile-web-app-title':esc(SITE.name),'og:site_name':esc(SITE.name),'og:url':SITE.address+path,'og:title':title,'og:description':d,'og:image':SITE.address+'/og-image.jpg','og:image:alt':`The name ${esc(SITE.name)} in lights`,'twitter:title':title,'twitter:description':d,'twitter:image':SITE.address+'/og-image.jpg','twitter:image:alt':`The name ${esc(SITE.name)} in lights`}))t=t.replace(new RegExp(`(<meta (?:name|property)="${k}" content=")[^"]*`),(m,a)=>a+v);
   return t.replace(/<title>[^<]*/,()=>`<title>${title}`).replace(/(<link rel="canonical" href=")[^"]*/,(m,a)=>a+SITE.address+path).replace(/<main[\s\S]*<\/main>/,()=>`<main class="in prose">${body}</main>`)};
@@ -64,6 +67,7 @@ async function run(){
 <p>${n} is run by ${esc(MY.by)}. There is no account.</p>
 ${KEPT.length?`<p>Mal Gordon's games are copies served through this site. They don't send your scores or visits to the games' own sites, but the ones you play with other people connect to their own servers. A few ask for your camera or microphone.</p>`:''}
 ${GAMES.some(g=>g.own)?`<p>${KEPT.length?'The other games load':'Each game loads'} from ${KEPT.length?'their own sites, so those sites\' privacy pages cover them':'its own site, so that site\'s privacy page covers it'}.</p>`:''}
+${DONATE?`<p>The Donate buttons open a payment page on ${esc(new URL(DONATE.url).host)} in a new tab. ${MY.donate?`The money goes to ${esc(MY.donate.for||MY.by)}`:'The money goes to Mal Gordon, who made Malcade, and not to this arcade'}. That site takes the payment and its privacy policy covers your details.</p>`:''}
 <p>If the owner has switched on Google Analytics, it counts visits, sets its own cookies, and Google receives your internet address and device details.</p>`));
   edit('public/site.webmanifest',t=>JSON.stringify({...JSON.parse(t),name:SITE.name,short_name:SITE.name,description:MY.tagline||SITE.name},null,1));
   fs.writeFileSync('public/robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE.address}/sitemap.xml\n`);

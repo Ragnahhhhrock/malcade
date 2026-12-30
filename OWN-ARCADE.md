@@ -29,6 +29,13 @@ They are all in to begin with.
 
 They load from Mal's own sites and can change or go offline. See [LICENSING.md](LICENSING.md) for what you may do with them.
 
+## The donation machine
+
+The old change machine on the back wall, and the Donate buttons, open Mal's A$5 donation page. They say "Support Mal Gordon, creator of Malcade", so your visitors know who they are paying. Leaving them in is a kind way to say thanks, but it's up to you.
+
+- To take donations yourself, add your own link: `"donate": {"url": "https://...", "for": "Sam", "price": "$3"}`. The sign then says "Support Sam". `for` and `price` are optional.
+- To remove the machine and its buttons, set `"donate": false`.
+
 ## Your games
 
 Each game in `games` needs a `name` and a `url`. The rest is optional.
