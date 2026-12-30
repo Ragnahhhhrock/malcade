@@ -31,7 +31,27 @@ export const PLAY = {
   typerush: { from: 'https://typerush.30products30days.com', css: // number and colour each answer like the button that picks it
     '#choices .option{position:relative}#choices .option::before{position:absolute;left:6px;top:6px;width:20px;height:20px;border:2px solid #1a1a1a;border-radius:5px;font:700 13px/20px sans-serif;text-align:center;color:#1a1a1a}'
     + ['#b9a1ff', '#fff', '#1a1a1a;color:#fff', '#ff7a5a'].map((c, i) => `#choices .option:nth-child(${i + 1})::before{content:"${i + 1}";background:${c}}`).join('') },
-  findbarry: { from: 'https://findbarry.30products30days.com' },
+  // Trackball machine only (sight() turns it on): the ball scrolls the scene under a sight, zooming happens round the sight, and Select taps whoever is in it
+  findbarry: { from: 'https://findbarry.30products30days.com', css: '.sighted .zoom{display:none!important}#sight{position:fixed;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border:4px solid #ffd24a;border-radius:50%;box-shadow:0 0 0 2px #1c1a2a,inset 0 0 0 2px #1c1a2a;pointer-events:none;z-index:9;box-sizing:border-box}#sight[hidden]{display:none}#sight.tap{background:#ffd24a88}',
+    tail: cab(`x:0,y:0,z:0,mine:false,el:null,
+      get(){return null},up(){const h=document.querySelector('.hud');return!!h&&!h.hidden},
+      ev(t,x,y,to){this.mine=true;to.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,button:0,buttons:t==='pointerup'?0:1}));this.mine=false},
+      // the same sums as the game's own camera, kept in step from the events it gets, to know when the scene can go no further
+      c:{x:500,y:900,k:1,min:1,max:2.4,trav:0,p:null},fit(){const c=this.c;c.min=Math.min(innerWidth/1000,(innerHeight-64)/1800);c.max=Math.max(2.4,c.min*4);c.k=c.min;c.x=500;c.y=900;c.p=null},
+      lim(ax,v){const[size,view,o]=ax==='x'?[1000,innerWidth,64]:[1800,innerHeight-64,40],k=this.c.k,h=view/k/2;return h*2>=size?size/2:Math.max(h,Math.min(size-h+o/k,v))},
+      follow(e){const c=this.c;if(!this.up())return;if(e.type==='wheel'){const wx=c.x+(e.clientX-innerWidth/2)/c.k,wy=c.y+(e.clientY-(innerHeight+64)/2)/c.k;c.k=Math.max(c.min,Math.min(c.max,c.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016))));c.x=this.lim('x',wx-(e.clientX-innerWidth/2)/c.k);c.y=this.lim('y',wy-(e.clientY-(innerHeight+64)/2)/c.k)}
+        else if(e.type==='pointerdown'){c.p=[e.clientX,e.clientY];c.trav=0}else if(e.type==='pointermove'&&c.p){const dx=e.clientX-c.p[0],dy=e.clientY-c.p[1];c.p=[e.clientX,e.clientY];c.trav+=Math.hypot(dx,dy);if(c.trav>9){c.x=this.lim('x',c.x-dx/c.k);c.y=this.lim('y',c.y-dy/c.k)}}else if(e.type!=='pointermove')c.p=null},
+      // the ball scrolls the scene under the sight. Where the scene ends, the sight goes on alone, and comes back to the middle first
+      roll(dx,dy){if(!this.up())return;const c=this.c,go=(ax,d,mid,lo,hi)=>{let s=this[ax],o=mid-s;if(o*d>0){const b=Math.sign(d)*Math.min(Math.abs(o),Math.abs(d));s+=b;d-=b}const u=(this.lim(ax,c[ax]+d/c.k)-c[ax])*c.k;this[ax]=Math.max(lo,Math.min(hi,s+d-u));return u};
+        const px=go('x',dx,innerWidth/2,10,innerWidth-10),py=go('y',dy,(innerHeight+64)/2,74,innerHeight-10);if(Math.hypot(px,py)>.01){const s=document.querySelector('canvas'),a=innerWidth/2,b=innerHeight/2;this.ev('pointerdown',a,b,s);this.ev('pointermove',a+4.5,b,s);this.ev('pointermove',a,b,s);this.ev('pointermove',a-px,b-py,s);this.ev('pointerup',a-px,b-py,s)}this.show()},
+      zoom(f){if(this.up())document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel',{deltaY:-Math.log(f)/.0016,clientX:this.x,clientY:this.y,bubbles:true,cancelable:true}))},
+      select(){if(!this.up()){document.querySelector('[data-act=go],.primary')?.click();return}const e=document.elementFromPoint(this.x,this.y)||document.body,b=e.closest('button');if(b)b.click();else{this.ev('pointerdown',this.x,this.y,e);this.ev('pointerup',this.x,this.y,e)}this.el.classList.add('tap');setTimeout(()=>this.el.classList.remove('tap'),180)},
+      show(){this.el.hidden=!this.up();this.el.style.transform='translate('+this.x+'px,'+this.y+'px)'},
+      sight(){if(this.el)return;document.body.classList.add('sighted');this.el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'sight',hidden:true}));let on=false,last=0;
+        addEventListener('pointerdown',e=>{if(!this.mine&&this.up()&&e.target.closest?.('canvas')){this.x=e.clientX;this.y=Math.max(74,e.clientY)}},true);
+        for(const t of['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(t,e=>this.follow(e),{capture:true,passive:true});
+        const key=d=>e=>{const k={Equal:1,Minus:-1}[e.code];if(k){this.z=d?k:0;if(d&&!e.repeat)this.zoom(k>0?1.25:.8)}else if(e.code==='Space'){e.preventDefault();if(d&&!e.repeat)this.select()}};addEventListener('keydown',key(1));addEventListener('keyup',key(0));
+        const f=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(this.z)this.zoom(Math.exp(this.z*dt*1.6));if(this.up()&&!on){this.fit();this.x=innerWidth/2;this.y=(innerHeight+64)/2}on=this.up();this.show();requestAnimationFrame(f)};requestAnimationFrame(f)}`) },
   tinselpatrol: { from: 'https://tinselpatrol.com' },
   stuckinline: { from: 'https://stuckinline.com', net: 'wss://stuckinline.com', live: 1 },
   sugarbrickroad: { from: 'https://sugarbrickroad.com', // the Camera button: play with your face, or press again to go back to the stick

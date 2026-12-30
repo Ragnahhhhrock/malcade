@@ -37,3 +37,5 @@ export const GAMES=[
 export const PAGE={m:[0,740],d:[1240,790]};
 // The only games that may ask for a camera or microphone
 export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone'};
+// Find Barry has two machines: 'trackball' (stand up, trackball and buttons) or 'touch' (one giant touch screen)
+export const BARRY='trackball';

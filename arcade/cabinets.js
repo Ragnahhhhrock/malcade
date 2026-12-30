@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {GAMES} from './games.js';
+import {GAMES,BARRY} from './games.js';
 const PI=Math.PI,Q=PI/2;
 const MAT={lip:[0xe2184c,.16,0],tooth:[0xfffaf0,.2,0],silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
 export const glow=(c,i=1.6)=>({glow:c,i});
@@ -350,8 +350,13 @@ const B={
   for(const[z,s]of[[.35,-1],[-.35,1]])k.box('white',1.0,.07,.1,s*.36,.17,z).box('red',.16,.075,.104,s*.36-.3,.17,z).box('red',.16,.075,.104,s*.36+.02,.17,z).box('red',.16,.075,.104,s*.36+.34,.17,z);
   k.ball('white',.04,0,.18,1.1);if(k.rig)k.box('trim',.2,.8,.16,.5,.5,-.6).go(.5,.92,-.6,.055).part('putter',[-.1,1.02,-.3],k=>k.tube('metal',[-.1,1.02,-.3],[-.1,.2,-.72],.014).box('metal',.24,.07,.06,-.06,.19,-.73).cyl('red',.026,.3,-.1,.9,-.36,[.48,0,0]));else k.tube('metal',[.7,.16,1.15],[.86,1.05,1.25],.013).box('metal',.14,.05,.04,.66,.17,1.14);k.box('trim',1.74,1.66,.14,0,1.2,-1.72).screen(1.4,.86,0,1.32,-1.62).pic('side',1.6,.36,0,.62,-1.645);k.box('acc',1.74,.44,.2,0,2.19,-1.72).sign(1.62,.38,0,2.19,-1.614);for(let i=0;i<9;i++)k.ball(0xf6fbff,.09,-.8+i*.2,2.42,-1.7,[1.3,.6,1]);
   return{view:[0,1.6,.4],look:[0,1.25,-1.6],size:[2.1,3.8],stand:2.4}},
+ // trackball to look about, two buttons to zoom, and a big one to pick somebody
+ findbarry:k=>up(k,k=>{if(k.rig)k.push('zout',0x3fb0ff,-.375,1.045,.36,.036).push('zin',0x5fe07a,-.25,1.045,.36,.036).orb(0xffd24a,-.03,1.045,.36,.07).push('sel','red',.205,1.045,.36,.054).go(.38,1.045,.36,.028);
+  else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
+  // Barry's hat on the roof
+  k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
  // one giant touch screen on a foot, and nothing else to work
- findbarry:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
+ findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);
   for(const s of[-1,1])k.tube(a,at(s*.585,-.93,.0),at(s*.585,.93,.0),.011).tube(a,at(-.585,s*.93,0),at(.585,s*.93,0),.011);
   k.pic('side',.92,1.2,...at(0,.1,-.176),[t,PI,0]);
@@ -395,6 +400,7 @@ function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part
   const q=(s)=>[-.42+s*.84,2.44+s*.1,-.14];k.tube(0xffc72e,q(.1),q(.82),.055).tube('trim',q(.18),q(.2),.057).tube('trim',q(.72),q(.74),.057).tube(0xf3d6a4,q(.82),q(.9),.04).tube('red',q(.9),q(.96),.02).tube('red',q(.04),q(.1),.056);
   return{view:[0,1.76,1],look:[0,1.36,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
 for(const s of['shaperush','shaperecall','doodleduel'])B[s]=easel;
+if(BARRY==='touch')B.findbarry=B.findbarrytouch;
 // One solid geometry, one glowing geometry and the artwork panels of a cabinet.
 // With rig, the working controls come back as separate parts, and a cabinet on rams is lifted off its base.
 export function build(slug,low,rig){const g=GAMES.find(g=>g.slug===slug),k=new Kit(g,low,rig),v=B[slug](k),y=rig&&v.lift||0,m=l=>l.length?mergeGeometries(l):null;

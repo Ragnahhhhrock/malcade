@@ -24,7 +24,7 @@ const BOT={
  baublesmash:{f:(i,a)=>i%4===0&&a.e(`(()=>{const o=__bauble.items.find(o=>!o.dead&&o.pop>.6&&o.type!=='coal'&&o.type!=='dud');if(o)__bauble.hit(o.x,o.y)})()`)},
  pumpkinsmash:{f:(i,a)=>i%3===0&&a.e(`document.querySelector('.plot.up:not(.bad)')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))`)},
  santaputt:{skip:8,f:async(i,a)=>{const n=i%75;if(n===4){await a.move(W/2,H*.6);await a.down()}else if(n>4&&n<16)await a.move(W/2+(n-4)*1.2*(i<75?1:-1.4),H*.6+(n-4)*7);else if(n===17)await a.up()}},
- findbarry:{go:6,skip:8,f:async(i,a)=>{const n=i%45;if(i<4)return a.e(`document.querySelector('[data-act=zoomin]')?.click()`);if(n===2){await a.move(W*.7,H*.6);await a.down()}else if(n>2&&n<26)await a.move(W*(.7-(n-2)*.016),H*(.6-(n-2)*.006*(i<45?1:-1)));else if(n===27)await a.up();else if(n===36)await a.click(W*(.4+R()*.2),H*(.4+R()*.2))}},
+ findbarry:{go:6,skip:4,f:(i,a)=>{const n=i%56;if(i===0)return a.e('__cab.sight()');if(n===5)return a.k('Equal',9);if(n>16&&n<42)return a.e(`__cab.roll(${(Math.cos(i/9)*13).toFixed(1)},${(Math.sin(i/6)*12).toFixed(1)})`);if(n===45)return a.k('Space',1);if(n===48)return a.k('Minus',7)}},
  breakdancehero:{skip:78,f:(i,a)=>i%5===0&&a.k(pick(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']),2)},
  sausagesizzlehero:{f:(i,a)=>{if(i%14===2&&i<60)return a.k('Space');if(i%40===30)return a.k('KeyO');if(i%40===36)return a.k('KeyS')}},
  shaperush:{hook:['game.js',"let st = 'menu'"],skip:20,f:pencil("(()=>{const c=st==='play'&&cards.filter(c=>!c.dead&&c.y>H*.12).sort((a,b)=>b.y-a.y)[0];return c&&SHAPES[c.k].s.map(s=>s.map(p=>[p[0]??p.x,p[1]??p.y]))})()",(x,y,b)=>[W/2-90+(x-b[0])/b[2]*180,H*.42+(y-b[1])/b[2]*180],3)},
