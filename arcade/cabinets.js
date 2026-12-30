@@ -7,7 +7,7 @@ import {GAMES,BARRY} from './games.js';
 const PI=Math.PI,Q=PI/2;
 const MAT={lip:[0xe2184c,.16,0],tooth:[0xfffaf0,.2,0],silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
 export const glow=(c,i=1.6)=>({glow:c,i});
-class Kit{
+export class Kit{
   constructor(g,low,rig){this.g=g;this.low=low;this.rig=rig;this.parts=[];this.under=null;this.bulbs=[];this.solid=[];this.lit=[];this.art=[];this.m={body:[g.body,.28,.05],acc:[g.acc,.35,0]}}
   put(geo,c,p=[0,0,0],r=[0,0,0]){
     const g=geo.index?geo.toNonIndexed():geo;g.deleteAttribute('uv');
