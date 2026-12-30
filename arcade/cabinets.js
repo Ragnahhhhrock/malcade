@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {GAMES} from './games.js';
 const PI=Math.PI,Q=PI/2;
-const MAT={silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
+const MAT={lip:[0xe2184c,.16,0],tooth:[0xfffaf0,.2,0],silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
 export const glow=(c,i=1.6)=>({glow:c,i});
 class Kit{
   constructor(g,low,rig){this.g=g;this.low=low;this.rig=rig;this.parts=[];this.under=null;this.solid=[];this.lit=[];this.art=[];this.m={body:[g.body,.28,.05],acc:[g.acc,.35,0]}}
@@ -54,15 +54,15 @@ class Kit{
   wheels(xs,zs,r=.3,w=.17,hub='metal'){for(const x of xs)for(const z of zs)this.cyl('tyre',r,w,x,r,z,[0,0,Q]).cyl(hub,r*.56,w+.02,x,r,z,[0,0,Q]).cyl('trim',r*.16,w+.035,x,r,z,[0,0,Q]);return this}
 }
 const UP=[[-.38,0],[.42,0],[.42,.86],[.5,.92],[.5,.99],[.2,1.12],[.08,1.62],[.3,1.72],[.3,1.98],[-.38,1.98]];
-// w: how wide it stands; scr: the size of its screen
-function up(k,bits,{w=.8,scr=k.rig===2?[.43,.58]:[.64,.48]}={}){const a=glow(k.g.acc,1.7),h=w/2,n=w-.04;
-  k.side('body',UP,.05,h).side('body',UP,.05,-h).box('trim',n,.86,.66,0,.45,.02).box('trim',n,1.9,.1,0,.98,-.32).box('acc',n-.01,.05,.36,0,1,.33,[.2,0,0]).box('trim',n,.26,.55,0,1.85,0)
-   .box('trim',n,.62,.04,0,1.36,.085,[-.23,0,0]).screen(...scr,0,1.37,.128,-.23).sign(n-.01,.24,0,1.855,.281).sides(.6,.74,h+.038,.55,.02)
+// w: how wide it stands; scr: the size of its screen; e: extra height, for a tall screen
+function up(k,bits,{w=.8,scr=k.rig===2?[.43,.58]:[.64,.48],e=0}={}){const a=glow(k.g.acc,1.7),h=w/2,n=w-.04,U=e?UP.map(([z,y])=>y>1.2?[z===.08?z-.24*e:z,y+e]:[z,y]):UP;
+  k.side('body',U,.05,h).side('body',U,.05,-h).box('trim',n,.86,.66,0,.45,.02).box('trim',n,1.9+e,.1,0,.98+e/2,-.32).box('acc',n-.01,.05,.36,0,1,.33,[.2,0,0]).box('trim',n,.26,.55,0,1.85+e,0)
+   .box('trim',n,.62+e,.04,0,1.36+e/2,.085-.12*e,[-.23,0,0]).screen(...scr,0,1.37+e/2,.128-.12*e,-.23).sign(n-.01,.24,0,1.855+e,.281).sides(.6,.74,h+.038,.55,.02)
    .box(0x2a2630,.34,.32,.02,0,.42,.36);
   for(const x of[-.07,.07])k.box(glow(0xff5a2a,1.4),.05,.07,.02,x,.47,.372).box('metal',.05,.012,.012,x,.36,.372);
-  for(const x of[-h-.036,h+.036])k.tube(a,[x,.92,.505],[x,.03,.43],.008).tube(a,[x,1.72,.305],[x,1.98,.305],.008);
-  k.tube(a,[-h+.03,1.725,.29],[h-.03,1.725,.29],.009);
-  bits(k);return{view:[0,1.58,1.0],look:[0,1.32,.1],size:[w+.1,1],stand:1.15}}
+  for(const x of[-h-.036,h+.036])k.tube(a,[x,.92,.505],[x,.03,.43],.008).tube(a,[x,1.72+e,.305],[x,1.98+e,.305],.008);
+  k.tube(a,[-h+.03,1.725+e,.29],[h-.03,1.725+e,.29],.009);
+  bits(k);return{view:[0,1.58,1.0],look:[0,1.32+e/2,.1],size:[w+.1,1],stand:1.15}}
 const one=(c)=>k=>k.rig?k.part('jump',[-.06,1.045,.36],k=>k.cyl('trim',.092,.026,-.06,1.03,.36).cyl(glow(k.g.acc,1.1),.074,.05,-.06,1.05,.36)).go(.24,1.045,.36):k.stick(-.2,1.01,.36,c).buttons(1,.14,1.045,.34);
 // Racing car: a sit-in moving cabinet in the manner of the 1986 deluxe ones. A hooded screen leans over a dashboard, the back
 // half is a car's tail with fat tyres and four pipes, and it all rolls on a flat base with a coin tower beside it.
@@ -181,6 +181,35 @@ function plane(k,o={}){
     k.box(foot,.24,.92,.36,-.9,.48,.0).box('trim',.18,.42,.012,-.9,.62,.182).box(glow(0xff3b2e,1.6),.05,.05,.01,-.93,.74,.19).box(glow(0xff3b2e,1.6),.05,.05,.01,-.87,.74,.19).box('metal',.012,.05,.01,-.93,.64,.19).box('metal',.012,.05,.01,-.87,.64,.19).box('metal',.13,.09,.01,-.9,.5,.19)});
   o.more?.(k);
   return{lift:.3,view:[0,1.45,.62],look:[0,1.36,-.35],size:[1.95,2.75],stand:2.1,side:-1.25}}
+// A giant open mouth: glossy lips and teeth around the screen, and a rainbow road of a tongue that rolls out to the floor
+function mouth(k){
+  const A=1.12,B=.8,cy=1.45,n=k.low?44:84,m=k.low?8:14,F=.3;
+  const at=t=>{const s=Math.sin(t),x=A*Math.cos(t);return[x,cy+B*Math.sign(s)*Math.abs(s)**1.2-(s>0?.12*Math.exp(-((x/.2)**2)):0)]},fat=t=>.05+.145*Math.abs(Math.sin(t))**.7;
+  const T0=[...Array(n)].map((_,i)=>(i+.5)/n*PI*2),P=T0.map(at),N=P.map((_,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],x=b[1]-a[1],y=a[0]-b[0],l=Math.hypot(x,y);return[x/l,y/l]}),off=d=>P.map((p,i)=>[p[0]+N[i][0]*d,p[1]+N[i][1]*d]);
+  const mesh=(rows,cols,at,wrap,wc=wrap)=>{const v=[],q=[];for(let i=0;i<rows;i++)for(let j=0;j<cols;j++)v.push(...at(i,j));for(let i=0;i<rows-(wrap?0:1);i++)for(let j=0;j<cols-(wc?0:1);j++){const a=i*cols+j,b=i*cols+(j+1)%cols,c=(i+1)%rows*cols+j,d=(i+1)%rows*cols+(j+1)%cols;q.push(a,b,c,b,d,c)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(q);g.computeVertexNormals();return g};
+  // lips
+  k.put(mesh(n,m,(i,j)=>{const a=j/m*PI*2,r=fat(T0[i]);return[P[i][0]+N[i][0]*Math.cos(a)*r,P[i][1]+N[i][1]*Math.cos(a)*r,F+Math.sin(a)*r*1.1]},1),'lip');
+  for(const[x,y,z,w,r]of[[-.42,2.24,F+.17,.13,-.12],[-.62,2.13,F+.15,.045,-.3],[.4,.72,F+.17,.12,.12]])k.ball('white',.1,x,y,z,[w*10,.22,.22].map((s,q)=>q?s:w*8));
+  // the head behind them, hollow, and the back of the throat
+  const ring=(a,b,c,z,d)=>{const s=new T.Shape(off(a).map(p=>new T.Vector2(...p)));s.holes=[new T.Path(off(b).map(p=>new T.Vector2(...p)))];k.put(new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),c,[0,0,z])};
+  const wall=(d,c,out)=>{const o=off(d);k.put(mesh(n,2,(i,j)=>[...o[i],(out?1-j:j)?F:-.62],1,0),c)};wall(.1,'body',1);wall(.0,0x8c1230,0);ring(.1,0,'body',-.62,.02);k.front('body',off(.1),.02,0,0,-.66);k.front(0x3a0616,off(.09),.03,0,0,-.64);
+  // teeth, top and bottom, set in a curve
+  for(let i=-5;i<=5;i++)for(const s of[1,-1]){const x=i*.152,t=s*Math.acos(x/A),[,y]=at(t),r=fat(t)*.6,h=fat(t)*.4+(s>0?.14:.12)*(1-Math.abs(i)*.06);k.box('tooth',.143,h,.09,x,y-s*(r+h/2),F-.05-x*x*.16,[0,x*.35,0])}
+  // the set in the mouth: a CRT in its case, with a small camera under the glass
+  k.box('trim',1.18,1.02,.5,0,1.43,-.29).box(0x2a2630,1.1,.12,.03,0,.99,-.035).screen(1.0,.72,0,1.47,-.02).cyl('metal',.03,.03,0,1.03,-.015,[Q,0,0]).cyl('glass',.022,.036,0,1.03,-.014,[Q,0,0]).cyl(0x3a5cff,.008,.04,0,1.03,-.0135,[Q,0,0]);
+  // tongue: half width, height and distance from the wall along its length
+  const C=new T.CatmullRomCurve3([[.36,.9,-.05],[.4,.945,.1],[.43,.955,.3],[.45,.935,.5],[.47,.83,.65],[.49,.64,.73],[.51,.4,.79],[.54,.18,.88],[.57,.06,1.03],[.59,.025,1.22],[.6,.018,1.5]].map(p=>new T.Vector3(...p))).getPoints(k.low?20:40),road=(u0,u1,c,q,dy=0,flip)=>{const g=mesh(C.length,q+1,(i,j)=>{const u=u0+(u1-u0)*(flip?j:q-j)/q,p=C[i];return[u*p.x,p.y+dy+.022*(1-u*u)*Math.min(1,p.y*6),p.z]});k.put(g,c)};
+  [0xff3b4e,0xff9a2e,0xffe14a,0x4bd86a,0x3b9bff,0xa45bff].forEach((c,i)=>road(-.94+i*.3133,-.94+(i+1)*.3133,c,2));road(-1.06,1.06,'lip',6,-.012);road(-1.06,1.06,'lip',6,-.03,1);
+  for(const s of[-1,1])for(let i=2;i<C.length;i++)k.tube('lip',[s*C[i-1].x*1.05,C[i-1].y-.012,C[i-1].z],[s*C[i].x*1.05,C[i].y-.012,C[i].z],.02);
+  // sugar bricks on their way in
+  for(const[x,z,r,c]of[[-.34,1.12,.3,0xffffff],[.1,1.26,-.4,0xff6fb0],[.38,1.05,.7,0xffd426],[-.12,1.0,1.1,0x58c2ae]])k.box(c,.15,.06,.08,x,.085,z,[0,r,0]).cyl(c,.02,.02,x+Math.cos(r)*.036,.123,z-Math.sin(r)*.036).cyl(c,.02,.02,x-Math.cos(r)*.036,.123,z+Math.sin(r)*.036);
+  // controls on the flat of the tongue
+  if(k.rig)k.cyl('trim',.075,.02,-.31,.965,.29).joy(-.31,.975,.29,0xffd426).push('chomp',0xff4fa0,-.07,.99,.3,.058).go(.12,.99,.3,.034)
+    .part('cam',[.3,.985,.3],k=>k.cyl('trim',.056,.02,.3,.979,.3).cyl(glow(0x4bd8ff,1.1),.042,.034,.3,.985,.3).box('trim',.044,.006,.03,.3,1.003,.3).cyl('white',.009,.008,.3,1.004,.3));
+  // stand and sign
+  k.box('body',1.2,.56,.66,0,.28,-.2).box('trim',1.24,.06,.7,0,.03,-.2).sides(.56,.4,.606,.3,-.2).box('trim',.5,.3,.12,0,2.4,-.2)
+   .box('acc',1.24,.52,.1,0,2.72,-.12).sign(1.14,.44,0,2.72,-.065);const g=glow(0xff8fd0,1.7);for(const s of[-1,1])k.tube(g,[s*.64,2.45,-.07],[s*.64,2.99,-.07],.012).tube(g,[-.64,2.72+s*.27,-.07],[.64,2.72+s*.27,-.07],.012);
+  return{view:[0,1.55,1.35],look:[0,1.45,0],size:[2.55,1.6],stand:1.95}}
 const ROW=[0,1,2,3,4,5].map(i=>[-.3+i%3*.3,-.15+(i/3|0)*.32,i]);
 const whack=tree=>k=>{
   k.box('body',1.0,.75,.8,0,.38,0).box('acc',1.04,.06,.84,0,.78,0).pic('side',.9,.56,0,.4,.402).sides(.62,.56,.502,.4,0);
@@ -237,8 +266,8 @@ const B={
   k.box(0xd9cdb8,2.3,.12,2.5,0,.06,.2).box('acc',2.34,.05,2.54,0,.03,.2);for(const s of[-1,1])k.side(0x7cc4d8,ramp.map(([z,y])=>[z,y+.12]),.32,s*.94).tube('metal',[s*.78,1.12,-.6],[s*1.1,1.12,-.6],.028);
   // the hand rails
   for(const s of[-1,1])k.tube('metal',[s*.62,.12,1.15],[s*.62,1.0,1.15],.024).tube('metal',[s*.62,1.0,1.15],[s*.62,1.0,-.1],.024).tube('metal',[s*.62,1.0,-.1],[s*.62,.12,-.1],.024).tube('acc',[s*.62,1.0,.95],[s*.62,1.0,.4],.034);
-  k.box('body',1.5,2.0,.5,0,1.1,-.75).box('trim',1.36,1.06,.04,0,1.44,-.49).screen(1.2,.9,0,1.44,-.44);for(const s of[-1,1])k.tube(glow(k.g.acc,1.8),[s*.74,.2,-.49],[s*.74,2.08,-.49],.012);
-  k.pic('side',1.1,.5,0,.56,-.492);board(k,1.5,2.28,-.75,.44);
+  k.box('body',1.5,2.5,.5,0,1.35,-.75).box('trim',1.02,1.62,.04,0,1.73,-.49).screen(.9,1.5,0,1.73,-.44);for(const s of[-1,1])[0xe8705a,0xffd23f,0x2fd6c3].forEach((c,i)=>k.box(c,.05,1.62,.012,s*(.56+i*.055),1.73,-.494));for(const s of[-1,1])k.tube(glow(k.g.acc,1.8),[s*.74,.2,-.49],[s*.74,2.58,-.49],.012);
+  k.pic('side',1.1,.5,0,.56,-.492);board(k,1.5,2.76,-.75,.42);
   k.cyl('trim',.16,.05,0,.14,.42).cyl('metal',.05,.16,0,.2,.42);
   // each end curves up
   const kick=(k,s)=>{const P=[[.18,0]];for(let i=0;i<=14;i++){const a=i/14*PI;P.push([Math.cos(a)*.18,.08+Math.sin(a)*.16])}P.push([-.18,0]);const g=(c,h,y,q)=>{const m=new T.ExtrudeGeometry(new T.Shape(P.map(p=>new T.Vector2(p[0]*q,p[1]*q))),{depth:h,bevelEnabled:false});m.rotateX(-Q);if(s>0)m.rotateY(PI);m.rotateX(-s*.32);k.put(m,c,[0,y,.42+s*.405])};g('acc',.024,.323,1);g('trim',.008,.347,.96)};
@@ -248,8 +277,8 @@ const B={
   for(const[n,s,c]of[['tail',1,0x2fd6c3],['nose',-1,0xffd23f]])k.part(n,[0,.4,.42+s*.52],k=>k.put(new T.CylinderGeometry(.1,.1,.012,24),glow(c,1.2),[0,.405,.42+s*.52],[-s*.32,0,0]).put(new T.TorusGeometry(.125,.008,8,28),glow(c,1.6),[0,.405,.42+s*.52],[Q-s*.32,0,0]));
   k.box('trim',1.36,.07,.12,0,.9,-.45);if(k.rig)k.part('start',[.46,.945,-.44],k=>k.cyl('trim',.066,.03,.46,.935,-.44,[.3,0,0]).cyl(glow(0xffffff,1.4),.05,.04,.46,.95,-.436,[.3,0,0]));
   // a board on the roof
-  k.box('acc',.96,.03,.26,0,2.62,-.75,[0,0,.1]).box('trim',.94,.012,.25,0,2.64,-.75,[0,0,.1]);for(const s of[-1,1])k.cyl('acc',.13,.03,s*.48,2.62+s*.048,-.75,[0,0,.1]);for(const x of[-.3,.3])for(const z of[-.1,.1])k.cyl('cream',.055,.05,x,2.555+x*.1,-.75+z,[Q,0,0]);
-  return{view:[0,1.75,1],look:[0,1.3,-.5],size:[2.4,2.6],stand:1.95}},
+  k.box('acc',.96,.03,.26,0,3.09,-.75,[0,0,.1]).box('trim',.94,.012,.25,0,3.11,-.75,[0,0,.1]);for(const s of[-1,1])k.cyl('acc',.13,.03,s*.48,3.09+s*.048,-.75,[0,0,.1]);for(const x of[-.3,.3])for(const z of[-.1,.1])k.cyl('cream',.055,.05,x,3.025+x*.1,-.75+z,[Q,0,0]);
+  return{view:[0,1.75,1],look:[0,1.5,-.5],size:[2.4,2.6],stand:1.95}},
 // an arched kiosk with a goblet drum on a stand in front
  tablahero:k=>{const G=0xd9a531,a=glow(k.g.acc,1.6),pk=glow(0xff2fa0,1.8),cy=glow(0x3ff3ff,1.8);
   k.box('body',1.0,2.1,.46,0,1.05,-.42).box('trim',.8,1.2,.03,0,1.42,-.182).screen(.72,1.08,0,1.42,-.14).box('trim',1.06,.1,.52,0,.05,-.42).box(G,1.04,.04,.5,0,.76,-.42).pic('side',.84,.44,0,.45,-.186);
@@ -271,11 +300,12 @@ const B={
   if(k.rig)k.box('trim',.1,.07,.1,.36,.84,-.1).part('start',[.36,.89,-.09],k=>k.cyl('trim',.045,.02,.36,.885,-.09,[.4,0,0]).cyl(glow(0xffffff,1.3),.034,.03,.36,.892,-.088,[.4,0,0]));
   return{view:[0,1.7,1.05],look:[0,1.35,.0],size:[1.2,1.35],stand:1.45,drum:{p:at(.012),rx:t-Q,r:.224}}},
  kestrelstrike:k=>up(k,k=>{const c=glow(0x20f0e0,1.8),m=glow(0xff2fb0,1.8);
+  for(const s of[-1,1])for(const[q,x]of[[c,.335],[m,.365],[c,.395]])k.tube(q,[s*x,1.14,.2],[s*x,2.0,-.0],.005);
   // an 8-way stick in an eight-sided gate, a light for each way
-  k.put(new T.CylinderGeometry(.085,.095,.022,8),'trim',[-.23,1.03,.35],[.2,PI/8,0]);for(let i=0;i<8;i++){const q=i*PI/4;k.cyl(i%2?m:c,.007,.01,-.23+Math.sin(q)*.07,1.043-Math.cos(q)*.014,.35+Math.cos(q)*.07)}
-  k.joy(-.23,1.03,.35,0xff2fb0).push('p0',0xff4a3a,.0,1.045,.385,.036).push('p1',0xffc04d,.115,1.05,.35,.036).push('p2',0x35d06a,.23,1.045,.385,.036).push('p3',0xffffff,.4,1.06,.29,.02).go(.4,1.04,.39,.028);
+  k.put(new T.CylinderGeometry(.085,.095,.022,8),'trim',[-.21,1.03,.35],[.2,PI/8,0]);for(let i=0;i<8;i++){const q=i*PI/4;k.cyl(i%2?m:c,.007,.01,-.21+Math.sin(q)*.07,1.043-Math.cos(q)*.014,.35+Math.cos(q)*.07)}
+  k.joy(-.21,1.03,.35,0xff2fb0).push('p0',0xff4a3a,.0,1.045,.385,.036).push('p1',0xffc04d,.105,1.05,.35,.036).push('p2',0x35d06a,.21,1.045,.385,.036).push('p3',0xffffff,.36,1.06,.29,.02).go(.36,1.04,.39,.028);
   // a neon jet on the roof
-  const J=[[0,.3],[.05,.16],[.3,-.04],[.3,-.1],[.07,-.06],[.14,-.16],[0,-.12]],p=(q,s)=>[q[0]*s*1.15,2.2+q[1]*.9,.05];k.box('trim',.5,.05,.2,0,2.0,.03);for(const s of[-1,1])J.slice(1).forEach((q,i)=>k.tube(i>2?m:c,p(J[i],s),p(q,s),.011))},{w:1,scr:[.87,.583]}),
+  const J=[[0,.3],[.05,.16],[.3,-.04],[.3,-.1],[.07,-.06],[.14,-.16],[0,-.12]],p=(q,s)=>[q[0]*s*1.0,2.62+q[1]*.8,.05];k.box('trim',.5,.05,.2,0,2.42,.03);for(const s of[-1,1])J.slice(1).forEach((q,i)=>k.tube(i>2?m:c,p(J[i],s),p(q,s),.011))},{w:.92,scr:[.56,.933],e:.42}),
  hornetbay:k=>plane(k,{hull:0x8f9db0,rays:['white',0xc8202c],keel:0x1f4f9a,base:0x1f4f9a}),
  ranairwing:k=>plane(k,{rays:['white',0x1f3f8a],keel:0x1f3f8a,base:0x24407e,engines:[0],more(k){for(const s of[-1,1])k.cyl(0x1f3f8a,.1,.012,s*.655,.74,-.86,[0,0,Q]).cyl('white',.072,.014,s*.655,.74,-.86,[0,0,Q]).cyl('red',.04,.016,s*.655,.74,-.86,[0,0,Q])},plan:[[0,.4],[.035,.22],[.05,.08],[.3,-.16],[.3,-.22],[.05,-.2],[.05,-.28],[.14,-.36],[.14,-.39],[0,-.36]]}),
  projectx15:k=>jet(k,{one:1,long:1,wing:.5,sweep:-.3,more(k){k.box('white',.4,.03,.2,0,1.05,-1.0,[.3,0,0]).cyl('trim',.26,.12,0,.66,1.16,[Q,0,0]).cyl(glow(0xff9a3c,2),.2,.14,0,.66,1.165,[Q,0,0]);for(const s of[-1,1])k.box('white',.008,.09,1.3,s*.643,.55,.2)}}),
@@ -305,10 +335,7 @@ const B={
   for(const x of[-.65,.65])k.box('trim',.05,.6,.05,x,.3,.25).cyl('tyre',.13,.06,x,.13,-.25,[0,0,Q]).cyl('metal',.022,.03,x*.8,.75,.36,[Q,0,0]);
   k.box('wood',.4,.04,.6,.95,.9,0).tube('metal',[.86,.94,-.18],[.93,.95,.22],.01).tube('metal',[1.0,.94,-.18],[.95,.95,.22],.01).cyl('red',.035,.16,1.06,1.0,-.15).cyl('white',.02,.05,1.06,1.1,-.15,[0,0,0],.006).cyl(0xffc72e,.035,.16,.84,1.0,-.2);
   k.box('trim',1.5,.95,.1,0,1.48,-.4).screen(...(k.rig?[.52,.9]:[1.16,.72]),0,1.48,-.32);if(k.rig){for(const s of[-1,1])k.pic('side',.36,.8,s*.52,1.48,-.345);k.box('trim',1.3,.05,.15,0,.985,-.2).push('add',0xffc72e,-.12,1.02,-.2,.05).part('onion',[-.42,1.0,-.2],k=>k.cyl('cream',.045,.12,-.42,1.07,-.2).cyl('wood',.022,.04,-.42,1.15,-.2,[0,0,0],.008)).part('sauce',[.18,1.0,-.2],k=>k.cyl('red',.045,.12,.18,1.07,-.2).cyl('white',.022,.04,.18,1.15,-.2,[0,0,0],.006)).go(.44,1.02,-.2,.045).tool([.62,1.0,.2],k=>{for(const s of[-1,1])k.box('metal',.014,.006,.36,.62+s*.016,1.0,.36,[0,s*.05,0]).box('metal',.026,.012,.05,.62+s*.026,1.0,.19)})}for(let i=0;i<10;i++)k.box(i%2?'white':'acc',.155,.03,.62,-.7+i*.155,2.44,-.14,[.28,0,0]);k.box('acc',1.5,.42,.1,0,2.12,-.4).sign(1.42,.38,0,2.12,-.34);return{view:[0,1.65,.85],look:[0,1.3,-.3],size:[2.1,1.1],stand:1.2}},
- sugarbrickroad:k=>{for(const x of[-.72,.72])k.box('body',.08,2.1,1.6,x,1.05,0);k.box('body',1.5,.08,1.6,0,2.1,0).box('trim',1.4,2.1,.4,0,1.05,-.6).screen(1.0,.72,0,1.35,-.36).cyl('glass',.04,.05,0,1.8,-.38,[Q,0,0]).ring('metal',.04,0,1.8,-.35,[0,0,0],.2).box('seat',.8,.45,.35,0,.23,.45).box('acc',.82,.06,.37,0,.47,.45);if(k.rig)k.box('trim',.92,.08,.24,0,.9,-.27).box('acc',.92,.02,.25,0,.945,-.27).joy(-.26,.96,-.27,'red').push('chomp',0xff4fa0,.1,.975,-.27,.056).go(.32,.975,-.27,.034);k.sides(1.3,1.0,.768,1.15,0);
-  [0xff3b4e,0xff9a2e,0xffe14a,0x4bd86a,0x3b9bff,0xa45bff].forEach((c,i)=>k.box(c,.17,.012,1.5,-.425+i*.17,.01,.1));
-  k.ball(0x5a0a1e,.36,0,2.62,.72,[1.25,.72,.3]);const lip=new T.TorusGeometry(.4,.085,k.low?8:12,40);lip.scale(1.15,.72,1);k.put(lip,0xe51f4c,[0,2.62,.8]);k.box('white',.5,.1,.06,0,2.8,.8).box('white',.44,.07,.06,0,2.44,.8).ball(0xff7f9a,.2,0,2.5,.8,[1.1,.5,.5]);
-  k.box('acc',1.5,.32,.08,0,2.16,.82).sign(1.42,.28,0,2.16,.866);for(const s of[-1,1])k.tube(glow(0xff8fd0,1.7),[s*.72,.05,.82],[s*.72,1.98,.82]);return{view:[0,1.45,.45],look:[0,1.35,-.4],size:[1.6,1.7],stand:1.45}},
+ sugarbrickroad:k=>mouth(k),
  stuckinline:k=>{k.box('body',.7,1.55,.45,0,.775,-.4).screen(.54,.43,0,1.25,-.155).box('trim',.24,.03,.03,.12,k.rig?.78:.93,-.17).box('white',.15,.12,.004,.12,k.rig?.72:.87,-.15,[.2,0,0]);if(k.rig)k.box('trim',.62,.05,.17,0,.93,-.1).joy(-.2,.955,-.1,'red').push('find',0xffd23f,.0,.97,-.1,.032).push('front',0x3fd0ff,.11,.97,-.1,.032).go(.22,.97,-.1,.028);else k.buttons(1,-.16,.93,-.17);k.pic('side',.6,.36,0,.55,-.172).sides(.4,.9,.353,.9,-.4).box('acc',.8,.3,.3,0,1.72,-.4).sign(.76,.26,0,1.72,-.245);k.box('trim',.36,.16,.06,0,1.97,-.4);for(let i=0;i<3;i++)k.box(glow(0xff3b2e,1.7),.06,.09,.01,-.1+i*.1,1.97,-.366);
   for(const x of[-.55,.55]){for(const z of[.1,1.1,2.1])k.cyl('metal',.024,.95,x,.48,z).cyl('metal',.14,.03,x,.015,z,[0,0,0],.1).ball('metal',.038,x,.97,z);for(const z of[.1,1.1])for(let i=0;i<8;i++){const f=u=>.88-Math.sin(u*PI)*.16;k.tube(0xb5162a,[x,f(i/8),z+i/8],[x,f((i+1)/8),z+(i+1)/8],.022)}}return{view:[0,1.5,.55],look:[0,1.2,-.2],size:[.8,.6],stand:.95}},
  lanparty1998:k=>{desk(k,1.6,'wood','body');chair(k,.7);k.box('trim',1.0,.28,.06,0,1.58,-.3).sign(.94,.25,0,1.58,-.265).box('trim',.05,.7,.05,0,1.15,-.34).cyl('red',.033,.12,.55,.83,.1).cyl('metal',.034,.01,.55,.89,.1).box(0xf0a52e,.16,.24,.07,.66,.88,-.15,[-.15,-.3,0]).tube(0x3a62d8,[-.5,.8,-.32],[-.75,.02,-.36],.012).box(0x2f3a7a,.12,.04,.2,.02,.03,-.2);return{view:[0,1.22,.62],look:[0,1.03,0],size:[1.7,.9],stand:1.35}},

@@ -33,3 +33,13 @@ test('every game is a working machine with a demo loop and a sound', async () =>
 test('the preview address goes to the arcade', async () => {
   const r = await worker.fetch(new Request('https://malcade.malgordon.com/preview'), {}); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://malcade.malgordon.com/');
 });
+
+test('every game has a permanent address with its own title and share picture', async () => {
+  const env = { ASSETS: { fetch: async (r) => { assert.equal(new URL(r.url).pathname, '/'); return new Response(html, { headers: { 'content-type': 'text/html' } }); } } }, map = fs.readFileSync('public/sitemap.xml', 'utf8'), taken = fs.readdirSync('public').map((f) => f.replace(/\.html$/, ''));
+  for (const g of GAMES) {
+    const r = await worker.fetch(new Request(`https://malcade.malgordon.com/${g.slug}`), env), h = await r.text(), url = `https://malcade.malgordon.com/${g.slug}`;
+    assert.equal(r.status, 200); assert.ok(h.includes(`<title>${g.name} at Malcade`), g.slug); for (const s of [`rel="canonical" href="${url}"`, `"og:url" content="${url}"`, `"og:image" content="https://malcade.malgordon.com/share/${g.slug}.jpg"`]) assert.ok(h.includes(s), s);
+    assert.ok(fs.statSync(`public/share/${g.slug}.jpg`).size > 9000, g.slug); assert.ok(map.includes(`<loc>${url}</loc>`)); assert.ok(!taken.includes(g.slug), g.slug);
+  }
+  const r = await worker.fetch(new Request('https://malcade.malgordon.com/TypeRush/?a=1'), env); assert.equal(r.status, 301); assert.equal(r.headers.get('location'), 'https://malcade.malgordon.com/typerush?a=1');
+});

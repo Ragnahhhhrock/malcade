@@ -34,7 +34,9 @@ export const PLAY = {
   findbarry: { from: 'https://findbarry.30products30days.com' },
   tinselpatrol: { from: 'https://tinselpatrol.com' },
   stuckinline: { from: 'https://stuckinline.com', net: 'wss://stuckinline.com', live: 1 },
-  sugarbrickroad: { from: 'https://sugarbrickroad.com' },
+  sugarbrickroad: { from: 'https://sugarbrickroad.com', // the Camera button: play with your face, or press again to go back to the stick
+    tail: cab(`get(){return null},camera(){const G=window.__sbr,$=(i)=>document.getElementById(i);if(!G)return;
+      if(G.S.phase==='setup'||(G.S.mode==='face'&&document.body.classList.contains('game')))$('sTouch').click();else $('bCam').click()}`) },
   baublesmash: { from: 'https://baublesmash.com' },
   pumpkinsmash: { from: 'https://pumpkinsmash.me' },
   santaputt: { from: 'https://santaputt.com' },
@@ -52,7 +54,8 @@ export const PLAY = {
     set(n,v){if(n==='brake'){const d=v>.3;if(d!==!!this.b){this.b=d;dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}return}
       this.v=v;if(/off/.test(this.$('tiltBtn').textContent))this.$('tiltBtn').click();const g=v*22,a=screen.orientation?.angle||window.orientation||0;dispatchEvent(Object.assign(new Event('deviceorientation'),{gamma:g,beta:a===90?g:-g}))},
     get(){const h=(i)=>this.$(i).classList.contains('hidden');return{on:!h('speed')&&h('pause')&&h('over'),speed:Math.min(1,parseInt(this.$('speed').textContent)/190)||0,steer:this.v}}`) },
-  kickflipcity: { from: 'https://www.kickflipcity.com', tail: cab(`set(){},get(){const S=window.KFC?.S;return{on:!document.getElementById('hud').hidden,air:S?.mode==='air'}}`) },
+  kickflipcity: { from: 'https://www.kickflipcity.com', css: '#pad{display:none!important}', // the skateboard does what the on-screen buttons do
+    tail: cab(`set(){},get(){const S=window.KFC?.S;return{on:!document.getElementById('hud').hidden,air:S?.mode==='air'}}`) },
   tablahero: { from: 'https://tablahero.com' },
   jingleflip: { from: 'https://jingleflip.com' },
   breakdancehero: { from: 'https://breakdancehero.com' },

@@ -61,12 +61,14 @@ function goTo(o,then){const p=o.stand.clone(),f=face(p,o.look);fly(p,f,()=>{P.x=
 function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h/(h*Math.min(.84,1-136/innerHeight)),s.w/(h*C.aspect*.9)),e=new T.Euler(s.tilt,o.turn,0,'YXZ');return{p:s.c.clone().add(new T.Vector3(0,0,d).applyEuler(e)),f:{yaw:o.turn,pitch:s.tilt}}}
 function rect(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=C.position.distanceTo(s.c),k=innerHeight/(h*d),w=s.w*k,t=s.h*k;return[(innerWidth-w)/2,(innerHeight-t)/2,w,t]}
 // ---- playing
+// Each game's own address, /<slug>. The older /#<slug> links work too
+const asked=()=>by[location.pathname.slice(1)]||by[location.hash.slice(1)];
 let frame=null,slow=0;
-function stepUp(o){if(at)return;fl.own(o);if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);history.pushState({g:o.slug},'','#'+o.slug);
+function stepUp(o){if(at)return;fl.own(o);if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);history.pushState({g:o.slug},'','/'+o.slug+location.search);
   $('pn').textContent=o.name;$('new').href=o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
   fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(touch&&o.area==='d')wall(o);else load(o)})}
 // A working machine: sit at it, and the game runs on its own screen
-function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();history.pushState({g:o.slug},'','#'+o.slug);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=false;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
+function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();history.pushState({g:o.slug},'','/'+o.slug+location.search);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=false;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
   const f0=C.fov;m.look=look;fly(c.p,{yaw:e.y,pitch:e.x},()=>{if(at!==o)return;volume(o,volOf(o));$('vol').hidden=false;C.fov=c.fov;C.updateProjectionMatrix();$('play').hidden=false;$('play').className='cab';$('tube').hidden=true;$('note').textContent=`Loading ${o.name}…`;m.loaded=()=>{$('note').textContent=''};m.enter()});glide.fov=[f0,c.fov]}
 // Each machine keeps its own volume. The slider is squared, which sounds even to the ear
 const volOf=o=>{try{const v=localStorage.getItem('vol:'+o.slug);return v===null?100:+v}catch{return 100}};
@@ -85,9 +87,9 @@ function say(t,link,btn){const p=document.createElement('p');p.textContent=t;con
 function wall(o){say(`${o.name} is desktop only. It needs a keyboard and mouse, so come back to it on a computer.`,null,['Try it anyway',()=>load(o)])}
 function place(){if(!at||at.m)return;const b=$('bar').offsetHeight,[x,y,w,h]=full?[0,b,innerWidth,innerHeight-b]:rect(at),t=$('tube');Object.assign(t.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});t.classList.toggle('glass',!full);
   if(frame){const[pw,ph]=touch?[0,0]:PAGE[at.area],k=Math.min(1,w/Math.max(w,pw),h/Math.max(h,ph));Object.assign(frame.style,{width:w/k+'px',height:h/k+'px',transform:k<1?`scale(${k})`:''})}$('full').textContent=full?'Back to the cabinet':'Fill the window'}
-function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;fl.own(null);if(!nav)history.replaceState(null,'',location.pathname+location.search);if(o.m){o.m.leave();const e=new T.Euler().setFromQuaternion(C.quaternion,'YXZ');C.rotation.set(e.x,e.y,0);C.fov=FOV();C.updateProjectionMatrix();cvs.style.cursor='';$('play').className='';$('tube').hidden=false;$('look').hidden=$('ride').hidden=$('vol').hidden=true;$('note').textContent=''}cvs.focus({preventScroll:true});goTo(o)}
+function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;fl.own(null);if(!nav)history.replaceState(null,'','/'+location.search);if(o.m){o.m.leave();const e=new T.Euler().setFromQuaternion(C.quaternion,'YXZ');C.rotation.set(e.x,e.y,0);C.fov=FOV();C.updateProjectionMatrix();cvs.style.cursor='';$('play').className='';$('tube').hidden=false;$('look').hidden=$('ride').hidden=$('vol').hidden=true;$('note').textContent=''}cvs.focus({preventScroll:true});goTo(o)}
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
-addEventListener('popstate',()=>{if(at)back(1);else{const o=by[location.hash.slice(1)];if(o){enter();goTo(o)}}});
+addEventListener('popstate',()=>{if(at)back(1);else{const o=asked();if(o){enter();goTo(o)}}});
 // ---- panels and prompts
 function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('ha').textContent=o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area}
   $('hud').hidden=!inside||!!at;$("help").hidden=!inside||!!at||moved||!!near;$('stick').hidden=!touch||!inside||!!at;dirty=true}
@@ -118,7 +120,7 @@ let seen=0,last=performance.now(),key='',n=0,sum=0,skip=20;
 function tick(t){requestAnimationFrame(tick);const raw=t-last;last=t;step(Math.min(.05,raw/1000));fl.tick();if(!calm)clock.value=t/1000%600+.01;if((!at||at.m)&&!calm&&t-seen>30)dirty=true;
   const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;seen=t;comp?comp.render():R.render(S,C);
   if(skip>0)skip--;else if(raw<250){sum+=raw;if(++n===45){const avg=sum/n;n=sum=0;if(avg>30){if(R.getPixelRatio()>1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.75));else if(comp)comp=null;else if(R.getPixelRatio()>.7)R.setPixelRatio(.7);size();skip=20}}}}
-size();C.position.set(P.x,EYE,P.z);const first=by[location.hash.slice(1)];ui();doc.className='ready';
+size();C.position.set(P.x,EYE,P.z);const first=asked();ui();doc.className='ready';
 if(first){enter();moved=true;C.position.copy(first.stand);const f=face(first.stand,first.look);C.rotation.set(f.pitch,f.yaw,0);goTo(first)}
 requestAnimationFrame(tick);
 window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl};
