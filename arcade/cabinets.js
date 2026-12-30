@@ -378,12 +378,12 @@ const B={
    .box('trim',.24,.006,.02,0,1.057,.25).part('fader',[0,1.065,.25],k=>k.box('white',.04,.035,.05,0,1.07,.25));if(k.rig)k.go(.155,1.07,.19,.022);k.box('trim',1.3,.86,.08,0,1.6,-.4).screen(1.2,.76,0,1.6,-.345);board(k,1.42,2.22,-.4,.1);for(const x of[-1.25,1.25])speaker(k,x,.75,-.15,.42,1.5);return{view:[0,1.65,.85],look:[0,1.35,-.3],size:[3,1],stand:1.15}}
 };
 // The three drawing games share one machine: a big screen, and under it a sloping desk with a tablet and stylus
-const DESK=[[-.42,0],[.5,0],[.5,.72],[.6,.8],[.62,.875],[.02,1.22],[-.02,1.27],[-.14,2.3],[.1,2.36],[.1,2.7],[-.42,2.7]],EDGE=[[-.44,0],[.53,0],[.53,.71],[.64,.79],[.665,.9],[.05,1.255],[.02,1.29],[-.09,2.29],[.13,2.34],[.13,2.73],[-.44,2.73]];
+const DESK=[[-.42,0],[.5,0],[.5,.72],[.6,.8],[.62,.875],[.02,1.22],[-.02,1.27],[-.1,1.96],[.1,2.02],[.1,2.36],[-.42,2.36]],EDGE=[[-.44,0],[.53,0],[.53,.71],[.64,.79],[.665,.9],[.05,1.255],[.02,1.29],[-.05,1.95],[.13,2],[.13,2.39],[-.44,2.39]];
 const SLOPE=PI/6,on=(u,v,n)=>[u,1.037+v*Math.sin(SLOPE)+n*Math.cos(SLOPE),.34-v*Math.cos(SLOPE)+n*Math.sin(SLOPE)];
 function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part(n,on(u,.3,.01),k=>k.cyl('trim',s*1.35,.02,...on(u,.3,.004),r).cyl(glow(c,n==='start'?1.3:1.05),s,.034,...on(u,.3,.012),r));
-  k.side('trim',DESK,.9,0).side('body',EDGE,.05,.475).side('body',EDGE,.05,-.475).screen(.56,.933,0,1.79,-.048,-.115).sign(.88,.3,0,2.53,.116).sides(.6,.62,.513,.5,.02);
+  k.side('trim',DESK,.9,0).side('body',EDGE,.05,.475).side('body',EDGE,.05,-.475).screen(.8,.6,0,1.62,-.028,-.115).sign(.88,.3,0,2.19,.116).sides(.6,.62,.513,.5,.02);
   k.box('white',.7,.022,.54,...on(0,-.02,.008),r).box('glass',.63,.024,.475,...on(0,-.02,.01),r).tube(a,[-.44,1.262,.06],[.44,1.262,.06],.007);
-  for(const s of[-1,1])k.tube(a,[s*.475,.915,.67],[s*.475,1.268,.058],.009).tube(a,[s*.475,2.36,.135],[s*.475,2.71,.135],.009).tube(a,[s*.385,1.34,.012],[s*.385,2.24,-.092],.009).tube(a,[s*.36,1.34,.012],[s*.36,2.24,-.092],.004);
+  for(const s of[-1,1])k.tube(a,[s*.475,.915,.67],[s*.475,1.268,.058],.009).tube(a,[s*.475,2.02,.135],[s*.475,2.37,.135],.009);
   // shapes that glow on the tablet until somebody plays
   const z=(u,v)=>on(u,v-.02,.026);k.part('idle',[0,0,0],k=>{for(let i=0;i<20;i++){const p=j=>z(-.18+Math.cos(j/10*PI)*.075,Math.sin(j/10*PI)*.075);k.tube(a,p(i),p(i+1),.004)}
   for(const[P,c]of[[[[0,.08],[.08,-.07],[-.08,-.07]],0xffb02e],[[[.12,.07],[.26,.07],[.26,-.07],[.12,-.07]],0x35e0ff]])P.forEach((p,i)=>{const q=P[(i+1)%P.length];k.tube(glow(c,1.6),z(...p),z(...q),.004)})});
@@ -392,8 +392,8 @@ function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part
   // its tip is where it turns, and it leans the way a right hand holds it
   k.part('pen',on(.3,.3,.03),k=>{const o=new T.Vector3(...on(.3,.3,.03)),d=new T.Vector3(.42,.8,.42).normalize(),t=s=>o.clone().addScaledVector(d,s).toArray();k.tube('trim',t(0),t(.018),.0035).tube('acc',t(.016),t(.05),.0085).tube('white',t(.05),t(.17),.0105).tube('acc',t(.17),t(.19),.0095)});
   // a crayon on the roof
-  const q=(s)=>[-.42+s*.84,2.78+s*.1,-.14];k.tube(0xffc72e,q(.1),q(.82),.055).tube('trim',q(.18),q(.2),.057).tube('trim',q(.72),q(.74),.057).tube(0xf3d6a4,q(.82),q(.9),.04).tube('red',q(.9),q(.96),.02).tube('red',q(.04),q(.1),.056);
-  return{view:[0,1.8,1.15],look:[0,1.5,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
+  const q=(s)=>[-.42+s*.84,2.44+s*.1,-.14];k.tube(0xffc72e,q(.1),q(.82),.055).tube('trim',q(.18),q(.2),.057).tube('trim',q(.72),q(.74),.057).tube(0xf3d6a4,q(.82),q(.9),.04).tube('red',q(.9),q(.96),.02).tube('red',q(.04),q(.1),.056);
+  return{view:[0,1.76,1],look:[0,1.36,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
 for(const s of['shaperush','shaperecall','doodleduel'])B[s]=easel;
 // One solid geometry, one glowing geometry and the artwork panels of a cabinet.
 // With rig, the working controls come back as separate parts, and a cabinet on rams is lifted off its base.
