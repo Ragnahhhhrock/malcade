@@ -3,7 +3,7 @@ import {keeps,games} from './own.js';
 // The Hornet Bay cabinet: 'arcade' (Hornet Bay Arcade, the shooter made for the cabinet, in cab/hornetbay) or 'sim' (the flight simulator at hornetbay.com)
 export const HORNET='arcade';
 // The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (cab/ranairwing, cab/flykaitak) or 'sim' (ranairwing.com, flykaitak.com)
-export const RAN='sim',KAITAK='sim';
+export const RAN='arcade',KAITAK='arcade';
 const ARCADE={hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;
 export const MALCADE=[
