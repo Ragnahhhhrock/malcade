@@ -1,10 +1,11 @@
-// Sounds: Hornet Bay's own recordings and anthem where they load, with synthesised stand-ins.
-let A,out,eng,nz,mus;const buf={},FILES=['boom','gatling','whoosh','gear'];
+// Sounds: the game's own recordings and music where they load, with synthesised stand-ins.
+import {FILES} from 'game/config.js';
+let A,out,eng,nz,mus;const buf={};
 export function wake(){if(A){if(A.state!=='running')A.resume().catch(()=>{});return}
   const K=window.AudioContext||window.webkitAudioContext;if(!K)return;A=new K;out=A.createDynamicsCompressor();const g=A.createGain();g.gain.value=.8;out.connect(g);g.connect(A.destination);
   nz=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=A.createBufferSource(),f=A.createBiquadFilter(),v=A.createGain(),o=A.createOscillator(),og=A.createGain();s.buffer=nz;s.loop=true;f.type='bandpass';f.frequency.value=400;f.Q.value=.5;v.gain.value=0;o.type='sawtooth';o.frequency.value=70;og.gain.value=.05;s.connect(f);f.connect(v);o.connect(og);og.connect(v);v.connect(out);s.start();o.start();eng={f,v,o};
-  for(const n of FILES)fetch(`sfx/${n}.wav`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>{})}
+  for(const n of FILES)fetch(`sfx/${n}`+(n.includes('.')?'':'.wav')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>{})}
 export function engine(thr,on){if(!A)return;const t=A.currentTime;eng.v.gain.setTargetAtTime(on?.1+thr*.13:0,t,.15);eng.f.frequency.setTargetAtTime(260+thr*900,t,.2);eng.o.frequency.setTargetAtTime(60+thr*70,t,.2)}
 export function play(n,vol=1,rate=1,len){if(!A||A.state!=='running')return;const t=A.currentTime,g=A.createGain();g.gain.value=vol;g.connect(out);
   if(buf[n]){const s=A.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;s.connect(g);s.start(t);if(len){g.gain.setValueAtTime(vol,t+len*.7);g.gain.linearRampToValueAtTime(0,t+len);s.stop(t+len)}return}
