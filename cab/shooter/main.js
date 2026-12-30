@@ -129,7 +129,7 @@ function begin(cont){clear();G.demo=false;if(!cont){G.stage=0;G.tour=0}G.score=0
   if(cont){stage(G.stage,true);P.y=60;P.inv=2.5;go('intro')}else{stage(0,true);K.visible=true;K.position.set(...DECK.at);B.visible=false;G.speed=0;go('launch');snd.play('gear',.5)}snd.music(true)}
 function demo(){clear();G.demo=true;stage(Math.random()*4|0,true);G.tour=0;P.x=0;P.y=60;G.mode='play';for(const m of[K,B])m.visible=false;G.dist=600}
 function rank(){return G.table.findIndex(e=>G.score>e[1])}
-function start(){snd.wake();if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')return letter(true);if(G.mode==='play'||G.mode==='paused'){if(G.mode==='paused'){G.mode='play';snd.music(true)}else{G.mode='paused';snd.music(false);snd.engine(0,false)}}}
+function start(){snd.wake();if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')letter(true)}
 // three letters for the high score table, picked with the stick
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';let rep=0;
 function letter(done){const n=G.name;if(done){if(n.i<2){n.i++;snd.beep(900,.08);return}n.done=1;G.table.splice(n.rank,0,[n.s.map(i=>AZ[i]).join(''),G.score]);G.table.length=5;save('table',G.table);snd.tune([[660,0,.12],[880,.12,.12],[1320,.24,.3]]);G.last=n.rank;go('table')}}
@@ -145,7 +145,6 @@ function play(dt,ds){const s=STAGES[G.stage];G.dist+=ds;if(I.msl&&(mslT-=dt)<0){
 let last=performance.now(),siren=0,quiet=0;
 function frame(now){requestAnimationFrame(frame);const real=Math.min(.05,Math.max(0,(now-last)/1000));last=now;step(real)}
 export function step(real){
-  if(G.mode==='paused'){draw(G,I,P,sight,theirs,px);return}
   slow=Math.max(0,slow-real);const dt=real;G.t+=dt;const e=G.t-G.t0;jolt=Math.max(0,jolt-dt);if(G.red)G.red=Math.max(0,G.red-dt*2.2);
   if(G.mode==='title'){demo()}
   if(G.mode==='launch'){if(e<.9)G.speed=0;else{G.speed=Math.min(430,G.speed+250*dt);if(!K.gone){K.gone=1;snd.play('boom',.6,.6);snd.play('whoosh',.9,.6)}}if(e>1.7)P.y+=(62-P.y)*dt*.9;if(e>3.6){K.gone=0;go('intro')}}
@@ -165,10 +164,9 @@ export function step(real){
   snd.engine(G.thr,!G.demo&&['play','intro','launch','clear'].includes(G.mode));if(!window.__blind){R.render(S,C);draw(G,I,P,sight,theirs,px)}}
 // ---- the cabinet's controls. The arcade calls set, start and get (see arcade/machine.js); its buttons arrive as key presses
 window.__cab={set(n,v){if(n==='r')I.r=v;else if(n==='p')I.p=v;else if(n==='thr')I.thr=v},start(){press('start')},
-  get(){const fly=['play','intro','launch','clear'].includes(G.mode)&&!G.demo;return{on:!G.demo&&!['over','table','name','paused','title'].includes(G.mode),air:G.mode!=='launch'||G.t-G.t0>1.7,nose:P.pitch*1.1,wing:Math.sin(P.bank)*.9,rpm:G.thr,thr:G.mode==='play'&&G.lit?1:.5,cat:G.mode==='launch'&&G.speed>5&&G.speed<420,crash:jolt>0||G.mode==='down'&&!!G.boomed}}};
+  get(){const fly=['play','intro','launch','clear'].includes(G.mode)&&!G.demo;return{on:!G.demo&&!['over','table','name','title'].includes(G.mode),air:G.mode!=='launch'||G.t-G.t0>1.7,nose:P.pitch*1.1,wing:Math.sin(P.bank)*.9,rpm:G.thr,thr:G.mode==='play'&&G.lit?1:.5,cat:G.mode==='launch'&&G.speed>5&&G.speed<420,crash:jolt>0||G.mode==='down'&&!!G.boomed}}};
 const KEYS={Space:'gun',KeyF:'msl',Enter:'start'},held=new Set,stick=()=>{const k=n=>+held.has(n);I.r=k('ArrowRight')-k('ArrowLeft');I.p=k('ArrowDown')-k('ArrowUp')};
 addEventListener('keydown',e=>{if(/^Shift/.test(e.code)&&!e.repeat)I.thr=1;const k=KEYS[e.code];if(k&&!e.repeat){press(k);if(k==='gun')I.gun=true}else if(/^Arrow/.test(e.code)){held.add(e.code);stick()}if(k||/^Arrow/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k==='gun')I.gun=false;if(k==='msl')I.msl=false;if(held.delete(e.code))stick()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode==='play'&&!G.demo)start()});
 window.__game={G,P,I,foes,theirs,mine,step,stage,begin,go,brain,launch,B,pilotAI(on){window.__ai=on}};
 document.fonts.load('700 40px Rubik').catch(()=>{});demo();if(!window.__hold)requestAnimationFrame(frame);
