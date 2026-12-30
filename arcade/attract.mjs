@@ -25,9 +25,9 @@ const BOT={
  sausagesizzlehero:{f:(i,a)=>{if(i%14===2&&i<60)return a.k('Space');if(i%40===30)return a.k('KeyO');if(i%40===36)return a.k('KeyS')}},
  hornetbay:{...flyer({thr:1,p:.3,skip:85,f:(i,a)=>{if(i===3||i===60)a.k('Escape'.slice(0,0)||'KeyB');if(i===70)a.k('KeyG');if(i===80)a.k('KeyV')}}),go:5},ranairwing:flyer({thr:1,p:-.2}),flykaitak:flyer({r:.35,p:0}),
  projectx15:{go:2,skip:10,f:(i,a)=>{if(i===2)a.k('Space',3);if(i===14)a.k('KeyI',3);if(i>30)return a.e(`(()=>{const p=window.__pad;if(p){p.axes[1]=.35;p.axes[0]=${(Math.sin(i/14)*.3).toFixed(2)}}})()`)}},
- striketris:{skip:12,f:(i,a)=>{if(i%30===0)a.k('KeyW',22);if(i%17===3)a.look((R()-.5)*9,(R()-.5)*1.2,8);if(i%24===12)a.k('Space',2);if(i%11<4)return a.fire(i%11===0)}},
+ striketris:{skip:4,f:(i,a)=>{if(i%30===8)a.k(pick(['KeyA','KeyD','KeyW']),9);if(i%26===3)a.look([1,1,-1,1][i/26&3]*7,(i%52<26?-.35:.35),14);if(i%24===12)a.k('Space',2);if(i%11<4)return a.fire(i%11===0)}},
  crossfaderhero:{go:4,skip:14,f:(i,a)=>{if(i===2)a.k('KeyX');if(i===12)a.k('Comma');if(i%8===0)a.k(i%96<48?'ArrowRight':'ArrowLeft');if(i%31===20)a.k(pick(['Digit1','Digit2','Digit7','Digit8']))}},
- lanparty1998:{skip:6,f:(i,a)=>{if(i%50===2)a.k('KeyW',30);if(i%50===26)a.k(pick(['KeyA','KeyD']),12)}},
+ lanparty1998:{skip:6,f:(i,a)=>{if(i%60===2)a.k('KeyD',14);if(i%60===24)a.k('KeyW',7);if(i%60===38)a.k('KeyA',22);if(i%60===34)a.k('KeyS',9)}},
 };
 const B=BOT[slug],s=await serve(+port);let ws=null;if(B.ws)ws=spawn('node',['server.js'],{cwd:process.env.GAMES+'/'+slug,env:{...process.env,PORT:String(+port+1000)},stdio:'ignore'});
 const b=await chromium.launch(launch),p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:W>470?.5:1,bypassCSP:!!B.ws});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,140)));await route(p);

@@ -12,6 +12,8 @@
   for (const C of [HTMLMediaElement, HTMLImageElement, HTMLScriptElement, HTMLSourceElement]) { const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...d, set(v) { d.set.call(this, fix(v)); } }); }
   const A = window.Audio; window.Audio = function (s) { const a = new A; if (s !== undefined) a.src = s; return a; }; window.Audio.prototype = A.prototype;
   try{Object.defineProperty(navigator,'keyboard',{configurable:true,value:{lock:async()=>{},unlock(){}}})}catch{/* fixed in some browsers */}
+  // Hands on the cabinet, not the page: don't let a game pause because its window lost the focus
+  window.addEventListener('blur', (e) => { if (e.target === window) e.stopImmediatePropagation(); }, true); document.hasFocus = () => true;
   // The cabinet has its own controls, so games lay out as they do for a mouse and keyboard, with no on-screen buttons
   try { Object.defineProperty(navigator, 'maxTouchPoints', { value: 0 }); delete window.ontouchstart; delete Window.prototype.ontouchstart; } catch { /* keep the touch layout */ }
   const mm = window.matchMedia; window.matchMedia = (q) => mm.call(window, q.replace(/\((?:any-)?pointer:\s*coarse\)|\((?:any-)?hover:\s*none\)/g, '(max-width:0px)').replace(/\((?:any-)?pointer:\s*fine\)|\((?:any-)?hover:\s*hover\)/g, '(min-width:0px)'));
