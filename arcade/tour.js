@@ -1,6 +1,6 @@
 // The moving views behind the home screen: a new one every 10 seconds, by turns a flight through the room and slow orbits of
 // two machines. The card says what is in view, and choosing it goes straight to that machine.
-import * as T from 'three';
+import {HORNET} from './games.js';import * as T from 'three';
 import {OWN,SITE} from './own.js';
 export const LONG=10;
 const CUT=.5,LENS=56;
@@ -30,7 +30,7 @@ doodleduel:['It doodles and you guess, then you draw and it guesses.','Tablet an
 tiltrally:['Slide a toy rally car through hairpins, gravel and ice.','Steering wheel and brake'],
 kickflipcity:['Cruise the beachside walk, pools, bowls and a half pipe.','A skateboard to lean on, Jump and Kick'],
 tablahero:['Play Arabic rhythms in time: Doum, Tek and Ka.','A tabla drum to hit'],
-hornetbay:['Catapult launches, dogfights and night traps over San Francisco Bay.','Stick, throttle and rudder in a moving cockpit'],
+hornetbay:HORNET==='arcade'?['Launch, lock on and shoot your way through five stages over San Francisco Bay.','Stick, throttle, gun and missiles in a moving cockpit']:['Catapult launches, dogfights and night traps over San Francisco Bay.','Stick, throttle and rudder in a moving cockpit'],
 ranairwing:['Fly classic aircraft from HMAS Melbourne in 1980.','Stick, throttle and rudder in a moving cockpit'],
 projectx15:['Drop from a B-52, light the rocket and climb to the edge of space.','Stick, throttle and rudder in a moving cockpit'],
 flykaitak:['Fly the 1998 checkerboard approach into Hong Kong Kai Tak.','Yoke, throttle, gear and flaps in a moving cockpit'],

@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert';import fs from 'no
 const html=fs.readFileSync('public/index.html','utf8');
 test('share tags and their files exist',()=>{for(const t of['og:title','og:description','og:image','og:url','twitter:card','twitter:image'])assert.match(html,new RegExp(`"${t}" content="[^"]+"`));assert.ok(fs.existsSync('public/og-image.jpg'))});
 test('every local file the page names exists',()=>{for(const [,p] of html.matchAll(/(?:src|href)="\/([\w./-]+\.\w+)"/g))assert.ok(fs.existsSync('public/'+p),p)});
-test('all 31 games are listed',()=>{assert.equal(GAMES.length,31);for(const g of GAMES)assert.ok(html.includes(`<a href="${g.url}" data-g="${g.slug}">`),g.slug)});
+test('all 31 games are listed',()=>{assert.equal(GAMES.length,31);for(const g of GAMES)assert.ok(html.includes(`<a href="${g.page||g.url}" data-g="${g.slug}">`),g.slug)});
 test('every game has artwork and may load in the page',async()=>{const {default:w}=await import('../src/worker.js');const r=await w.fetch(new Request('https://x/'),{ASSETS:{fetch:async()=>new Response('')}}),c=r.headers.get('content-security-policy');for(const g of GAMES){assert.ok(fs.existsSync(`public/art/${g.slug}.webp`),g.slug);assert.ok(c.includes(new URL(g.url).origin),g.slug)}});
 
 test('working machines: games are served read-only under /g/, with their controls hooked up', async () => {
@@ -17,6 +17,19 @@ test('working machines: games are served read-only under /g/, with their control
     assert.equal((await worker.fetch(new Request('https://malcade.malgordon.com/g/bubblebauble/api/score', { method: 'POST', body: '{}' }), {})).status, 405);
     assert.equal((await worker.fetch(new Request('https://malcade.malgordon.com/g/somewhere-else/'), {})).status, 404);
     assert.equal(asked.length, 1);
+  } finally { globalThis.fetch = real; }
+});
+
+test('a game made for the cabinet is served from here, with its sounds from the game it is based on', async () => {
+  const { DEF } = await import('../arcade/machine.js'), run = DEF.hornetbay?.run; if (!run) return;
+  const real = globalThis.fetch, asked = [], kept = GAMES.some((g) => g.slug === 'hornetbay'), at = (p, o) => worker.fetch(new Request('https://malcade.malgordon.com/g/' + run + p, o), { ASSETS: { fetch: async (r) => { const f = 'public' + new URL(r.url).pathname.replace(/\/$/, '/index.html'); return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-type': f.endsWith('html') ? 'text/html' : 'text/javascript' } }) : new Response('no', { status: 404 }); } } });
+  globalThis.fetch = async (u) => { asked.push(String(u)); return new Response('sound', { headers: { 'content-type': 'audio/mpeg' } }); };
+  try {
+    if (!kept) return assert.equal((await at('/')).status, 404); // a copy without this machine
+    const r = await at('/'), h = await r.text(); assert.equal(r.status, 200); assert.match(h, /src="\/bridge\.js" data-g="hornetbay-arcade"/); assert.equal(r.headers.get('x-robots-tag'), 'noindex'); assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'self'/);
+    assert.equal((await at('/game.js')).status, 200); assert.equal((await at('/nothing.js')).status, 404); assert.equal(asked.length, 0);
+    assert.equal((await at('/music.mp3')).status, 200); assert.equal((await at('/sfx/boom.wav')).status, 200); assert.deepEqual(asked, ['https://www.hornetbay.com/audio/hornet-bay-anthem.mp3', 'https://www.hornetbay.com/sfx/boom.wav']);
+    assert.ok([404, 405].includes((await at('/', { method: 'POST', body: '{}' })).status));
   } finally { globalThis.fetch = real; }
 });
 

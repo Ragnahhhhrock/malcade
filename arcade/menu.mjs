@@ -14,7 +14,7 @@ const here=new Set(GAMES.filter(g=>!g.own).map(g=>g.slug)),mine=GAMES.filter(g=>
 export const MENU=OURS.map(([p,kids])=>[p,kids.map(([c,l])=>[c,l.filter(s=>here.has(s))]).filter(c=>c[1].length)]).filter(p=>p[1].length);
 for(const c of new Set(mine.map(g=>g.category))){const l=mine.filter(g=>g.category===c).map(g=>g.slug),p=MENU.find(p=>p[0]===c);p?p[1].push(['More',l]):MENU.push([c,[[c,l]]])}
 const by=Object.fromEntries(GAMES.map(g=>[g.slug,g])),n=c=>c[1].length,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace("'",'’');
-const card=s=>{const g=by[s];return`<li><a href="${g.url}" data-g="${s}"><img src="/thumb/${s}.webp" alt="" width="320" height="168" loading="lazy" decoding="async"><b>${esc(g.name)}</b><span class="${g.area}">${g.area==='m'?'Mobile first':'Desktop only'}</span></a></li>`};
+const card=s=>{const g=by[s];return`<li><a href="${g.page||g.url}" data-g="${s}"><img src="/thumb/${s}.webp" alt="" width="320" height="168" loading="lazy" decoding="async"><b>${esc(g.name)}</b><span class="${g.area}">${g.area==='m'?'Mobile first':'Desktop only'}</span></a></li>`};
 export const html=()=>MENU.map(([name,kids],i)=>{const all=kids.reduce((a,c)=>a+n(c),0);return`<details class="cat"${i?'':' open'}>
 <summary><span class="fan" aria-hidden="true">${kids.flatMap(c=>c[1]).slice(0,3).map(s=>`<img src="/thumb/${s}.webp" alt="" width="320" height="168">`).join('')}</span><b>${esc(name)}</b><i>${all} ${all===1?'game':'games'}</i></summary>
 <div class="kids" role="group" aria-label="${esc(name)}"${kids.length>1?'':' hidden'}><button aria-pressed="true" data-k="">All ${all}</button>${kids.map((c,j)=>`<button aria-pressed="false" data-k="${j}">${esc(c[0])} ${n(c)}</button>`).join('')}</div>

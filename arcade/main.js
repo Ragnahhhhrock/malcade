@@ -72,10 +72,10 @@ const asked=()=>by[location.pathname.slice(1)]||by[location.hash.slice(1)];
 const went=o=>history[location.pathname==='/'+o.slug?'replaceState':'pushState']({g:o.slug},'','/'+o.slug+location.search);
 let frame=null,slow=0;
 function stepUp(o){if(at)return;if(o.give)return o.press();fl.own(o);if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);went(o);
-  $('pn').textContent=o.name;$('new').href=o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
+  $('pn').textContent=o.name;$('new').href=o.page||o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
   fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(o.tab)say(`${o.name} opens in its own tab.`,['Play '+o.name,o.url]);else if(touch&&o.area==='d')wall(o);else load(o)})}
 // A working machine: sit at it, and the game runs on its own screen
-function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();went(o);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=false;$('hush').hidden=touch;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
+function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();went(o);$('pn').textContent=o.name;$('new').href=o.page||o.url;$('full').hidden=true;$('look').hidden=false;$('hush').hidden=touch;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
   const f0=C.fov;m.look=look;fly(c.p,{yaw:e.y,pitch:e.x},()=>{if(at!==o)return;volume(o,volOf(o));$('vol').hidden=false;C.fov=c.fov;C.updateProjectionMatrix();$('play').hidden=false;$('play').className='cab';$('tube').hidden=true;$('note').textContent=`Loading ${o.name}…`;m.loaded=()=>{$('note').textContent=''};m.enter()});glide.fov=[f0,c.fov]}
 // Each machine keeps its own volume. The slider is squared, which sounds even to the ear
 const volOf=o=>{try{const v=localStorage.getItem('vol:'+o.slug);return v===null?100:+v}catch{return 100}};
@@ -91,8 +91,8 @@ function load(o){say(`Loading ${o.name}…`);frame=document.createElement('ifram
   f.onload=()=>{clearTimeout(slow);if(f!==frame)return;f.classList.add('on');$('msg').replaceChildren();f.focus()};f.src=o.url;place();$('tube').append(f);
   (function(){window.dataLayer?.push(arguments)})('event','select_content',{content_type:'game',item_id:o.slug})}
 function say(t,link,btn){const p=document.createElement('p');p.textContent=t;const n=[p];if(link){const a=document.createElement('a');a.textContent=link[0];a.href=link[1];a.target='_blank';a.rel='noopener';n.push(a)}if(btn){const b=document.createElement('button');b.textContent=btn[0];b.onclick=btn[1];n.push(b)}$('msg').replaceChildren(...n)}
-function wall(o){say(`${o.name} is desktop only. It needs a keyboard and mouse, so come back to it on a computer.`,null,['Try it anyway',()=>load(o)])}
-function place(){if(!at||at.m)return;const b=$('bar').offsetHeight,[x,y,w,h]=full?[0,b,innerWidth,innerHeight-b]:rect(at),t=$('tube');Object.assign(t.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});t.classList.toggle('glass',!full);
+function wall(o){say(`${o.name} is desktop only. It needs a keyboard and mouse, so come back to it on a computer.`,null,['Try it anyway',()=>{if(!o.m?.d.run)return load(o);$('play').hidden=true;sit(o)}])}
+function place(){if(!at||at.m&&$('tube').hidden)return;const b=$('bar').offsetHeight,[x,y,w,h]=full?[0,b,innerWidth,innerHeight-b]:rect(at),t=$('tube');Object.assign(t.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});t.classList.toggle('glass',!full);
   if(frame){const[pw,ph]=touch?[0,0]:PAGE[at.area],k=Math.min(1,w/Math.max(w,pw),h/Math.max(h,ph));Object.assign(frame.style,{width:w/k+'px',height:h/k+'px',transform:k<1?`scale(${k})`:''})}$('full').textContent=full?'Back to the cabinet':'Fill the window'}
 function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();frame=null;$('play').hidden=true;at=null;fl.own(null);if(!nav)history.replaceState(null,'','/'+location.search);if(o.m){o.m.leave();const e=new T.Euler().setFromQuaternion(C.quaternion,'YXZ');C.rotation.set(e.x,e.y,0);C.fov=FOV();C.updateProjectionMatrix();cvs.style.cursor='';$('play').className='';$('tube').hidden=false;$('look').hidden=$('hush').hidden=$('ride').hidden=$('vol').hidden=true;$('note').textContent=''}cvs.focus({preventScroll:true});goTo(o)}
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
