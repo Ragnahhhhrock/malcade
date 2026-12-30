@@ -3,6 +3,7 @@ import * as T from 'three';
 import {GAMES,PAGE,ASKS} from './games.js';
 import {build} from './cabinets.js';
 import {floor} from './floor.js';
+import {tour} from './tour.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {room,X0,X1,Z0,Z1} from './room.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=!matchMedia('(any-pointer: fine)').matches;
@@ -61,6 +62,7 @@ function goTo(o,then){const p=o.stand.clone(),f=face(p,o.look);fly(p,f,()=>{P.x=
 // Square on to the screen, so the live game lines up with the glass exactly
 function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h/(h*Math.min(.84,1-136/innerHeight)),s.w/(h*C.aspect*.9)),e=new T.Euler(s.tilt,o.turn,0,'YXZ');return{p:s.c.clone().add(new T.Vector3(0,0,d).applyEuler(e)),f:{yaw:o.turn,pitch:s.tilt}}}
 function rect(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=C.position.distanceTo(s.c),k=innerHeight/(h*d),w=s.w*k,t=s.h*k;return[(innerWidth-w)/2,(innerHeight-t)/2,w,t]}
+const tr=tour({items,C,free,solid,calm,slow:touch,wake:()=>{dirty=true}});
 // ---- playing
 // Each game's own address, /<slug>. The older /#<slug> links work too
 const asked=()=>by[location.pathname.slice(1)]||by[location.hash.slice(1)];
@@ -95,10 +97,10 @@ addEventListener('popstate',()=>{if(at)back(1);else{const o=asked();if(o){enter(
 // ---- panels and prompts
 function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('ha').textContent=o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area}
   $('hud').hidden=!inside||!!at;$("help").hidden=!inside||!!at||moved||!!near;$('stick').hidden=!touch||!inside||!!at;dirty=true}
-function enter(){if(inside)return;inside=true;$('list').hidden=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
+function enter(cut=true){if(inside)return;inside=true;tr.end(cut===true);size();$('list').hidden=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
 function list(v){$('list').hidden=!v;$('games').setAttribute('aria-expanded',v);if(v)$('list').querySelector('a').focus({preventScroll:true})}
-$('act').onclick=()=>near&&stepUp(near);$('in').onclick=enter;$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
-$('list').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter();moved=true;const o=by[a.dataset.g];goTo(o,()=>stepUp(o))});
+$('act').onclick=()=>near&&stepUp(near);$('in').onclick=()=>enter();$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
+for(const box of[$('list'),$('spot')])box.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter(false);moved=true;const o=by[a.dataset.g];goTo(o,()=>stepUp(o))});
 for(const a of $('list').querySelectorAll('a[data-g]'))a.href='/'+a.dataset.g; // copying a link gives the game's address here
 // One parent open at a time. Its child buttons choose which games show
 for(const d of $('list').querySelectorAll('.cat')){d.addEventListener('toggle',()=>{if(d.open)for(const e of $('list').querySelectorAll('.cat[open]'))if(e!==d)e.open=false});
@@ -113,8 +115,9 @@ cvs.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;co
 const ray=new T.Raycaster,end=e=>{if(!drag||e.pointerId!==drag.id)return;const tap=drag.d<8&&e.type==='pointerup';drag=null;if(!tap||at||glide)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);const h=ray.intersectObjects(hit)[0];if(h){const o=h.object.userData.o;moved=true;near===o?stepUp(o):goTo(o)}};cvs.addEventListener('pointerup',end);cvs.addEventListener('pointercancel',end);
 const J=$('stick'),knob=J.firstElementChild,jm=e=>{const r=J.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/44,y=(e.clientY-r.top-r.height/2)/44,l=Math.max(1,Math.hypot(x,y));joy=[x/l,y/l];knob.style.transform=`translate(${joy[0]*34}px,${joy[1]*34}px)`;if(!moved){moved=true;ui()}};
 J.addEventListener('pointerdown',e=>{J.setPointerCapture(e.pointerId);jm(e)});J.addEventListener('pointermove',e=>J.hasPointerCapture(e.pointerId)&&jm(e));for(const n of['pointerup','pointercancel'])J.addEventListener(n,()=>{joy=[0,0];knob.style.transform=''});
-function size(){R.setSize(innerWidth,innerHeight,false);comp?.setPixelRatio(R.getPixelRatio());comp?.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=at?.m?.open?at.m.seat(C.aspect).fov:FOV();C.updateProjectionMatrix();if(at&&!at.m&&!glide){const s=seat(at);C.position.copy(s.p);place()}dirty=true}addEventListener('resize',size);
+function size(){R.setSize(innerWidth,innerHeight,false);comp?.setPixelRatio(R.getPixelRatio());comp?.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=at?.m?.open?at.m.seat(C.aspect).fov:FOV();C.updateProjectionMatrix();if(tr.on)tr.lens();if(at&&!at.m&&!glide){const s=seat(at);C.position.copy(s.p);place()}dirty=true}addEventListener('resize',size);
 function step(dt){
+  if(tr.on){tr.step();return}
   if(glide){const g=glide;g.t+=dt;const u=g.len?Math.min(1,g.t/g.len):1,e=u*u*(3-2*u);C.position.lerpVectors(g.a.p,g.p,e);C.rotation.set(g.a.pitch+(g.f.pitch-g.a.pitch)*e,g.a.yaw+g.dy*e,0);if(g.fov){C.fov=g.fov[0]+(g.fov[1]-g.fov[0])*e;C.updateProjectionMatrix()}if(u===1){glide=null;g.done()}return}
   if(at){if(at.m?.open){const c=at.m.camera(C.aspect);C.position.copy(c.p);C.quaternion.copy(c.q);at.m.update(dt);dirty=true}return}
   const f=(keys.has('KeyW')||keys.has('ArrowUp'))-(keys.has('KeyS')||keys.has('ArrowDown'))-joy[1],s=keys.has('KeyD')-keys.has('KeyA')+joy[0];P.yaw+=(keys.has('ArrowLeft')-keys.has('ArrowRight'))*dt*2;
@@ -127,7 +130,7 @@ function tick(t){requestAnimationFrame(tick);const raw=t-last;last=t;step(Math.m
   const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;seen=t;comp?comp.render():R.render(S,C);
   if(skip>0)skip--;else if(raw<250){sum+=raw;if(++n===45){const avg=sum/n;n=sum=0;if(avg>30){if(R.getPixelRatio()>1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.75));else if(comp)comp=null;else if(R.getPixelRatio()>.7)R.setPixelRatio(.7);size();skip=20}}}}
 size();C.position.set(P.x,EYE,P.z);const first=asked();ui();doc.className='ready';
-if(first){enter();moved=true;C.position.copy(first.stand);const f=face(first.stand,first.look);C.rotation.set(f.pitch,f.yaw,0);goTo(first,()=>stepUp(first))}
+if(first){enter();moved=true;C.position.copy(first.stand);const f=face(first.stand,first.look);C.rotation.set(f.pitch,f.yaw,0);goTo(first,()=>stepUp(first))}else tr.start();
 requestAnimationFrame(tick);
-window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl};
+window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl,tr};
 }
