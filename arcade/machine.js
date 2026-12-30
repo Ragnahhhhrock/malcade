@@ -40,7 +40,7 @@ projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[s
 flykaitak:{page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
 baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[MALLET,START]},
 pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[MALLET,START]},
-santaputt:{page:[414,690],eye:[0,1.8,1.05],look:[0,1.12,-1.6],fov:56,tall:{eye:[0,1.7,.95],look:[0,1.25,-1.6],fov:70},start:['#subBtn','#playBtn'],controls:[{n:'putter',t:'sling',keys:['Space',L,R],r:.16,tag:'Pull back, aim, let go',key:'Space + ← →',at:[0,-.05,0]},START]},
+santaputt:{page:[1000,614],eye:[0,1.7,.75],look:[0,1.0,-1.6],fov:50,tall:{eye:[0,1.7,.95],look:[0,1.0,-1.6],fov:74},start:['#subBtn','#playBtn'],controls:[{n:'putter',t:'sling',keys:['Space',L,R],r:.16,tag:'Pull back, aim, let go',key:'Space + ← →',at:[0,-.05,0]},START]},
 // played on the glass alone: every finger goes straight to the game, so pinching works too
 findbarry:{page:[414,690],glass:1,eye:[0,1.5,2],look:[0,1.4,0],fov:52,tall:{eye:[0,1.5,2.05],look:[0,1.42,0],fov:62},start:['[data-act=go]','.primary'],controls:[]},
 sausagesizzlehero:{page:[440,762],eye:[0,1.6,.86],look:[0,1.42,-.3],fov:64,tall:{eye:[0,1.64,1.0],look:[0,1.38,-.3],fov:86},start:['#resume','dialog[open] .red','.red'],controls:[{n:'tool',t:'tool',gap:.02,tilt:.35,tag:'Tongs'},hit('onion','Onion','KeyO','KeyO',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),hit('add','Snag','Space','Space',{r:.06}),hit('sauce','Sauce','KeyS','KeyS',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),START]},

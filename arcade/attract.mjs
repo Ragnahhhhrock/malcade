@@ -2,7 +2,7 @@
 // The game runs from a local copy of its repo while a simple bot plays it. For the picture the page's clock is stepped by hand, so a slow computer still records smooth play.
 // Usage: GAMES=<folder> BUILT=<folder> node arcade/attract.mjs video|sound <port> <slug>
 import {chromium} from 'playwright-core';import fs from 'fs';import {spawnSync,spawn} from 'child_process';import {serve,route,launch} from './local.mjs';import {DEF} from './machine.js';import {build} from './cabinets.js';
-const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
+const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
 const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(+process.env.SEED||4242),pick=a=>a[R()*a.length|0];
 // ---- bots. f(i) is called for each frame of play, 15 a second; k taps or holds a key for a number of frames
 const jumper=(every,hold=3)=>({f:(i,a)=>i%every===0&&a.k('Space',hold)});
