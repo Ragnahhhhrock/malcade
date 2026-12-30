@@ -45,7 +45,7 @@ for(const g of GAMES){const D=DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot
   waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,b.art),artMat(tx)));o.updateMatrixWorld(true);
   const s=b.art.find(a=>a.k==='screen'),c=Math.abs(Math.cos(g.turn)),n=Math.abs(Math.sin(g.turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;
   const it={...g,screen:{c:V(s.p,o),w:s.w,h:s.h,tilt:s.r[0]},look:V(b.look,o),stand:V([0,EYE,b.stand],o),box:[g.x-w/2,g.x+w/2,g.z-d/2,g.z+d/2]};
-  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,screen:s,lift:b.lift,C,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it}
+  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,screen:s,lift:b.lift,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it}
 const solid=[...room(S,R,low,items),...items.map(o=>o.box)];
 const rings={};for(const a of['m','d']){const r=new T.InstancedMesh(new T.RingGeometry(.25,.3,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:new T.Color(a==='m'?0xff2f86:0x25d3ff).multiplyScalar(1.5)}),items.filter(o=>o.area===a).length);items.filter(o=>o.area===a).forEach((o,i)=>r.setMatrixAt(i,new T.Matrix4().makeTranslation(o.stand.x,.014,o.stand.z)));r.frustumCulled=false;S.add(r);rings[a]=r}
 R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
@@ -90,7 +90,7 @@ $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>
 addEventListener('popstate',()=>{if(at)back(1);else{const o=by[location.hash.slice(1)];if(o){enter();goTo(o)}}});
 // ---- panels and prompts
 function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('ha').textContent=o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area}
-  $('hud').hidden=!inside||!!at;$('help').hidden=!inside||!!at||moved;$('stick').hidden=!touch||!inside||!!at;dirty=true}
+  $('hud').hidden=!inside||!!at;$("help").hidden=!inside||!!at||moved||!!near;$('stick').hidden=!touch||!inside||!!at;dirty=true}
 function enter(){if(inside)return;inside=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
 function list(v){$('list').hidden=!v;$('games').setAttribute('aria-expanded',v);if(v)$('list').querySelector('a').focus({preventScroll:true})}
 $('act').onclick=()=>near&&stepUp(near);$('in').onclick=enter;$('see').onclick=()=>{enter();list(true)};$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
