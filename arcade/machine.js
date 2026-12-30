@@ -48,7 +48,7 @@ breakdancehero:{page:[414,718],eye:[0,1.95,1.36],look:[0,.83,-.55],fov:73,tall:{
   pad(0,L,'ArrowLeft','←'),pad(1,D,'ArrowDown','↓'),pad(2,U,'ArrowUp','↑'),pad(3,R,'ArrowRight','→'),START]},
 bubblebauble:{page:[440,594],rig:2,eye:[.05,1.66,1.02],look:[.05,1.275,.12],fov:54,tall:{eye:[.05,1.7,1.14],look:[.05,1.29,.12],fov:66},start:['#resume','#next','#play','#retry','#back'],controls:[
   {n:'cannon',t:'aim',keys:[L,R],set:'aim',r:.12,tag:'Aim',key:'← →',at:[0,.12,-.05]},{n:'fire',t:'press',keys:['Space'],send:'Space',r:.07,tag:'Fire',key:'Space',down:[0,-.012,0]},{...START,r:.055}]}};
-const NAME={Space:' ',ShiftLeft:'Shift',Enter:'Enter'},keyName=c=>NAME[c]||(c.startsWith('Key')?c[3].toLowerCase():c);
+const NAME={Comma:',',Period:'.',Slash:'/',Equal:'=',Minus:'-',Space:' ',ShiftLeft:'Shift',Enter:'Enter'},keyName=c=>NAME[c]||(c.startsWith('Key')?c[3].toLowerCase():c.startsWith('Digit')?c[5]:c);
 const VERT='varying vec2 vS;void main(){vS=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // The glass. The game shows through from behind, so this only darkens (alpha) and adds light (rgb).
 const FRAG=`varying vec2 vS;uniform float t,on,look,asp,calm;

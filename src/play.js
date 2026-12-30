@@ -28,7 +28,9 @@ export const PLAY = {
   bellhop: { from: 'https://bellhop.30products30days.com' },
   moonpaw: { from: 'https://moonpaw.30products30days.com' },
   sketchbound: { from: 'https://sketchbound.30products30days.com' },
-  typerush: { from: 'https://typerush.30products30days.com' },
+  typerush: { from: 'https://typerush.30products30days.com', css: // number and colour each answer like the button that picks it
+    '#choices .option{position:relative}#choices .option::before{position:absolute;left:6px;top:6px;width:20px;height:20px;border:2px solid #1a1a1a;border-radius:5px;font:700 13px/20px sans-serif;text-align:center;color:#1a1a1a}'
+    + ['#b9a1ff', '#fff', '#1a1a1a;color:#fff', '#ff7a5a'].map((c, i) => `#choices .option:nth-child(${i + 1})::before{content:"${i + 1}";background:${c}}`).join('') },
   findbarry: { from: 'https://findbarry.30products30days.com' },
   tinselpatrol: { from: 'https://tinselpatrol.com' },
   stuckinline: { from: 'https://stuckinline.com', net: 'wss://stuckinline.com', live: 1 },
@@ -66,12 +68,13 @@ export async function play(req) {
 const mouse = (s) => s.replace(/\((?:any-)?pointer:\s*coarse\)|\((?:any-)?hover:\s*none\)/g, '(max-width:0px)')
   .replace(/\((?:any-)?pointer:\s*fine\)|\((?:any-)?hover:\s*hover\)/g, '(min-width:0px)');
 export function page(html, slug) {
-  const { hook, tail, pad, live } = PLAY[slug];
+  const { hook, tail, pad, live, css } = PLAY[slug];
   html = mouse(html).replace(/<script[^>]*src="[^"]*(?:googletagmanager\.com|sea\.marcusholmes\.me|cloudflareinsights\.com|\/metrics\/)[^"]*"[^>]*>\s*<\/script>/g, '')
     .replace(/(\s(?:src|href|poster)=)(["'])\/(?!\/)/g, `$1$2/g/${slug}/`)
     .replace(/<head[^>]*>/i, (m) => `${m}<script src="/bridge.js" data-g="${slug}"${pad ? ' data-pad' : ''}${live ? ` data-live="${new URL(PLAY[slug].from).host}"` : ''}></script>`)
     .replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/g, (m, a, b, c) => a + b.replace(/:(\s*)"\/(?!\/)/g, `:$1"/g/${slug}/`) + c)
     .replace(/\bimport\((['"])\/(?!\/)/g, `import($1/g/${slug}/`);
+  if (css) html = html.replace(/<\/head>/i, (m) => `<style>${css}</style>${m}`);
   if (tail) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, (m) => `<script>${tail}</script>${m}`);
   if (hook) html = html.replace(hook[0], () => hook[1] + (hook[2] ? '' : hook[0]));
   return html;
