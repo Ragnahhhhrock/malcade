@@ -19,3 +19,7 @@ test('working machines: games are served read-only under /g/, with their control
     assert.equal(asked.length, 1);
   } finally { globalThis.fetch = real; }
 });
+
+test('volume slider: on the page, and wired into the games', () => {
+  assert.match(html, /<label id="vol" hidden>.*<input type="range"/); assert.match(fs.readFileSync('public/bridge.js', 'utf8'), /__cabVol/);
+});
