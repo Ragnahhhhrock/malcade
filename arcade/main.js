@@ -16,7 +16,7 @@ async function start(){
 R.setPixelRatio(Math.min(devicePixelRatio,low?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.2;
 const cvs=R.domElement;cvs.tabIndex=-1;cvs.setAttribute('aria-hidden','true');document.body.prepend(cvs);
 const S=new T.Scene();C=new T.PerspectiveCamera(62,1,.05,60);C.rotation.order='YXZ';
-await Promise.all(['80px Pacifico','80px Rubik'].map(f=>document.fonts.load(f).catch(()=>{})));
+await Promise.all(['80px Pacifico','80px Rubik','600 80px Rubik'].map(f=>document.fonts.load(f).catch(()=>{})));
 // one shiny material for every cabinet: roughness and metalness travel with each part
 const solidMat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1});
 solidMat.onBeforeCompile=s=>{s.vertexShader='attribute vec2 rm;varying vec2 vRm;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRm=rm;');s.fragmentShader='varying vec2 vRm;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRm.y;')};
