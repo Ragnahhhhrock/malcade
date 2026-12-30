@@ -21,6 +21,8 @@ A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser
 
 ## Working machines
 
+Every machine keeps only the controls its game can't be played without. Before adding a button, see if the game or the cabinet can do it by itself (Outback Run changes gear on its own). Keys a machine has no control for still reach the game.
+
 Every game runs on its cabinet's own screen, and the cabinet's controls play it. On a phone, the desktop-only games still open their own site after a warning.
 
 The three drawing games (Shape Rush, Shape Recall, Doodle Duel) share one cabinet, `easel` in `cabinets.js`. `arcade/tablet.js` is its tablet: strokes drawn on it are passed to the game's canvas, and it turns into a keyboard when Doodle Duel wants a guess. `node arcade/check-draw.mjs <slug> [phone]` plays them.
