@@ -65,7 +65,7 @@ function miss(why,how){if(G.mode==='miss')return;jolt=.4;shake=1;G.why=why;G.how
 function landed(){const ax=Math.abs(P.x),s=G.sink,row=[];const spot=-P.at,long=Math.abs(spot-420);
   row.push(['Centre line',Math.round(cl(1-ax/26,0,1)*100)*100],['Touchdown '+(s<2.2?'like butter':s<4?'smooth':s<7?'firm':'hard'),s<2.2?12000:s<4?8000:s<7?4000:1000],['Runway to spare',Math.round((LEN+P.d)/50)*50*2],['Rings '+G.hit+' of '+G.rings.length,G.hit===G.rings.length?20000:G.hit*500]);
   G.rows=row;G.bonus=row.reduce((a,b)=>a+b[1],0)*(1+G.tour);G.star=(s<2.2)+(ax<9)+(long<260)+(G.hit>=G.rings.length*.8)+(P.d>-2600);G.paid=0;G.pops=[];go('clear');radio('off');snd.tune([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.5]])}
-function start(){snd.wake();if(!G.loaded)return;if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')return letter();if(G.mode==='paused'){G.mode=G.was;return}if(['play','roll'].includes(G.mode)){G.was=G.mode;G.mode='paused';snd.engine(0,false)}}
+function start(){snd.wake();if(!G.loaded)return;if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')letter()}
 let rep=0;function letter(){const n=G.name;if(n.i<2){n.i++;snd.beep(900,.08);return}n.done=1;G.table.splice(n.rank,0,[n.s.map(i=>AZ[i]).join(''),G.score]);G.table.length=5;save('table',G.table);snd.tune([[660,0,.12],[880,.12,.12],[1320,.24,.3]]);G.last=n.rank;go('table')}
 function naming(dt){rep-=dt;const n=G.name,p=I.p,r=I.r;if(Math.abs(p)<.4&&Math.abs(r)<.4){rep=0;return}if(rep>0)return;rep=.16;snd.beep(600,.03,.07);if(Math.abs(p)>Math.abs(r))n.s[n.i]=(n.s[n.i]+(p>0?1:AZ.length-1))%AZ.length;else n.i=cl(n.i+Math.sign(r),0,2)}
 function press(k){snd.wake();if(k==='start')return start();}
@@ -108,7 +108,7 @@ function pose(dt){const a=at(P.d);world(P.d,P.x,P.y,V);jet.position.copy(V);cons
 const LIVE=['play','intro','roll','clear','miss'];
 let last=performance.now(),bolt=6;
 function frame(now){requestAnimationFrame(frame);const real=Math.min(.05,Math.max(0,(now-last)/1000));last=now;step(real)}
-export function step(dt){if(!G.loaded||G.mode==='paused'){draw(G,I,P,FLIGHTS[G.flight],at);return}
+export function step(dt){if(!G.loaded){draw(G,I,P,FLIGHTS[G.flight],at);return}
   G.t+=dt;const e=G.t-G.t0;jolt=Math.max(0,jolt-dt);G.flash=Math.max(0,G.flash-dt*3);
   if(G.mode==='title')demo();if(G.mode==='intro'&&e>2.4)go('play');
   if(['play','intro','roll'].includes(G.mode))fly(dt);
@@ -125,6 +125,5 @@ window.__cab={set(n,v){if(n==='thr')I.thr=v;else if(n==='r')I.r=v;else if(n==='p
 const KEYS={Enter:'start'},held=new Set,stick=()=>{const k=n=>+held.has(n);I.r=k('ArrowRight')-k('ArrowLeft');I.p=k('ArrowDown')-k('ArrowUp')},LEVER={Equal:.1,NumpadAdd:.1,Minus:-.1,NumpadSubtract:-.1};
 addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&!e.repeat){press(k)}else if(LEVER[e.code])I.thr=cl((I.thr??G.thr)+LEVER[e.code],0,1);else if(/^Arrow/.test(e.code)){held.add(e.code);stick()}if(k||/^Arrow/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{if(held.delete(e.code))stick()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&['play','roll'].includes(G.mode)&&!G.demo)start()});
 window.__game={G,P,I,step,begin,go,flight,at,land,press};
 document.fonts.load('700 40px Rubik').catch(()=>{});build().catch(e=>{console.error(e);G.failed=1});look();if(!window.__hold)requestAnimationFrame(frame);

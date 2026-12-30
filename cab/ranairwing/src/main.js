@@ -151,7 +151,7 @@ function win(){if(G.demo)return demo();const m=M(),row=[];if(m.gates||G.gates.le
 function lose(why){if(['lost','win'].includes(G.mode))return;if(G.demo)return demo();G.why=why;jolt=.4;shake=1;G.lives--;I.gun=I.arm=false;jet.visible=false;G.again=G.done&&M().land?'app':'';go('lost');snd.beep(220,.5,.14,'sawtooth',110)}
 function begin(cont){G.demo=false;G.score=0;G.lives=3;if(!cont){G.n=0;G.tour=0}G.out=0;flak.length=0;mission(G.n);snd.music(true)}
 let next=0;const SHOW=[2,0,4,12,3,1,5];function demo(){G.demo=true;G.tour=0;G.out=0;flak.length=0;const n=SHOW[next++%SHOW.length];mission(n,n===0?'app':undefined);G.demoT=G.t;if(G.mode==='brief')go(G.after)}
-function start(){snd.wake();if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')return letter();if(G.mode==='brief'){if(G.t-G.t0>.5)G.t0=G.t-9;return}if(G.mode==='paused'){G.mode=G.was;snd.music(true);return}if(['cat','fly','tank','app'].includes(G.mode)){G.was=G.mode;G.mode='paused';snd.music(false);snd.engine(0,false)}}
+function start(){snd.wake();if(G.demo||G.mode==='title')return begin();if(G.mode==='over'){if(G.t-G.t0>.8)begin(true);return}if(G.mode==='name')return letter();if(G.mode==='brief'&&G.t-G.t0>.5)G.t0=G.t-9}
 let rep=0;function letter(){const n=G.name;if(n.i<2){n.i++;snd.beep(900,.08);return}n.done=1;G.table.splice(n.rank,0,[n.s.map(i=>AZ[i]).join(''),G.score]);G.table.length=5;save('table',G.table);snd.tune([[660,0,.12],[880,.12,.12],[1320,.24,.3]]);G.last=n.rank;go('table')}
 function naming(dt){rep-=dt;const n=G.name,p=I.p,r=I.r;if(Math.abs(p)<.4&&Math.abs(r)<.4){rep=0;return}if(rep>0)return;rep=.16;snd.beep(600,.03,.07);if(Math.abs(p)>Math.abs(r))n.s[n.i]=(n.s[n.i]+(p>0?1:AZ.length-1))%AZ.length;else n.i=cl(n.i+Math.sign(r),0,2)}
 function press(k){snd.wake();if(k==='start')return start();if(G.demo||G.mode==='title')return begin();if(G.mode==='name')return letter();if(G.mode==='brief')return start();if(G.out)return eject();if(k==='arm'){I.arm=true;arm(true)}}
@@ -186,7 +186,7 @@ function pose(dt){const hv=heave();ship.position.y=hv*.55;ship.rotation.set(Math
 const LIVE=['brief','cat','fly','tank','app','trap','round','eject','win','lost'];
 const px=(x,y,z)=>{V.set(x,y,z).applyMatrix4(C.matrixWorldInverse);const back=V.z>-1;V.applyMatrix4(C.projectionMatrix);return[(V.x+1)/2*W,(1-V.y)/2*H,back]};
 let last=performance.now();function frame(now){requestAnimationFrame(frame);const real=Math.min(.05,Math.max(0,(now-last)/1000));last=now;step(real)}
-export function step(dt){if(G.mode==='paused'){draw(G,I,P,M(),px,impact,fwd,onto);return}
+export function step(dt){
   G.t+=dt;const e=G.t-G.t0;jolt=Math.max(0,jolt-dt);G.fade=Math.max(0,G.fade-dt*1.8);if(G.red)G.red=Math.max(0,G.red-dt*2);
   if(G.mode==='title')demo();if(G.demo&&G.t-G.demoT>34)demo();
   if(G.mode==='brief'&&e>4)go(G.after);
@@ -203,6 +203,5 @@ window.__cab={set(n,v){if(n==='r')I.r=v;else if(n==='p')I.p=v;else if(n==='thr')
 const KEYS={Space:'gun',KeyF:'arm',Enter:'start'},held=new Set,stick=()=>{const k=n=>+held.has(n);I.r=k('ArrowRight')-k('ArrowLeft');I.p=k('ArrowDown')-k('ArrowUp')};
 addEventListener('keydown',e=>{if(/^Shift/.test(e.code)&&!e.repeat)I.thr=1;const k=KEYS[e.code];if(k&&!e.repeat){if(k==='gun')I.gun=true;press(k)}else if(/^Arrow/.test(e.code)){held.add(e.code);stick()}if(k||/^Arrow/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{if(/^Shift/.test(e.code))I.thr=.5;const k=KEYS[e.code];if(k==='gun')I.gun=false;if(k==='arm')I.arm=false;if(held.delete(e.code))stick()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&['fly','tank','app'].includes(G.mode)&&!G.demo)start()});
 window.__game={G,P,I,step,begin,go,mission,brain,arm,press,MISSIONS};
 S.fog=new T.Fog(0xffffff,1000,9000);document.fonts.load('700 40px Rubik').catch(()=>{});demo();if(!window.__hold)requestAnimationFrame(frame);

@@ -4,7 +4,7 @@ export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root);
   const plane=(px,py,s,col)=>{x.fillStyle=col;x.beginPath();for(const[a,b]of[[0,-1],[.12,-.75],[.13,-.2],[1,.35],[1,.5],[.13,.22],[.1,.7],[.4,.92],[.4,1],[0,.9],[-.4,1],[-.4,.92],[-.1,.7],[-.13,.22],[-1,.5],[-1,.35],[-.13,-.2],[-.12,-.75]])x.lineTo(px+a*s,py+b*s);x.fill()};
   const star=(px,py,r,col)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.fill()};
   const shade=a=>{x.fillStyle=`rgba(4,10,28,${a})`;x.fillRect(0,0,W,H)};
-  return(G,I,P,F,at)=>{x.clearRect(0,0,W,H);const e=G.t-G.t0,live=['play','intro','roll','clear','miss','paused'].includes(G.mode)&&!G.demo;
+  return(G,I,P,F,at)=>{x.clearRect(0,0,W,H);const e=G.t-G.t0,live=['play','intro','roll','clear','miss'].includes(G.mode)&&!G.demo;
     if(!G.loaded){x.fillStyle='#07122a';x.fillRect(0,0,W,H);logo(300,92);text(G.failed?'The city did not load. Please try again.':'Building Kowloon',W/2,400,28,ICE,'center');return}
     if(F.rain){x.strokeStyle=`rgba(215,230,245,${.16+F.rain*.16})`;x.lineWidth=2;x.beginPath();for(let i=0;i<70+F.rain*110;i++){const a=(i*137.5+G.t*340*(i%3+2)*.3)%W,b=(i*89.3+G.t*(1500+i%7*160))%H;x.moveTo(a,b);x.lineTo(a-6-F.wind*10,b+34)}x.stroke()}
     if(G.flash){x.fillStyle=`rgba(230,238,255,${G.flash*.55})`;x.fillRect(0,0,W,H)}
@@ -19,7 +19,6 @@ export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root);
     if(G.mode==='intro'){x.globalAlpha=Math.min(1,e*4,Math.max(0,(2.4-e)*3));text(`FLIGHT ${G.flight+1+G.tour*FLIGHTS.length}, ${F.type}`,W/2,210,30,AMB,'center');text(F.name,W/2,278,64,ICE,'center');text(F.line,W/2,322,26,ICE,'center');if(!G.flight&&!G.tour)text('Fly the rings. Throttle back to land, and all the way back to stop.',W/2,H-150,28,AMB,'center');x.globalAlpha=1}
     if(G.mode==='miss'){text(G.why,W/2,220,66,RED,'center');text(G.lives>0?G.how==='swim'?'Everybody out. Next aircraft.':'Going around':'Last try gone',W/2,272,32,ICE,'center')}
     if(G.mode==='clear'){shade(.32);text('LANDED',W/2,190,70,AMB,'center');for(let i=0;i<5;i++)star(W/2+(i-2)*56,232,24,i<G.star&&e>.3+i*.18?AMB:'#38455e');G.rows.forEach((r,i)=>{if(e>.6+i*.35){text(r[0],W/2-250,316+i*48,30);text(n0(r[1]),W/2+250,316+i*48,30,ICE,'right')}});if(e>2.2){text('Bonus'+(G.tour?` x${G.tour+1}`:''),W/2-250,524,34,AMB);text(n0(G.bonus),W/2+250,524,34,AMB,'right')}}
-    if(G.mode==='paused'){shade(.6);text('PAUSED',W/2,H/2-10,72,ICE,'center');text('Press Start to carry on',W/2,H/2+44,28,AMB,'center')}
     if(['name','table','over'].includes(G.mode))shade(.62);
     if(G.mode==='name'){naming(G);text('Stick to choose. Start to enter.',W/2,540,28,ICE,'center')}
     if(G.mode==='table')table(G,220);
