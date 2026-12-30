@@ -22,7 +22,7 @@ const wake=foam(900,26);wake.position.set(0,.5,70);S.add(wake);const bow=foam(23
 const guard=mesh('seaking'),escort=mesh('perth'),oiler=mesh('supply');escort.position.set(-620,0,-300);oiler.position.set(760,0,250);S.add(guard,escort,oiler);const w1=foam(400,16),w2=foam(400,24);w1.position.set(-620,.5,-240);w2.position.set(760,.5,330);S.add(w1,w2);
 city.visible=hills.visible=false;C.near=.8;C.far=14000;C.updateProjectionMatrix();sky.scale.setScalar(4);ground.geometry=new T.PlaneGeometry(20000,20000).rotateX(-Math.PI/2);
 // ---- the aircraft you fly
-const jet=new T.Group,skins={};for(const n of['a4','s2']){const g=new T.Group,b=mesh(n),w=mesh(n+'g');g.add(b,w);g.legs=w;skins[n]=g;jet.add(g)}S.add(jet);
+const jet=new T.Group,skins={};for(const n of['a4','s2']){const g=new T.Group,b=mesh(n),w=mesh(n+'g'),h=mesh(n+'h');g.add(b,w,h);g.legs=w;g.hook=h;skins[n]=g;jet.add(g)}S.add(jet);
 const props=[-1,1].map(s=>{const m=new T.Mesh(new T.CircleGeometry(1.7,20),new T.MeshBasicMaterial({color:0x30363c,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));m.position.set(s*3.35,.3,-4.7);skins.s2.add(m);return m});
 const shadow=new T.Mesh(new T.CircleGeometry(1,18).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));S.add(shadow);
 const puffs=new Puffs(1300,1e9),shots=new Bits(80,new T.MeshBasicMaterial({blending:T.AdditiveBlending,transparent:true,depthWrite:false}));S.add(puffs.mesh,shots.m);
@@ -169,7 +169,7 @@ function brain(){const m=M();let q=null;I.gun=false;const steer=(x,y,z)=>{const 
 function pose(dt){const hv=heave();ship.position.y=hv*.55;ship.rotation.set(Math.sin(G.t*.62+.6)*.006*M().sea,0,Math.sin(G.t*.5)*.012*M().sea);
   guard.position.set(70,48+Math.sin(G.t*.8)*2,150);guard.rotation.set(0,.05,Math.sin(G.t)*.02);escort.position.y=Math.sin(G.t*.7)*.8;oiler.position.y=Math.sin(G.t*.6+1)*.6;
   if(G.mode==='eject'&&G.t-G.t0>1.6){const k=ease((G.t-G.t0-1.6)/3.4),q=pilot.p;guard.position.set(lerp(q.x+260,q.x+9,k),q.y+lerp(60,24,k),lerp(q.z+260,q.z+4,k));guard.rotation.y=lerp(.8,.2,k)}
-  jet.position.set(P.x,P.y,P.z);jet.rotation.set(P.g*.95,P.h+P.w*.12,P.bank,'YXZ');const down=['cat','app','trap','round'].includes(G.mode)||G.mode==='brief'&&['cat','app'].includes(G.after)||M().start==='cat'&&G.mode==='fly'&&G.t-G.t0<1.6;for(const k in skins)skins[k].legs.visible=down;
+  jet.position.set(P.x,P.y,P.z);jet.rotation.set(P.g*.95,P.h+P.w*.12,P.bank,'YXZ');const at=G.mode==='brief'?G.after:G.mode,hook=['app','trap','round'].includes(at)||at==='win'&&!!G.wire,down=hook||at==='cat'||M().start==='cat'&&G.mode==='fly'&&G.t-G.t0<1.6;for(const k in skins){skins[k].legs.visible=down;skins[k].hook.visible=hook}
   for(const p of props)p.rotation.z+=dt*30;
   if(jet.visible&&Math.abs(P.bank)>.75&&Math.random()<dt*50&&G.mode==='fly'){const c=Math.cos(P.h)*Math.cos(P.bank),s=-Math.sin(P.h)*Math.cos(P.bank),k=M().ac==='s2'?10.8:4.1;for(const q of[-1,1])puffs.add({x:P.x+q*k*c,y:P.y+q*k*Math.sin(P.bank),z:P.z+q*k*s,size:.25,grow:.7,life:.5,r:1,g:1,b:1,a:.4})}
   const deck=Math.abs(P.x)<14&&Math.abs(P.z)<106||G.mode==='trap',sy=deck?DECK+.2+ship.position.y:.8,hh=P.y-sy,k=M().ac==='s2'?9:4;shadow.position.set(P.x,sy,P.z);shadow.scale.set(k,1,k);shadow.material.opacity=cl(.42-hh*.0013,0,.42);shadow.visible=jet.visible;
