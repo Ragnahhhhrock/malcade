@@ -28,7 +28,7 @@ const S0=!S.game;let g=null;const J=f=>p.evaluate(`(()=>{const m=__t.at?.m,c=n=>
 if(S.game){await p.evaluate(g=>{__t.stepUp(__t.by[g])},S.game);
   for(let i=0;i<300;i++){await adv();if(await J('return m?.on>=1'))break;if(i%10===9)L('seat',i,await J('return [m?.on,m?.ready]'));await nap(60)}L('seated');
   for(let i=0;i<30;i++){await adv();await nap(60)}
-  await J("if(m.parts.seat)m.parts.seat.visible=true;m.look="+(S.look??2));
+  await J("if(m.parts.seat)m.parts.seat.visible=true;m.look="+(S.look??1));
   await p.evaluate(()=>{window.__skip=1});const w0=Date.now();for(let i=0;i<S.warm;i++){await S.play(i,J,p);await adv();await nap(i<40?30:0);if(i%20===19)console.log(name,i,((Date.now()-w0)/(i+1))|0,'ms')}await p.addStyleTag({content:'body>canvas{visibility:hidden!important}'});console.log('warm',((Date.now()-w0)/S.warm)|0,'ms');await p.evaluate(()=>{window.__skip=0})
 }
 // idle screens: seek every demo loop to the frame that belongs to this moment

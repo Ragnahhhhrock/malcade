@@ -13,3 +13,5 @@ The scripts expect to sit in `/tmp/film`, with this repo at `/home/user/malcade`
 3. `sh all.sh` films every shot in `shots.mjs` (about 25 minutes).
 4. `node caps.mjs` draws the captions.
 5. `python3 edit.py wide` and `python3 edit.py tall` cut the shots together with effects and music. Add frame numbers to get stills instead.
+
+Thumbnails for LinkedIn, YouTube and YouTube Shorts: film the stills with `film.mjs tall t1`, `wide t1` and `wide t4`, then run `node thumbs.mjs <folder>`.
