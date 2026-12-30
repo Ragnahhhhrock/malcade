@@ -1,8 +1,8 @@
-// The moving views behind the home screen: a new one every 15 seconds, by turns a flight through the room and slow orbits of
+// The moving views behind the home screen: a new one every 10 seconds, by turns a flight through the room and slow orbits of
 // two machines. The card says what is in view, and choosing it goes straight to that machine.
 import * as T from 'three';
 import {OWN,SITE} from './own.js';
-export const LONG=15;
+export const LONG=10;
 const CUT=.5,LENS=56;
 // What the game is, and what you work it with
 export const ABOUT={
@@ -61,7 +61,7 @@ export function tour({items,by,C,free,solid,calm,slow,wake}){
   function next(first){t=0;const fly=n%3===0;if(fly){if(!air.length)air=first?[0,...mix([1,2,3,4])]:mix(FLIGHTS.map((_,i)=>i));shot={fly:air.shift()}}else{if(!deck.length){const m=mix(items.filter(o=>o.area==='m')),d=mix(items.filter(o=>o.area==='d'));while(m.length||d.length){deck.push(...m.splice(0,3));if(d.length)deck.push(d.shift())}}const o=deck.shift();shot={o,k:orbit(o,free,solid),way:Math.random()<.5?1:-1}}n++;
     const o=shot.o,f=o?null:FLIGHTS[shot.fly];card.className=o?o.area:'fly';$('st').textContent=o?o.name:f.name;$('sl').textContent=o?o.own?o.about:ABOUT[o.slug][0]:f.line;$('sc').textContent=o&&!o.own?ABOUT[o.slug][1]:'';$('sa').textContent=o?(o.area==='m'?'Mobile first':'Desktop only'):'';
     const i=$('si');i.hidden=!o;if(o){i.src=`/thumb/${o.slug}.webp`;link.href='/'+o.slug;link.dataset.g=o.slug}else{link.removeAttribute('href');delete link.dataset.g}pose()}
-  function pose(){const u=calm?.5:Math.min(1,t/LONG);if(shot.o){const{k,o,way}=shot,s=way>0?u:1-u,span=Math.min(1,1.9/(k.a+k.b)),a=o.turn+(-k.a+(k.a+k.b)*s)*span,y=o.look.y;p.set(k.cx+Math.sin(a)*k.r,1.95-.35*u,k.cz+Math.cos(a)*k.r);q.set(k.cx,Math.min(1.5,Math.max(1.05,y)),k.cz)}
+  function pose(){const u=calm?.5:Math.min(1,t/LONG);if(shot.o){const{k,o,way}=shot,s=way>0?u:1-u,span=Math.min(1,1.35/(k.a+k.b)),a=o.turn+(-k.a+(k.a+k.b)*s)*span,y=o.look.y;p.set(k.cx+Math.sin(a)*k.r,1.95-.35*u,k.cz+Math.cos(a)*k.r);q.set(k.cx,Math.min(1.5,Math.max(1.05,y)),k.cz)}
     else{const[a,b]=paths[shot.fly],e=.03+.94*(u*.86+.14*u*u*(3-2*u));a.getPoint(e,p);b.getPoint(e,q)}
     C.position.copy(p);const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;C.rotation.set(Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(-dx,-dz),0);wake()}
   stop.onclick=()=>{held=!held;stop.textContent=held?'Play the tour':'Pause the tour'};

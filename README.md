@@ -51,7 +51,7 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 
 ## The tour behind the home screen
 
-`arcade/tour.js` changes the view behind the home screen every 15 seconds: one flight through the room, then slow orbits of two machines. The card shows the machine's thumbnail, what the game is and its controls (`ABOUT`), and opens that machine. It stops when somebody walks in, can be paused, and holds each view still for people who ask for reduced motion. After moving machines or walls, run `node arcade/check-tour.mjs` to see that every flight and orbit is still clear.
+`arcade/tour.js` changes the view behind the home screen every 10 seconds: one flight through the room, then slow orbits of two machines. The card shows the machine's thumbnail, what the game is and its controls (`ABOUT`), and opens that machine. It stops when somebody walks in, can be paused, and holds each view still for people who ask for reduced motion. After moving machines or walls, run `node arcade/check-tour.mjs` to see that every flight and orbit is still clear.
 
 ## The change machine
 
