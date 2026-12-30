@@ -3,8 +3,8 @@ import {W,H,SAY} from 'game/config.js';import {ui,AMB,ICE,RED,GRN} from './ui.js
 export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root);
   const box=(e,s,col)=>{x.strokeStyle=col;x.lineWidth=3;const h=s/2,k=s*.3;x.beginPath();for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){x.moveTo(e.sx+a*h,e.sy+b*(h-k));x.lineTo(e.sx+a*h,e.sy+b*h);x.lineTo(e.sx+a*(h-k),e.sy+b*h)}x.stroke()};
   const plane=(px,py,s,col)=>{x.fillStyle=col;x.beginPath();for(const[a,b]of[[0,-1],[.16,-.3],[1,.35],[1,.55],[.2,.4],[.18,.7],[.45,.95],[-.45,.95],[-.18,.7],[-.2,.4],[-1,.55],[-1,.35],[-.16,-.3]])x.lineTo(px+a*s,py+b*s);x.fill()};
-  return(G,I,P,sight,theirs,px)=>{x.clearRect(0,0,W,H);const live=['play','intro','launch','clear','down','paused'].includes(G.mode)&&!G.demo,e=G.t-G.t0;
-    if(G.mode==='play'||G.mode==='paused'){
+  return(G,I,P,sight,theirs,px)=>{x.clearRect(0,0,W,H);const live=['play','intro','launch','clear','down'].includes(G.mode)&&!G.demo,e=G.t-G.t0;
+    if(G.mode==='play'){
       for(const k of G.locks){const a=Math.min(1,(G.t-k.lock)*7),s=Math.max(30,Math.min(150,k.r*1900/-k.z))*(2.2-a*1.2);box(k,s,a<1?'#fff':RED);if(a>=1&&!G.demo&&k===G.locks.find(q=>q.sent*6<q.hp))text('LOCK',k.sx,k.sy-s/2-8,22,RED,'center')}
       if(G.mode==='play'){const col=G.locks.length?RED:GRN;x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.arc(sight.x,sight.y,30,0,7);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){x.moveTo(sight.x+a*22,sight.y+b*22);x.lineTo(sight.x+a*46,sight.y+b*46)}x.stroke();x.fillStyle=col;x.fillRect(sight.x-2,sight.y-2,4,4)}
       if(!G.demo)for(const m of theirs){if(m.lost||m.z>-20)continue;const[a,b,back]=px(m.x,m.y,m.z);if(back)continue;const d=-m.z/m.vz,s=16+Math.max(0,1.6-d)*16;x.strokeStyle=blink(G.t,6)?RED:'#ffd24a';x.lineWidth=4;x.beginPath();x.moveTo(a,b-s);x.lineTo(a+s,b);x.lineTo(a,b+s);x.lineTo(a-s,b);x.closePath();x.stroke()}
@@ -20,7 +20,6 @@ export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root);
     if(G.mode==='launch'&&e>.2)text(e<1?'STAND BY':'LAUNCH!',W/2,H/2-120,e<1?46:72,e<1?ICE:AMB,'center');
     if(G.mode==='intro'){const s=STAGES[G.stage],k=Math.min(1,e*4);x.globalAlpha=Math.min(k,Math.max(0,(2.6-e)*3));text(`STAGE ${G.stage+1+G.tour*STAGES.length}`,W/2,250,30,AMB,'center');text(s.name,W/2,318,64,ICE,'center');text(s.line,W/2,362,26,ICE,'center');if(G.stage===0&&!G.tour)text('Red button: gun. Sweep the sight over them to lock, then yellow: missiles.',W/2,H-160,26,AMB,'center');x.globalAlpha=1}
     if(G.mode==='clear'){text(G.stage===STAGES.length-1?SAY.won:'STAGE CLEAR',W/2,220,68,AMB,'center');const row=(i,a,b)=>{if(e>.5+i*.35){text(a,W/2-230,300+i*48,30);text(b,W/2+230,300+i*48,30,ICE,'right')}};row(0,'Shot down',Math.round(G.hitRate*100)+'%');row(1,'Missiles left',G.msl+'');row(2,'Armour left',G.armour+'%');row(3,G.perfect?'Bonus, clean sweep':'Bonus',n0(G.bonus));if(e>3)text('Rearmed and repaired',W/2,540,26,GRN,'center')}
-    if(G.mode==='paused'){x.fillStyle='rgba(4,10,28,.6)';x.fillRect(0,0,W,H);text('PAUSED',W/2,H/2-10,72,ICE,'center');text('Press Start to carry on',W/2,H/2+44,28,AMB,'center')}
     if(['name','table','over'].includes(G.mode)){x.fillStyle='rgba(4,10,28,.62)';x.fillRect(0,0,W,H)}
     if(G.mode==='name'){naming(G);text('Stick to choose. Gun to enter.',W/2,540,28,ICE,'center')}
     if(G.mode==='table')table(G,220);
