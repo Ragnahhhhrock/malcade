@@ -82,9 +82,20 @@ export const PLAY = {
   jingleflip: { from: 'https://jingleflip.com' },
   breakdancehero: { from: 'https://breakdancehero.com' },
 };
+// Games made for a cabinet, kept in public/cab. Their sounds come from the game they are based on
+const HERE = { 'hornetbay-arcade': { dir: '/cab/hornetbay/', sounds: 'https://www.hornetbay.com' } };
+async function here(u, slug, file, req, env) {
+  const g = HERE[slug], snd = file.startsWith('sfx/') ? '/' + file : file === 'music.mp3' ? '/audio/hornet-bay-anthem.mp3' : '', h = new Headers();
+  if (req.headers.get('range')) h.set('range', req.headers.get('range'));
+  const r = snd ? await fetch(g.sounds + snd, { headers: h }) : await env.ASSETS.fetch(new Request(new URL(g.dir + file, u))), out = new Headers();
+  for (const k of ['content-type', 'cache-control', 'etag', 'accept-ranges', 'content-range', 'content-length']) if (r.headers.get(k) && !(k === 'content-length' && (!file || r.headers.get('content-encoding')))) out.set(k, r.headers.get(k));
+  out.set('x-content-type-options', 'nosniff'); out.set('x-robots-tag', 'noindex'); out.set('content-security-policy', csp({}));
+  return new Response(file ? r.body : (await r.text()).replace('<head>', `<head><script src="/bridge.js" data-g="${slug}"></script>`), { status: r.status, headers: out });
+}
 const csp = ({ net, cdn = '' }) => `default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdnjs.cloudflare.com ${cdn}; style-src 'self' ${cdn} 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob:${net ? ' ' + net : ''} ${cdn}; frame-ancestors 'self'; base-uri 'none'; worker-src 'self' blob:; form-action 'none'`;
-export async function play(req) {
+export async function play(req, env) {
   const u = new URL(req.url), [, , slug, ...rest] = u.pathname.split('/'), g = PLAY[slug];
+  if (HERE[slug] && (req.method === 'GET' || req.method === 'HEAD')) return here(u, slug, rest.join('/'), req, env);
   if (!g || !u.pathname.startsWith(`/g/${slug}/`)) return new Response('Not found', { status: 404 });
   if (req.method !== 'GET' && req.method !== 'HEAD') return Response.json({ error: 'The arcade does not send scores' }, { status: 405 });
   if (rest[0] === 'metrics') return new Response(null, { status: 204 }); // visit counts stay on the games' own sites

@@ -23,7 +23,7 @@ export function named(html, g) {
 }
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname.startsWith('/g/')) return keeps(new URL(req.url).pathname.split('/')[2]) ? play(req) : new Response('Not found', { status: 404 });
+    if (new URL(req.url).pathname.startsWith('/g/')) return keeps(new URL(req.url).pathname.split('/')[2].replace(/-arcade$/, '')) ? play(req, env) : new Response('Not found', { status: 404 });
     if (/^\/preview(\.html|\/)?$/.test(new URL(req.url).pathname)) return Response.redirect(new URL('/', req.url), 302); // the preview became the arcade
     const u = new URL(req.url), slug = u.pathname.slice(1).replace(/\/$/, '').toLowerCase(), game = GAMES.find((g) => g.slug === slug);
     if (game && u.pathname !== `/${slug}`) return Response.redirect(new URL(`/${slug}${u.search}`, u), 301);

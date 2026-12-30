@@ -4,9 +4,9 @@ These parts keep their own licences.
 
 | Part | Where | Licence | Copyright |
 | --- | --- | --- | --- |
-| three.js | `public/arcade/`, `graybox/lib/` | MIT | 2010-2024 three.js authors |
+| three.js | `public/arcade/`, `public/cab/`, `graybox/lib/` | MIT | 2010-2024 three.js authors |
 | Pacifico | `public/fonts/`, `design/art/` | SIL Open Font License 1.1 | 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) |
-| Rubik | `public/fonts/` | SIL Open Font License 1.1 | 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) |
+| Rubik | `public/fonts/`, `public/cab/` | SIL Open Font License 1.1 | 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) |
 | Chango | `design/art/` | SIL Open Font License 1.1 | 2011 Fontstage (info@fontstage.com), with Reserved Font Name "Chango" |
 | Space Grotesk | `design/art/` | SIL Open Font License 1.1 | 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) |
 

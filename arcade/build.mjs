@@ -2,6 +2,8 @@
 import {build as bundle} from 'esbuild';import fs from 'fs';import {GAMES} from './games.js';import {build} from './cabinets.js';
 fs.rmSync('public/arcade',{recursive:true,force:true});
 await bundle({entryPoints:{arcade:'arcade/main.js'},outdir:'public/arcade',bundle:true,splitting:true,format:'esm',minify:true,target:'es2022',chunkNames:'[name]-[hash]',legalComments:'eof'});
+// Games made for a cabinet: source in cab/, served from public/cab
+for(const n of fs.readdirSync('cab')){const o=`public/cab/${n}`;fs.rmSync(o,{recursive:true,force:true});fs.mkdirSync(o,{recursive:true});await bundle({entryPoints:[`cab/${n}/src/main.js`],outfile:`${o}/game.js`,bundle:true,format:'esm',minify:true,target:'es2022',legalComments:'eof'});fs.copyFileSync(`cab/${n}/index.html`,`${o}/index.html`);fs.copyFileSync('public/fonts/rubik-600.woff2',`${o}/rubik-600.woff2`)}
 const dir=process.env.ART_DIR;
 if(dir){const {default:sharp}=await import('sharp');fs.mkdirSync('public/art',{recursive:true});
  for(const g of GAMES){if(!['.jpg','.png'].some(e=>fs.existsSync(`${dir}/${g.slug}${e}`)))continue;const f=['.jpg','.png'].map(e=>`${dir}/${g.slug}${e}`).find(p=>fs.existsSync(p)),n=build(g.slug).art.find(a=>a.k==='name');
