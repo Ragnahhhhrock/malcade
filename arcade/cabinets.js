@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {GAMES,BARRY,GUN,HORNET} from './games.js';
+import {GAMES,BARRY,GUN,HORNET,RAN,KAITAK} from './games.js';
 const PI=Math.PI,Q=PI/2;
 const MAT={lip:[0xe2184c,.16,0],tooth:[0xfffaf0,.2,0],silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
 export const glow=(c,i=1.6)=>({glow:c,i});
@@ -131,7 +131,7 @@ function jet(k,o={}){
   const levers=o.yoke?[-.52,-.48,-.44,-.4]:[-.46];k.box('trim',.18,.1,.3,-.46,.95,.16).part('throttle',[-.46,.96,.16],k=>{for(const x of levers)k.box('metal',.02,.2,.03,x,1.06,.16,k.rig?[0,0,0]:[.4,0,0]).box(o.yoke?'white':'red',o.yoke?.032:.11,.045,.05,x,1.16,k.rig?.16:.2)});
   if(k.rig){for(const[n,s]of[['rudl',-1],['rudr',1]])k.part(n,[s*.27,.84,-.3],k=>k.box('metal',.02,.14,.02,s*.27,.78,-.28).box('trim',.15,.12,.03,s*.27,.72,-.25,[-.5,0,0]).box('metal',.12,.015,.032,s*.27,.73,-.248,[-.5,0,0]));k.box('trim',.2,.3,.3,.46,.77,-.2).part('start',[.455,.93,-.2],k=>k.cyl('trim',.05,.03,.455,.92,-.2).cyl(glow(0xffd23f,1.5),.038,.04,.455,.94,-.2)).rams(.4,.55,1.3,1.6)}
   k.box('trim',1.12,.8,.2,0,1.42,-.5).screen(1.0,.67,0,1.42,-.375).box('acc',1.12,.27,.24,0,1.95,-.48).sign(1.08,.235,0,1.95,-.355).box('trim',.9,.16,.12,0,.98,-.4,[-.4,0,0]);
-  for(let i=0;i<5;i++)k.part('p'+i,[-.32+i*.16,1.0,-.335],k=>k.cyl(glow(k.rig?[0xff4a3a,0x4dffb0,0xffc04d,0x4dc8ff,0xffffff][i]:[0x4dffb0,0xffc04d][i%2],.8),.04,k.rig?.03:.014,-.32+i*.16,1.0,-.335,[Q-.4,0,0]));
+  if(!o.simple)for(let i=0;i<5;i++)k.part('p'+i,[-.32+i*.16,1.0,-.335],k=>k.cyl(glow(k.rig?[0xff4a3a,0x4dffb0,0xffc04d,0x4dc8ff,0xffffff][i]:[0x4dffb0,0xffc04d][i%2],.8),.04,k.rig?.03:.014,-.32+i*.16,1.0,-.335,[Q-.4,0,0]));
   o.more?.(k);
   return{lift:.3,view:[0,1.45,.62],look:[0,1.38,-.5],size:[2.7,3],stand:2.05}}
 // Aircraft: a sit-in motion cockpit in the manner of the 1987 deluxe cabinets. A round hull hangs over a wedge base on two
@@ -174,10 +174,10 @@ function plane(k,o={}){
   k.box('trim',1.16,.05,1.5,0,.3,.12).box('trim',1.18,.75,.08,0,.62,-.56).seat(0,.7,.46).box('trim',.4,.35,.4,0,.46,.46);
   for(const s of[-1,1])k.box('trim',.17,.58,.62,s*.5,.6,-.2).box(S,.17,.02,.62,s*.5,.9,-.2).box('trim',.17,.26,.3,s*.5,.78,.2);
   if(o.yoke)k.part('stick',[0,1.0,.06],k=>k.cyl('trim',.02,.2,0,.9,.06).box('trim',.34,.04,.04,0,1.0,.06).box('trim',.04,.15,.04,-.16,1.05,.06).box('trim',.04,.15,.04,.16,1.05,.06)).cyl('trim',.05,.55,0,.58,.04);
-  // only a stick, with a red and a yellow button on its head (they are parts of their own, and move with it)
+  // a stick with a red and a yellow button on its head (they are parts of their own, and move with it). The throttle is the only other control
   else if(o.simple){k.part('stick',[0,.76,.12],k=>k.cyl('metal',.026,.2,0,.84,.12).cyl('acc',.08,.03,0,.93,.12).box('trim',.075,.19,.08,0,1.04,.125,[.12,0,0]).box('trim',.2,.06,.1,0,1.15,.137,[.5,0,0])).cyl('trim',.09,.46,0,.52,.12,[0,0,0],.06);for(const[n,c,x]of[['red',0xff2a1a,-.05],['yel',0xffc81a,.05]])k.part(n,[x,1.18,.155],k=>k.cyl('metal',.043,.012,x,1.176,.152,[.5,0,0]).cyl(glow(c,1.25),.035,.034,x,1.186,.158,[.5,0,0]))}
   else k.part('stick',[0,.76,.12],k=>k.cyl('metal',.024,.2,0,.84,.12).cyl('acc',.075,.03,0,.93,.12).box('trim',.066,.19,.075,0,1.04,.125,[.12,0,0]).box('trim',.1,.045,.085,0,1.14,.137,[.12,0,0]).cyl('red',.018,.02,-.024,1.168,.14).cyl(0xffd23f,.014,.018,.026,1.167,.13).box('red',.02,.045,.02,0,1.08,.088,[.12,0,0])).cyl('trim',.09,.46,0,.52,.12,[0,0,0],.06);
-  const levers=o.yoke?[-.52,-.48,-.44,-.4]:[-.46];if(!o.simple)k.box('trim',.18,.1,.3,-.46,.95,.16).part('throttle',[-.46,.96,.16],k=>{for(const x of levers)k.box('metal',.02,.2,.03,x,1.06,.16,k.rig?[0,0,0]:[.4,0,0]).box(o.yoke?'white':'red',o.yoke?.032:.11,.045,.05,x,1.16,k.rig?.16:.2)});
+  const levers=o.yoke?[-.52,-.48,-.44,-.4]:[-.46];k.box('trim',.18,.1,.3,-.46,.95,.16).part('throttle',[-.46,.96,.16],k=>{for(const x of levers)k.box('metal',.02,.2,.03,x,1.06,.16,k.rig?[0,0,0]:[.4,0,0]).box(o.yoke?'white':'red',o.yoke?.032:.11,.045,.05,x,1.16,k.rig?.16:.2)});
   if(k.rig&&!o.simple)for(const[n,s]of[['rudl',-1],['rudr',1]])k.part(n,[s*.27,.84,-.3],k=>k.box('metal',.02,.14,.02,s*.27,.78,-.28).box('trim',.15,.12,.03,s*.27,.72,-.25,[-.5,0,0]).box('metal',.12,.015,.032,s*.27,.73,-.248,[-.5,0,0]));
   k.part('start',[.455,.93,-.2],k=>k.cyl('trim',.05,.03,.455,.92,-.2).cyl(glow(0xffd23f,1.5),.038,.04,.455,.94,-.2));
   k.box('trim',1.16,.82,.2,0,1.42,-.5).screen(1.0,.67,0,1.42,-.375).box('trim',1.12,.25,.12,0,1.9,-.42).sign(1.08,.235,0,1.9,-.355).box('trim',.9,.16,.12,0,.98,-.4,[-.4,0,0]);
@@ -341,9 +341,9 @@ const B={
   // a neon jet on the roof
   const J=[[0,.3],[.05,.16],[.3,-.04],[.3,-.1],[.07,-.06],[.14,-.16],[0,-.12]],p=(q,s)=>[q[0]*s*1.0,2.62+q[1]*.8,.05];k.box('trim',.5,.05,.2,0,2.42,.03);for(const s of[-1,1])J.slice(1).forEach((q,i)=>k.tube(i>2?m:c,p(J[i],s),p(q,s),.011))},{w:.92,scr:[.56,.933],e:.42}),
  hornetbay:k=>plane(k,{simple:HORNET==='arcade',hull:0x8f9db0,rays:['white',0xc8202c],keel:0x1f4f9a,base:0x1f4f9a}),
- ranairwing:k=>plane(k,{rays:['white',0x1f3f8a],keel:0x1f3f8a,base:0x24407e,engines:[0],more(k){for(const s of[-1,1])k.cyl(0x1f3f8a,.1,.012,s*.655,.74,-.86,[0,0,Q]).cyl('white',.072,.014,s*.655,.74,-.86,[0,0,Q]).cyl('red',.04,.016,s*.655,.74,-.86,[0,0,Q])},plan:[[0,.4],[.035,.22],[.05,.08],[.3,-.16],[.3,-.22],[.05,-.2],[.05,-.28],[.14,-.36],[.14,-.39],[0,-.36]]}),
+ ranairwing:k=>plane(k,{simple:RAN==='arcade',rays:['white',0x1f3f8a],keel:0x1f3f8a,base:0x24407e,engines:[0],more(k){for(const s of[-1,1])k.cyl(0x1f3f8a,.1,.012,s*.655,.74,-.86,[0,0,Q]).cyl('white',.072,.014,s*.655,.74,-.86,[0,0,Q]).cyl('red',.04,.016,s*.655,.74,-.86,[0,0,Q])},plan:[[0,.4],[.035,.22],[.05,.08],[.3,-.16],[.3,-.22],[.05,-.2],[.05,-.28],[.14,-.36],[.14,-.39],[0,-.36]]}),
  projectx15:k=>jet(k,{one:1,long:1,wing:.5,sweep:-.3,more(k){k.box('white',.4,.03,.2,0,1.05,-1.0,[.3,0,0]).cyl('trim',.26,.12,0,.66,1.16,[Q,0,0]).cyl(glow(0xff9a3c,2),.2,.14,0,.66,1.165,[Q,0,0]);for(const s of[-1,1])k.box('white',.008,.09,1.3,s*.643,.55,.2)}}),
- flykaitak:k=>jet(k,{yoke:1,one:1,wing:1.05,sweep:-.35,more(k){for(const s of[-1,1]){for(const[x,z]of[[.95,-.1],[1.35,.12]])k.cyl('metal',.11,.36,s*x,.48,z,[Q,0,0]).cyl('trim',.09,.37,s*x,.48,z,[Q,0,0]);k.box('acc',.01,.09,1.7,s*.645,.95,.2);for(let i=0;i<9;i++)k.box('glass',.012,.05,.06,s*.646,1.02,-.5+i*.18)}for(let r=0;r<2;r++)for(let i=0;i<10;i++)k.box((i+r)%2?0xf0641e:0xffffff,.112,.06,.02,-.504+i*.112,2.14+r*.06,-.4)}}),
+ flykaitak:k=>jet(k,{simple:KAITAK==='arcade',yoke:1,one:1,wing:1.05,sweep:-.35,more(k){for(const s of[-1,1]){for(const[x,z]of[[.95,-.1],[1.35,.12]])k.cyl('metal',.11,.36,s*x,.48,z,[Q,0,0]).cyl('trim',.09,.37,s*x,.48,z,[Q,0,0]);k.box('acc',.01,.09,1.7,s*.645,.95,.2);for(let i=0;i<9;i++)k.box('glass',.012,.05,.06,s*.646,1.02,-.5+i*.18)}for(let r=0;r<2;r++)for(let i=0;i<10;i++)k.box((i+r)%2?0xf0641e:0xffffff,.112,.06,.02,-.504+i*.112,2.14+r*.06,-.4)}}),
  jingleflip:k=>{const t=[.11,0,0];k.box('body',.74,.34,1.35,0,.86,0,t).box('metal',.78,.03,1.39,0,1.022,0,t).box('body',.78,.74,.22,0,1.5,-.6);
   k.pic('side',1.15,.27,.374,.86,0,[0,Q,0]).pic('side',1.15,.27,-.374,.86,0,[0,-Q,0]);
   k.pic('screen',.64,1.2,0,1.043,0,[-Q+.11,0,0]);

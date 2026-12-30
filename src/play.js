@@ -83,11 +83,13 @@ export const PLAY = {
   breakdancehero: { from: 'https://breakdancehero.com' },
 };
 // Games made for a cabinet, kept in public/cab. Their sounds come from the game they are based on
-const HERE = { 'hornetbay-arcade': { dir: '/cab/hornetbay/', sounds: 'https://www.hornetbay.com' } };
+const HERE = {
+  'hornetbay-arcade': { dir: '/cab/hornetbay/', music: 'https://www.hornetbay.com/audio/hornet-bay-anthem.mp3', sfx: 'https://www.hornetbay.com/sfx/' },
+};
 async function here(u, slug, file, req, env) {
-  const g = HERE[slug], snd = file.startsWith('sfx/') ? '/' + file : file === 'music.mp3' ? '/audio/hornet-bay-anthem.mp3' : '', h = new Headers();
+  const g = HERE[slug], snd = file.startsWith('sfx/') && !file.includes('..') ? g.sfx && g.sfx + file.slice(4) : file === 'music.mp3' ? g.music : '', h = new Headers();
   if (req.headers.get('range')) h.set('range', req.headers.get('range'));
-  const r = snd ? await fetch(g.sounds + snd, { headers: h }) : await env.ASSETS.fetch(new Request(new URL(g.dir + file, u))), out = new Headers();
+  const r = snd ? await fetch(snd, { headers: h }) : await env.ASSETS.fetch(new Request(new URL(g.dir + file, u))), out = new Headers();
   for (const k of ['content-type', 'cache-control', 'etag', 'accept-ranges', 'content-range', 'content-length']) if (r.headers.get(k) && !(k === 'content-length' && (!file || r.headers.get('content-encoding')))) out.set(k, r.headers.get(k));
   out.set('x-content-type-options', 'nosniff'); out.set('x-robots-tag', 'noindex'); out.set('content-security-policy', csp({}));
   return new Response(file ? r.body : (await r.text()).replace('<head>', `<head><script src="/bridge.js" data-g="${slug}"></script>`), { status: r.status, headers: out });

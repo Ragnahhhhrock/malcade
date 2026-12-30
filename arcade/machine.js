@@ -1,6 +1,6 @@
 // Machines you operate: the game runs on the cabinet's own screen, and its stick, wheel, pedals and buttons drive it.
 import * as T from 'three';
-import {BARRY,GUN,HORNET} from './games.js';import {Slate} from './tablet.js';import {Drum} from './drum.js';import {Smash} from './smash.js';
+import {BARRY,GUN,HORNET,RAN,KAITAK} from './games.js';import {Slate} from './tablet.js';import {Drum} from './drum.js';import {Smash} from './smash.js';
 const L=['ArrowLeft','KeyA'],R=['ArrowRight','KeyD'],U=['ArrowUp','KeyW'],D=['ArrowDown','KeyS'];
 const START={n:'start',t:'press',keys:['Enter','Digit1'],r:.075,tag:'Start',key:'Enter',down:[0,-.015,0]};
 const NAME_OF=k=>[].concat(k)[0].replace(/^Key|^Digit/,'');
@@ -15,8 +15,8 @@ const ENTER={...START,keys:['Enter']};
 const jump=(tag)=>({page:[414,690],...TALLR,start:['.primary'],controls:[hit('jump',tag,['Space','ArrowUp'],'Space',{r:.1}),START]});
 const WH={page:[414,690],eye:[0,2.2,1.75],look:[0,1.4,.1],fov:62,tall:{eye:[0,2.15,1.8],look:[0,1.4,.1],fov:70}},MALLET={n:'tool',t:'mallet',tag:'Smash them with the hammer'};
 const pad=(i,k,e,tag)=>({n:'pad'+i,t:'press',keys:k,send:e,r:.27,tag,key:tag,down:[0,-.012,0]});
-// The arcade flight games: a stick with two buttons on it. Holding one with the mouse also moves the stick
-const knob=(n,tag,k)=>({...hit(n,tag,k,k),rides:'stick',r:.05,down:[0,-.012,-.004]}),FLY=[stick({set:['r','p'],r:.13,at:[0,.2,0]}),knob('red','Gun','Space'),knob('yel','Missile','KeyF')];
+// The arcade flight games: a stick with two buttons on it, and a throttle to push all the way up. Holding one with the mouse also moves the stick
+const knob=(n,tag,k)=>({...hit(n,tag,k,k),rides:'stick',r:.05,down:[0,-.012,-.004]}),FLY=[stick({set:['r','p'],r:.13,at:[0,.2,0]}),knob('red','Gun','Space'),knob('yel','Missile','KeyF'),lever({keys:[['ShiftLeft','ShiftRight','Equal','NumpadAdd','PageUp'],['Minus','NumpadSubtract','PageDown']],key:'Shift',v0:.5,rate:4})];
 // page: the size the game is laid out at. eye/look: the player's head (tall: for phones held upright).
 // Controls: t is how it moves, keys work it from a keyboard, `set` is the game's own input, `send` a key the game reads.
 // The drawing machines are all one cabinet. pad: the tablet's colours, the part of the game it draws on, and what else it does
@@ -41,7 +41,8 @@ kestrelstrike:{page:[414,690],eye:[0,1.72,1.24],look:[0,1.42,.1],fov:58,tall:{ey
 hornetbay:HORNET==='arcade'?{page:[1120,750],...flown,run:'hornetbay-arcade',start:'cab',controls:[...FLY,START]}:
  {page:[1120,750],...flown,start:'cab',controls:[stick({set:['r','p'],r:.15,at:[0,.27,0]}),lever(),...rudder('Comma','Period',{key:''}),...dash([['Fire','Space'],['Gear','KeyG'],['Hook','KeyH'],['Brakes','KeyB'],['Weapon','Tab']]),ENTER]},
 projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[stick({pad:[0,1],r:.15,at:[0,.27,0]}),lever({set:null,from:null,pad:'thr',v0:1}),...rudder('KeyQ','KeyE'),...dash([['Drop','Space'],['Light','KeyI'],['Cut','KeyO'],['Gear','KeyL'],['View','KeyC']]),START]},
-flykaitak:{page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
+flykaitak:KAITAK==='arcade'?{page:[1120,750],...flown,run:'flykaitak-arcade',start:'cab',controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever({keys:[['Equal','PageUp','NumpadAdd','ShiftLeft'],['Minus','PageDown','NumpadSubtract','KeyZ']],v0:.45}),START]}:
+ {page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
 baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[MALLET,START]},
 pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[MALLET,START]},
 santaputt:{page:[1000,614],eye:[0,1.7,.75],look:[0,1.0,-1.6],fov:50,tall:{eye:[0,1.7,.95],look:[0,1.0,-1.6],fov:74},start:['#subBtn','#playBtn'],controls:[{n:'putter',t:'sling',keys:['Space',L,R],r:.16,tag:'Pull back, aim, let go',key:'Space + ← →',at:[0,-.05,0]},START]},
@@ -55,7 +56,8 @@ lanparty1998:{page:[1000,750],eye:[0,1.24,.72],look:[0,.98,.05],fov:52,tall:{eye
 outbackrun:{page:[930,600],eye:[0,1.5,.8],look:[0,1.09,-.8],fov:62,tall:{eye:[.03,1.62,1.35],look:[.03,1.12,-.8],fov:76},ride:'car',start:['#btn-initials-ok','#btn-map-continue','#btn-continue','#btn-hs-retry','#btn-start'],controls:[
   {n:'wheel',t:'turn',keys:[L,R],set:'steerTarget',r:.23,tag:'Steer',key:'← →',at:[0,.0,0]},{n:'gas',t:'pedal',keys:U,set:'gas',r:.1,tag:'Gas',key:'↑',at:[0,-.18,.09]},{n:'brake',t:'pedal',keys:D,set:'brake',r:.09,tag:'Brake',key:'↓',at:[0,-.18,.09]},
   {n:'shift',t:'shift',keys:['ShiftLeft','ShiftRight'],send:'ShiftLeft',r:.1,tag:'Gear',key:'Shift',at:[0,.24,0]},START]},
-ranairwing:{page:[960,643],eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[0,1.66,1.02],look:[0,1.12,-.5],fov:78},ride:'plane',start:'cab',controls:[
+ranairwing:RAN==='arcade'?{page:[1120,750],...flown,run:'ranairwing-arcade',start:'cab',controls:[...FLY,START]}:
+ {page:[960,643],eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[0,1.66,1.02],look:[0,1.12,-.5],fov:78},ride:'plane',start:'cab',controls:[
   {n:'stick',t:'stick',keys:[L,R,U,D],set:['r','p'],r:.15,tag:'Stick',key:'arrows',at:[0,.27,0]},{n:'throttle',t:'lever',keys:[['Equal','PageUp','NumpadAdd'],['Minus','PageDown','NumpadSubtract']],set:'thr',from:'thr',r:.13,tag:'Throttle',key:'+ −',at:[0,.18,0]},
   {n:'rudl',t:'pedal',keys:['KeyQ'],axis:['y',-1],r:.1,tag:'Rudder',key:'Q',at:[0,-.12,.05]},{n:'rudr',t:'pedal',keys:['KeyE'],axis:['y',1],r:.1,tag:'Rudder',key:'E',at:[0,-.12,.05]},
   ...[['Launch','KeyZ'],['Gear','KeyG'],['Flaps','KeyF'],['Hook','KeyH'],['Airbrake','KeyB']].map(([tag,k],i)=>({n:'p'+i,t:'press',keys:[k],send:k,r:.06,tag,key:k[3],down:[0,-.01,-.012]})),START]},
@@ -176,7 +178,7 @@ export class Machine{
       if(c.t==='turn'||c.t==='deck')c.v=to(c.v,hand?c.hand:c.stick||K(c.keys[1])-K(c.keys[0]),hand?14:6);
       else if(c.t==='aim')c.v=hand?c.hand:Math.max(-1,Math.min(1,c.v+(K(c.keys[1])-K(c.keys[0])+(c.nudge||0))*dt*.95));
       else if(c.t==='stick'){const w=hand?c.hand:[c.stick?.[0]||K(c.keys[1])-K(c.keys[0]),c.stick?.[1]||K(c.keys[3])-K(c.keys[2])];c.v=c.v.map((a,i)=>to(a,w[i],hand?16:7))}
-      else if(c.t==='lever'){const k=K(c.keys[0])-K(c.keys[1]);if(hand)c.v=c.hand;else if(k)c.v=Math.max(0,Math.min(1,c.v+k*dt*.7));else if(g&&c.from){c.v=to(c.v,g[c.from]??c.v,2);c.sent=String(+c.v.toFixed(3));}}
+      else if(c.t==='lever'){const k=K(c.keys[0])-K(c.keys[1]);if(hand)c.v=c.hand;else if(k)c.v=Math.max(0,Math.min(1,c.v+k*dt*(c.rate||.7)));else if(g&&c.from){c.v=to(c.v,g[c.from]??c.v,2);c.sent=String(+c.v.toFixed(3));}}
       else if(c.t==='pedal')c.v=to(c.v,hand||K(c.keys)?1:c.stick||0,9);
       else if(c.t==='plunger'){c.v=to(c.v,hand?c.hand:K(c.keys)||c.stick?1:0,hand?20:c.is?1.4:9);const pull=hand?c.hand>.12:K(c.keys)||!!c.stick;if(pull!==!!c.is){c.is=pull;this.send(c.send,pull)}}
       else if(c.t==='slide')c.v=hand?c.hand:Math.max(-1,Math.min(1,c.v+(K(c.keys[1])-K(c.keys[0])+(c.nudge||0))*dt*1.4));

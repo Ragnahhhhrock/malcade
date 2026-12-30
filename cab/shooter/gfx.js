@@ -35,12 +35,12 @@ export function island(){const k=new Kit;k.put(new T.CylinderGeometry(70,120,22,
 // ---- sky and ground, coloured by the stage
 const N=`float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
-export const U={top:{value:new T.Color},low:{value:new T.Color},sun:{value:new T.Color},sunAt:{value:new T.Vector3(0,.2,-1)},gA:{value:new T.Color},gB:{value:new T.Color},night:{value:0},scroll:{value:0},t:{value:0},kind:{value:0},kind2:{value:0},mixk:{value:0},haze:{value:1500}};
+export const U={top:{value:new T.Color},low:{value:new T.Color},sun:{value:new T.Color},sunAt:{value:new T.Vector3(0,.2,-1)},gA:{value:new T.Color},gB:{value:new T.Color},night:{value:0},scroll:{value:0},t:{value:0},kind:{value:0},kind2:{value:0},mixk:{value:0},haze:{value:1500},stars:{value:1}};
 export const sky=new T.Mesh(new T.SphereGeometry(3000,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:U,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform vec3 top,low,sun,sunAt;uniform float night;varying vec3 d;${N}
+  fragmentShader:`uniform vec3 top,low,sun,sunAt;uniform float night,stars;varying vec3 d;${N}
   void main(){vec3 v=normalize(d);float h=clamp(v.y*2.6,0.,1.);h=mix(h,floor(h*14.)/14.,.45);vec3 c=mix(low,top,pow(h,.7));float s=dot(v,normalize(sunAt));
   c+=sun*(.35*pow(max(s,0.),18.)+.3*pow(max(s,0.),120.));c=mix(c,min(vec3(1.),sun*1.25+.15),smoothstep(.9968,.9973,s)*(1.-.8*night));
-  if(night>.01&&v.y>.0){vec2 q=vec2(atan(v.x,-v.z)*70.,v.y*90.);float r=h2(floor(q));vec2 f=fract(q)-.5;c+=night*step(.965,r)*smoothstep(.22,.0,length(f))*r;}
+  if(night>.01&&v.y>.0){vec2 q=vec2(atan(v.x,-v.z)*70.,v.y*90.);float r=h2(floor(q));vec2 f=fract(q)-.5;c+=night*stars*step(.965,r)*smoothstep(.22,.0,length(f))*r;}
   gl_FragColor=vec4(c,1.);}`}));sky.renderOrder=-10;sky.frustumCulled=false;
 export const ground=new T.Mesh(new T.PlaneGeometry(6000,3400,1,1).rotateX(-Math.PI/2).translate(0,0,-1450),new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec3 w;varying float dz;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 m=viewMatrix*p;dz=-m.z;gl_Position=projectionMatrix*m;}',
   fragmentShader:`uniform vec3 gA,gB,low,sun;uniform float scroll,t,night,kind,kind2,mixk,haze;varying vec3 w;varying float dz;${N}
