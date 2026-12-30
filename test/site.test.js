@@ -43,3 +43,5 @@ test('every game has a permanent address with its own title and share picture', 
   }
   const r = await worker.fetch(new Request('https://malcade.malgordon.com/TypeRush/?a=1'), env); assert.equal(r.status, 301); assert.equal(r.headers.get('location'), 'https://malcade.malgordon.com/typerush?a=1');
 });
+
+test('the menu holds every game once, under a parent and a child, with its picture',async()=>{const {MENU,html:menu}=await import('../arcade/menu.mjs');const s=MENU.flatMap(p=>p[1].flatMap(c=>c[1]));assert.deepEqual([...s].sort(),GAMES.map(g=>g.slug).sort());assert.ok(html.includes(menu()),'run npm run build');const fs=await import('node:fs');for(const g of s)assert.ok(fs.existsSync(`public/thumb/${g}.webp`),g)});

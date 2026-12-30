@@ -210,20 +210,35 @@ function mouth(k){
   k.box('body',1.2,.56,.66,0,.28,-.2).box('trim',1.24,.06,.7,0,.03,-.2).sides(.56,.4,.606,.3,-.2).box('trim',.5,.3,.12,0,2.4,-.2)
    .box('acc',1.24,.52,.1,0,2.72,-.12).sign(1.14,.44,0,2.72,-.065);const g=glow(0xff8fd0,1.7);for(const s of[-1,1])k.tube(g,[s*.64,2.45,-.07],[s*.64,2.99,-.07],.012).tube(g,[-.64,2.72+s*.27,-.07],[.64,2.72+s*.27,-.07],.012);
   return{view:[0,1.55,1.35],look:[0,1.45,0],size:[2.55,1.6],stand:1.95}}
-const ROW=[0,1,2,3,4,5].map(i=>[-.3+i%3*.3,-.15+(i/3|0)*.32,i]);
-const whack=tree=>k=>{
-  k.box('body',1.0,.75,.8,0,.38,0).box('acc',1.04,.06,.84,0,.78,0).pic('side',.9,.56,0,.4,.402).sides(.62,.56,.502,.4,0);
-  for(const[x,z,i]of ROW){k.cyl('trim',.115,.03,x,.803,z);
-    if(tree)k.ball([0xe0263c,0xffc23d,0x3b7bff,0x9a4dff,0xff4fa0,0x2fc46a][i],.092,x,.87,z).cyl('metal',.022,.03,x,.965,z);
-    else{k.ball(0xff7a14,.1,x,.87,z,[1.08,.85,1.08]).cyl(0x3f7a2a,.016,.05,x,.965,z);for(const s of[-1,1])k.ball(glow(0xffd34d,1.5),.018,x+s*.035,.885,z+.092)}}
-  k.box('metal',.08,.05,.05,.54,.66,.2).tool([.62,.95,.2],k=>k.cyl('wood',.02,.42,.62,.72,.2).cyl(tree?'red':0x8a5a2e,.085,.2,.62,.95,.2,[Q,0,0]));if(k.rig)k.part('start',[0,.94,-.355],k=>k.cyl('metal',.07,.02,0,.94,-.355,[Q,0,0]).cyl(glow(0xffffff,1.3),.05,.034,0,.94,-.345,[Q,0,0]));k.box('trim',1.0,1.0,.12,0,1.3,-.42).screen(.78,.56,0,1.32,-.33);
-  for(const s of[-1,1])k.tube(glow(k.g.acc,1.7),[s*.49,.84,-.35],[s*.49,1.78,-.35]);
-  if(tree){for(const[r,h,y]of[[.62,.5,2.12],[.5,.46,2.42],[.36,.42,2.7]])k.cyl(0x1c7a40,r,h,0,y,-.42,[0,0,0],r*.35);
-    for(let i=0;i<14;i++){const a=i*2.4,y=1.98+i*.062,r=.6-i*.034;k.ball(glow([0xff3b4e,0xffd34d,0x46b8ff,0xff5fc0][i%4],1.7),.032,Math.cos(a)*r,y,-.42+Math.sin(a)*r)}
-    k.front(glow(0xffd24a,1.9),[...Array(10)].map((_,i)=>{const r=i%2?.055:.13,a=Q+i*PI/5;return[Math.cos(a)*r,Math.sin(a)*r]}),.03,0,3.02,-.435).box('trim',.86,.24,.05,0,1.96,.16).sign(.82,.21,0,1.96,.19)}
-  else{k.box('acc',1.04,.3,.2,0,1.95,-.42).sign(1.0,.26,0,1.95,-.315);k.ball(0xff7a14,.2,0,2.27,-.42,[1.15,.85,1]).cyl(0x3f7a2a,.03,.1,0,2.46,-.42);
-    for(const s of[-1,1])k.front(glow(0xffd34d,1.8),[[-.045,0],[.045,0],[0,.07]],.01,s*.08,2.28,-.225);k.box(glow(0xffd34d,1.8),.2,.025,.01,0,2.2,-.215)}
-  return{view:[0,1.65,.95],look:[0,1.2,-.3],size:[1.15,1.1],stand:1.2}};
+// Smash machines: a big sloping bed to hit, a hammer on a hook, and the screen behind. arcade/smash.js puts the things to hit on the bed
+const BED={th:.6,w:.94,h:.8,p:[0,1.004,.31]},onBed=(u,v,n=0)=>[u,BED.p[1]+v*Math.sin(BED.th)+n*Math.cos(BED.th),BED.p[2]-v*Math.cos(BED.th)+n*Math.sin(BED.th)];
+const GRAVES=[...Array(9)].map((_,i)=>[(i%3-1)*.3,(1-(i/3|0))*.255-.035]);
+const smasher=tree=>k=>{
+  const a=glow(k.g.acc,1.7),hole=glow(0x0a0610,1),r=[BED.th-Q,0,0],flat=[BED.th,0,0],P=[[-.5,0],[.7,0],[.7,.62],[.78,.68],[.78,.745],[.66,.745],[-.02,1.21],[-.06,1.26],[-.14,1.95],[.06,2.02],[.06,2.34],[-.5,2.34]],F=P.map(([z,y])=>[y>1.2&&z>-.3?z+.03:z>.6?z+.02:z,y>.7&&z>-.1?y+.045:y]);
+  k.side('trim',P,.98,0).side('body',F,.05,.515).side('body',F,.05,-.515).screen(.82,.589,0,1.6,-.085,-.1).sides(.66,.5,.556,.42,.08).pic('side',.86,.46,0,.36,.713);
+  for(const s of[-1,1])k.tube(a,[s*.515,.8,.675],[s*.515,1.268,-.01],.011).tube(a,[s*.515,1.3,-.03],[s*.515,1.98,-.1],.009);
+  k.tube(a,[-.47,.665,.79],[.47,.665,.79],.009).box('acc',1.02,.035,.12,0,.752,.722).go(.4,.782,.722,.034,0xffffff);
+  k.box(tree?0x0b1a3c:0x1c1226,.98,.03,.84,...onBed(0,0,-.012),flat);
+  if(tree){const g=[0x0a4a22,0x0d5a2a,0x116a33];
+    // the same tree the game grows its baubles on: tip at the top, 1.2 times as tall as wide
+    k.box('wood',.1,.02,.07,...onBed(0,-.385,.006),flat);[[-.4,.05,.46],[-.17,.22,.345],[.05,.4,.225]].forEach(([y0,y1,w],i)=>{const n=7,p=[];for(let j=0;j<=n;j++){const x=-w+2*w*j/n;p.push([x,y0+(j%2?.028:0)])}p.push([.02+.0*i,y1],[-.02,y1]);k.front(g[i],p,.012+i*.008,...onBed(0,0,.002),r)});
+    k.front(glow(0xffd24a,1.7),[...Array(10)].map((_,i)=>{const q=i%2?.018:.042,b=Q+i*PI/5;return[Math.cos(b)*q,Math.sin(b)*q]}),.012,...onBed(0,.375,.03),r);
+    for(let i=0;i<16;i++){const y=-.33+(i%8)*.09,w=(.4-y)*.52,x=(i<8?-1:1)*w*.93;k.ball(glow([0xff3b4e,0xffd34d,0x46b8ff,0xff5fc0][i%4],1.6),.009,...onBed(x,y-.03,.02))}
+    for(let i=0;i<22;i++){const x=((i*.377)%1-.5)*.9,y=((i*.619)%1-.5)*.74;if(Math.abs(x)>(.4-y)*.6)k.ball('white',.007+i%3*.003,...onBed(x,y,.004),[1,.6,1])}
+    k.part('show',[0,1,0],k=>[[0,.17],[-.13,.02],[.12,.0],[-.24,-.2],[-.02,-.17],[.21,-.22]].forEach(([x,y],i)=>k.ball([0xe0263c,0xffc23d,0x3b7bff,0x9a4dff,0xff4fa0,0x2fc46a][i],.066,...onBed(x,y,.05)).cyl('metal',.016,.02,...onBed(x,y+.07,.05),flat)))}
+  else for(const[i,[x,y]]of GRAVES.entries()){k.cyl(0x33231a,.118,.012,...onBed(x,y,.006),flat).cyl(hole,.098,.016,...onBed(x,y,.006),flat);
+    // a headstone behind each grave
+    const s=onBed(x,y+.125,.02);k.box(0x5c586e,.13,.085,.03,s[0],s[1],s[2],[-.12,0,0]);if(i%3!==1)k.cyl(0x5c586e,.065,.03,s[0],s[1]+.04,s[2]-.005,[Q-.12,0,0]);else k.box(0x5c586e,.035,.13,.03,s[0],s[1]+.05,s[2]-.006,[-.12,0,0]);
+  }
+  if(!tree)k.part('show',[0,1,0],k=>{for(const i of[0,2,4,6,8]){const q=onBed(...GRAVES[i],.05);k.ball(0xff7a14,.086,...q,[1.08,.82,1.08]).cyl(0x3f7a2a,.013,.045,q[0],q[1]+.08,q[2]);for(const s of[-1,1])k.ball(glow(0xffd34d,1.5),.015,q[0]+s*.032,q[1]+.02,q[2]+.082)}});
+  // the hammer, on its hook
+  k.box('metal',.1,.03,.05,.59,.98,.3).part('tool',[.63,1.06,.3],k=>k.cyl('wood',.017,.42,.63,.86,.3).cyl(tree?'red':0x8a5a2e,.062,.15,.63,1.06,.3,[Q,0,0]).cyl(tree?'white':0x3a2a1c,.065,.022,.63,1.06,.365,[Q,0,0]).cyl(tree?'white':0x3a2a1c,.065,.022,.63,1.06,.235,[Q,0,0]).cyl('trim',.021,.13,.63,.72,.3));
+  k.box('acc',1.08,.32,.06,0,2.18,.065).sign(1.0,.27,0,2.18,.098);
+  if(tree){for(const[r,h,y]of[[.46,.4,2.52],[.37,.36,2.75],[.26,.32,2.96]])k.cyl(0x1c7a40,r,h,0,y,-.2,[0,0,0],r*.35);
+    for(let i=0;i<14;i++){const b=i*2.4,y=2.4+i*.048,r=.44-i*.025;k.ball(glow([0xff3b4e,0xffd34d,0x46b8ff,0xff5fc0][i%4],1.7),.026,Math.cos(b)*r,y,-.2+Math.sin(b)*r)}
+    k.front(glow(0xffd24a,1.9),[...Array(10)].map((_,i)=>{const r=i%2?.045:.105,b=Q+i*PI/5;return[Math.cos(b)*r,Math.sin(b)*r]}),.03,0,3.17,-.215)}
+  else{k.ball(0xff7a14,.24,0,2.5,-.2,[1.15,.85,1]).cyl(0x3f7a2a,.035,.12,0,2.73,-.2);for(const s of[-1,1])k.front(glow(0xffd34d,1.8),[[-.05,0],[.05,0],[0,.08]],.01,s*.09,2.51,.035);k.box(glow(0xffd34d,1.8),.22,.028,.01,0,2.42,.04)}
+  return{view:[0,1.95,1.45],look:[0,1.3,.1],size:[1.25,1.35],stand:1.6,bed:{p:BED.p,rx:BED.th-Q,w:BED.w,h:BED.h,tree,at:GRAVES,r:.088}}};
 const flat=(k,w,h,y)=>k.pic('screen',w,h,0,y,0,[-Q,0,0]);
 const table=(k,rim)=>flat(k.cyl('body',.52,.07,0,.735,0).ring(rim,.51,0,.755,0,[Q,0,0],.035).cyl('trim',.1,.7,0,.36,0).cyl('trim',.36,.04,0,.02,0,[0,0,0],.3).box('glass',.72,.012,.55,0,.772,0),.62,.46,.781);
 const stool=(k,x,z,c='acc')=>k.cyl(c,.19,.07,x,.5,z).ring('metal',.19,x,.47,z,[Q,0,0],.07).cyl('metal',.03,.48,x,.24,z).cyl('metal',.17,.03,x,.015,z,[0,0,0],.12);
@@ -318,7 +333,7 @@ const B={
   for(const x of[-.31,.31])k.box('metal',.05,.72,.05,x,.35,.58).box('metal',.05,.86,.05,x,.43,-.58);
   k.sign(.72,.26,0,1.68,-.485).pic('side',.72,.34,0,1.36,-.485);for(let i=0;i<7;i++)k.ball(glow([0xff3b4e,0xffd34d,0x46b8ff,0x5fe06a][i%4],1.7),.024,-.33+i*.11,1.9-Math.sin(i/6*PI)*.035,-.47);
   return{view:[0,1.75,.95],look:[0,.95,-.15],size:[.9,1.6],stand:1.35}},
- baublesmash:whack(1),pumpkinsmash:whack(0),
+ baublesmash:smasher(1),pumpkinsmash:smasher(0),
  santaputt:k=>{k.box('body',2,.12,3.6,0,.06,0).box(0x2f9c4c,1.72,.04,3.32,0,.12,0).cyl(0x0a0a0a,.09,.012,0,.137,-1.0).cyl('metal',.012,.95,0,.6,-1.0).front('red',[[0,0],[.34,.11],[0,.22]],.012,.01,.84,-1);
   for(const s of[-1,1]){k.box('white',.12,.1,3.5,s*.92,.15,0);for(let i=0;i<6;i++)k.ball(0xf6fbff,.1+i%3*.025,s*.93,.17,-1.5+i*.6,[1.1,.6,1.6]);k.cyl(0x1c7a40,.2,.34,s*.72,.32,-1.3,[0,0,0],.07).cyl(0x1c7a40,.15,.3,s*.72,.53,-1.3,[0,0,0],.01).ball('white',.04,s*.72,.69,-1.3)}
   for(const[z,s]of[[.35,-1],[-.35,1]])k.box('white',1.0,.07,.1,s*.36,.17,z).box('red',.16,.075,.104,s*.36-.3,.17,z).box('red',.16,.075,.104,s*.36+.02,.17,z).box('red',.16,.075,.104,s*.36+.34,.17,z);
