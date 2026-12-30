@@ -125,5 +125,5 @@ window.__cab={set(n,v){if(n==='thr')I.thr=v;else if(n==='r')I.r=v;else if(n==='p
 const KEYS={Enter:'start'},held=new Set,stick=()=>{const k=n=>+held.has(n);I.r=k('ArrowRight')-k('ArrowLeft');I.p=k('ArrowDown')-k('ArrowUp')},LEVER={Equal:.1,NumpadAdd:.1,Minus:-.1,NumpadSubtract:-.1};
 addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&!e.repeat){press(k)}else if(LEVER[e.code])I.thr=cl((I.thr??G.thr)+LEVER[e.code],0,1);else if(/^Arrow/.test(e.code)){held.add(e.code);stick()}if(k||/^Arrow/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{if(held.delete(e.code))stick()});
-window.__game={G,P,I,step,begin,go,flight,at,land,press};
+window.__game={G,P,I,brain,step,begin,go,flight,at,land,press};
 document.fonts.load('700 40px Rubik').catch(()=>{});build().catch(e=>{console.error(e);G.failed=1});look();if(!window.__hold)requestAnimationFrame(frame);

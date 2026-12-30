@@ -9,6 +9,8 @@ These parts keep their own licences.
 | Rubik | `public/fonts/`, `public/cab/` | SIL Open Font License 1.1 | 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) |
 | Chango | `design/art/` | SIL Open Font License 1.1 | 2011 Fontstage (info@fontstage.com), with Reserved Font Name "Chango" |
 | Space Grotesk | `design/art/` | SIL Open Font License 1.1 | 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) |
+| Kowloon aerial imagery and buildings | `cab/flykaitak/files/`, `public/cab/flykaitak/files/` | CSDI open data terms | Lands Department, HKSAR Government |
+| Hong Kong roads and housing estates | the same files | DATA.GOV.HK terms | Transport Department and Housing Authority, HKSAR Government |
 
 ## three.js
 

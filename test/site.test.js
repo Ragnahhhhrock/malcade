@@ -33,6 +33,17 @@ test('a game made for the cabinet is served from here, with its sounds from the 
   } finally { globalThis.fetch = real; }
 });
 
+test('Fly Kai Tak Arcade is served from here, with its radio calls from flykaitak.com', async () => {
+  const { DEF } = await import('../arcade/machine.js'), run = DEF.flykaitak?.run; if (!run) return;
+  const real = globalThis.fetch, asked = [], kept = GAMES.some((g) => g.slug === 'flykaitak'), at = (p) => worker.fetch(new Request('https://malcade.malgordon.com/g/' + run + p), { ASSETS: { fetch: async (r) => { const f = 'public' + new URL(r.url).pathname.replace(/\/$/, '/index.html'); return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-type': f.endsWith('html') ? 'text/html' : 'text/javascript' } }) : new Response('no', { status: 404 }); } } });
+  globalThis.fetch = async (u) => { asked.push(String(u)); return new Response('sound', { headers: { 'content-type': 'audio/mpeg' } }); };
+  try {
+    if (!kept) return assert.equal((await at('/')).status, 404);
+    assert.equal((await at('/')).status, 200); for (const f of ['/game.js', '/files/city.bin', '/files/atlas.webp', '/files/aerial.webp']) assert.equal((await at(f)).status, 200, f);
+    assert.equal((await at('/sfx/TWR-18bca76cdde6.mp3')).status, 200); assert.deepEqual(asked, ['https://flykaitak.com/assets/radio/TWR-18bca76cdde6.mp3']);
+  } finally { globalThis.fetch = real; }
+});
+
 test('volume slider: on the page, and wired into the games', () => {
   assert.match(html, /<label id="vol" hidden>.*<input type="range"/); assert.match(fs.readFileSync('public/bridge.js', 'utf8'), /__cabVol/);
 });
