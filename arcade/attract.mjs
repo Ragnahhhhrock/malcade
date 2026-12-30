@@ -2,7 +2,7 @@
 // The game runs from a local copy of its repo while a simple bot plays it. For the picture the page's clock is stepped by hand, so a slow computer still records smooth play.
 // Usage: GAMES=<folder> BUILT=<folder> node arcade/attract.mjs video|sound <port> <slug>
 import {chromium} from 'playwright-core';import fs from 'fs';import {spawnSync,spawn} from 'child_process';import {serve,route,launch} from './local.mjs';import {DEF} from './machine.js';import {build} from './cabinets.js';
-const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
+const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
 const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(+process.env.SEED||4242),pick=a=>a[R()*a.length|0];
 // ---- bots. f(i) is called for each frame of play, 15 a second; k taps or holds a key for a number of frames
 const jumper=(every,hold=3)=>({f:(i,a)=>i%every===0&&a.k('Space',hold)});
@@ -10,7 +10,7 @@ const flyer=(o={})=>({go:3,skip:o.skip??30,f:(i,a)=>a.e(`(()=>{const c=window.__
 // draws a shape the game asks for: wants() gives its strokes, to() puts a point on the game's screen
 const pencil=(wants,to,fast,after)=>{let q=null,wait=0;return async(i,a)=>{if(wait>0){wait--;return}if(!q){const s=await a.get(wants);if(!s){if(after)await a.e(`__x(${JSON.stringify("st==='result'")})&&__x(${JSON.stringify(after)})`);return}const f=s.flat(),X=f.map(p=>p[0]),Y=f.map(p=>p[1]),x=Math.min(...X),y=Math.min(...Y),b=[x,y,Math.max(Math.max(...X)-x,Math.max(...Y)-y)];q=s.map(s=>s.map(p=>to(p[0],p[1],b))).map(s=>{const o=[s[0]];for(let k=1;k<s.length;k++){const l=o.at(-1),d=Math.hypot(s[k][0]-l[0],s[k][1]-l[1]),n=Math.ceil(d/14);for(let j=1;j<=n;j++)o.push([l[0]+(s[k][0]-l[0])*j/n,l[1]+(s[k][1]-l[1])*j/n])}return o})}
   const s=q[0];if(!s.on){s.on=1;s.i=0;await a.move(...s[0]);await a.down()}for(let k=0;k<fast&&s.i<s.length-1;k++)await a.move(...s[++s.i]);if(s.i>=s.length-1){await a.up();q.shift();if(!q.length){q=null;wait=5;if(after)await a.e(`__x(${JSON.stringify(after)})`)}}}};
-const draw=pencil("(()=>{if(!(T&&T.kind==='draw'&&T.state==='play'&&!T.strokes.length))return;const r=document.querySelector('#cv').getBoundingClientRect();return T.word.strokes.map(s=>s.map(p=>[r.x+r.width*(.1+.8*p.x/100),r.y+r.height*(.1+.8*p.y/100)]))})()",(x,y)=>[x,y],3);
+const draw=pencil("T&&T.kind==='draw'&&T.state==='play'&&!T.strokes.length&&T.word.strokes.map(s=>s.map(p=>[p.x,p.y]))",(x,y)=>{const S=H-218;return[W/2-S/2+S*(.1+.8*x/100),114+S*(.1+.8*y/100)]},3);
 const BOT={
  bellhop:jumper(14),moonpaw:jumper(17,4),sketchbound:jumper(15,4),
  typerush:{f:(i,a)=>i%24===14?a.k('Digit'+(1+(R()*4|0))):i%24===23&&a.e("document.querySelector('#next')?.click()")},
@@ -24,10 +24,10 @@ const BOT={
  baublesmash:{f:(i,a)=>i%4===0&&a.e(`(()=>{const o=__bauble.items.find(o=>!o.dead&&o.pop>.6&&o.type!=='coal'&&o.type!=='dud');if(o)__bauble.hit(o.x,o.y)})()`)},
  pumpkinsmash:{f:(i,a)=>i%3===0&&a.e(`document.querySelector('.plot.up:not(.bad)')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))`)},
  santaputt:{skip:8,f:async(i,a)=>{const n=i%75;if(n===4){await a.move(W/2,H*.6);await a.down()}else if(n>4&&n<16)await a.move(W/2+(n-4)*1.2*(i<75?1:-1.4),H*.6+(n-4)*7);else if(n===17)await a.up()}},
- findbarry:{go:6,skip:8,f:async(i,a)=>{const n=i%45;if(i<4)return a.e(`document.querySelector('[data-act=zoomin]')?.click()`);if(n===2){await a.move(W*.7,H*.6);await a.down()}else if(n>2&&n<26)await a.move(W*(.7-(n-2)*.016),H*(.6-(n-2)*.006*(i<45?1:-1)));else if(n===27)await a.up();else if(n===36)await a.click(W*(.4+R()*.2),H*(.4+R()*.2))}},
+ findbarry:{go:6,skip:4,f:(i,a)=>{const n=i%56;if(i===0)return a.e('__cab.sight()');if(n===5)return a.k('Equal',9);if(n>16&&n<42)return a.e(`__cab.roll(${(Math.cos(i/9)*13).toFixed(1)},${(Math.sin(i/6)*12).toFixed(1)})`);if(n===45)return a.k('Space',1);if(n===48)return a.k('Minus',7)}},
  breakdancehero:{skip:78,f:(i,a)=>i%5===0&&a.k(pick(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']),2)},
  sausagesizzlehero:{f:(i,a)=>{if(i%14===2&&i<60)return a.k('Space');if(i%40===30)return a.k('KeyO');if(i%40===36)return a.k('KeyS')}},
- shaperush:{hook:['game.js',"let st = 'menu'"],skip:20,f:pencil("(()=>{const c=st==='play'&&cards.filter(c=>!c.dead&&c.y>H*.12).sort((a,b)=>b.y-a.y)[0];return c&&SHAPES[c.k].s.map(s=>s.map(p=>[p[0]??p.x,p[1]??p.y]))})()",(x,y,b)=>[W/2-90+(x-b[0])/b[2]*180,H*.5+(y-b[1])/b[2]*180],8)},
+ shaperush:{hook:['game.js',"let st = 'menu'"],skip:20,f:pencil("(()=>{const c=st==='play'&&cards.filter(c=>!c.dead&&c.y>H*.12).sort((a,b)=>b.y-a.y)[0];return c&&SHAPES[c.k].s.map(s=>s.map(p=>[p[0]??p.x,p[1]??p.y]))})()",(x,y,b)=>[W/2-90+(x-b[0])/b[2]*180,H*.42+(y-b[1])/b[2]*180],3)},
  shaperecall:{hook:['recall/game.js','let token = null'],f:pencil("st==='draw'&&!ink.length&&card.parts.flatMap(p=>p.strokes)",(x,y)=>{const C=Math.min(W-32,380,H-352);return[W/2-C/2+C*(.06+.88*x/100),142+C*(.06+.88*y/100)]},4,"document.querySelector(st==='result'?'#next':'#done').click()")},
  doodleduel:{hook:['',"const G={i:0"],go:1,f:async(i,a)=>{if(i===0)await a.e("__x('G').rounds.forEach((r,i)=>r.kind=i%2?'guess':'draw');__x('startRound()');document.querySelector('#go').click()");return draw(i,a)}},
  tablahero:{hook:['','let game = null;'],skip:40,f:(i,a)=>a.e(`__x("(()=>{if(!window.__sound&&!window.__c0){const z=performance.now()/1000+2;window.__c0=1;now=()=>performance.now()/1000-z}for(const n of game.notes)if(!n.judged&&n.t<=now()+.03&&n.t>now()-.12)hit(n.lane)})()")`)},

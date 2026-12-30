@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {GAMES} from './games.js';
+import {GAMES,BARRY} from './games.js';
 const PI=Math.PI,Q=PI/2;
 const MAT={lip:[0xe2184c,.16,0],tooth:[0xfffaf0,.2,0],silver:[0x868b99,.34,.55],smoke:[0x10214a,.1,.25],trim:[0x17131b,.6,0],seat:[0x2c2533,.75,0],metal:[0xa09cab,.28,.85],tyre:[0x15131a,.9,0],white:[0xf2efe8,.45,0],red:[0xd81f2a,.3,0],cream:[0xefe4c8,.6,0],wood:[0x7a4a28,.55,0],glass:[0x0a0a12,.12,.2]};
 export const glow=(c,i=1.6)=>({glow:c,i});
@@ -348,10 +348,15 @@ const B={
  santaputt:k=>{k.box('body',2,.12,3.6,0,.06,0).box(0x2f9c4c,1.72,.04,3.32,0,.12,0).cyl(0x0a0a0a,.09,.012,0,.137,-1.0).cyl('metal',.012,.95,0,.6,-1.0).front('red',[[0,0],[.34,.11],[0,.22]],.012,.01,.84,-1);
   for(const s of[-1,1]){k.box('white',.12,.1,3.5,s*.92,.15,0);for(let i=0;i<6;i++)k.ball(0xf6fbff,.1+i%3*.025,s*.93,.17,-1.5+i*.6,[1.1,.6,1.6]);k.cyl(0x1c7a40,.2,.34,s*.72,.32,-1.3,[0,0,0],.07).cyl(0x1c7a40,.15,.3,s*.72,.53,-1.3,[0,0,0],.01).ball('white',.04,s*.72,.69,-1.3)}
   for(const[z,s]of[[.35,-1],[-.35,1]])k.box('white',1.0,.07,.1,s*.36,.17,z).box('red',.16,.075,.104,s*.36-.3,.17,z).box('red',.16,.075,.104,s*.36+.02,.17,z).box('red',.16,.075,.104,s*.36+.34,.17,z);
-  k.ball('white',.04,0,.18,1.1);if(k.rig)k.box('trim',.2,.8,.16,.5,.5,-.6).go(.5,.92,-.6,.055).part('putter',[-.1,1.02,-.3],k=>k.tube('metal',[-.1,1.02,-.3],[-.1,.2,-.72],.014).box('metal',.24,.07,.06,-.06,.19,-.73).cyl('red',.026,.3,-.1,.9,-.36,[.48,0,0]));else k.tube('metal',[.7,.16,1.15],[.86,1.05,1.25],.013).box('metal',.14,.05,.04,.66,.17,1.14);k.box('trim',1.3,2.02,.14,0,1.38,-1.72).screen(.84,1.4,0,1.55,-1.62).pic('side',1.2,.32,0,.62,-1.645);for(const s of[-1,1])for(let i=0;i<9;i++)k.cyl(i%2?'white':'red',.034,.156,s*.54,.93+i*.155,-1.63);k.box('acc',1.42,.42,.2,0,2.57,-1.72).sign(1.32,.36,0,2.57,-1.614);for(let i=0;i<8;i++)k.ball(0xf6fbff,.09,-.65+i*.186,2.79,-1.7,[1.3,.6,1]);
-  return{view:[0,1.6,.4],look:[0,1.4,-1.6],size:[2.1,3.8],stand:2.4}},
+  k.ball('white',.04,0,.18,1.1);if(k.rig)k.box('trim',.2,.8,.16,.5,.5,-.6).go(.5,.92,-.6,.055).part('putter',[-.1,1.02,-.3],k=>k.tube('metal',[-.1,1.02,-.3],[-.1,.2,-.72],.014).box('metal',.24,.07,.06,-.06,.19,-.73).cyl('red',.026,.3,-.1,.9,-.36,[.48,0,0]));else k.tube('metal',[.7,.16,1.15],[.86,1.05,1.25],.013).box('metal',.14,.05,.04,.66,.17,1.14);k.box('trim',1.74,1.66,.14,0,1.2,-1.72).screen(1.4,.86,0,1.32,-1.62).pic('side',1.6,.36,0,.62,-1.645);k.box('acc',1.74,.44,.2,0,2.19,-1.72).sign(1.62,.38,0,2.19,-1.614);for(let i=0;i<9;i++)k.ball(0xf6fbff,.09,-.8+i*.2,2.42,-1.7,[1.3,.6,1]);
+  return{view:[0,1.6,.4],look:[0,1.25,-1.6],size:[2.1,3.8],stand:2.4}},
+ // trackball to look about, two buttons to zoom, and a big one to pick somebody
+ findbarry:k=>up(k,k=>{if(k.rig)k.push('zout',0x3fb0ff,-.375,1.045,.36,.036).push('zin',0x5fe07a,-.25,1.045,.36,.036).orb(0xffd24a,-.03,1.045,.36,.07).push('sel','red',.205,1.045,.36,.054).go(.38,1.045,.36,.028);
+  else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
+  // Barry's hat on the roof
+  k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
  // one giant touch screen on a foot, and nothing else to work
- findbarry:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
+ findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);
   for(const s of[-1,1])k.tube(a,at(s*.585,-.93,.0),at(s*.585,.93,.0),.011).tube(a,at(-.585,s*.93,0),at(.585,s*.93,0),.011);
   k.pic('side',.92,1.2,...at(0,.1,-.176),[t,PI,0]);
@@ -378,12 +383,12 @@ const B={
    .box('trim',.24,.006,.02,0,1.057,.25).part('fader',[0,1.065,.25],k=>k.box('white',.04,.035,.05,0,1.07,.25));if(k.rig)k.go(.155,1.07,.19,.022);k.box('trim',1.3,.86,.08,0,1.6,-.4).screen(1.2,.76,0,1.6,-.345);board(k,1.42,2.22,-.4,.1);for(const x of[-1.25,1.25])speaker(k,x,.75,-.15,.42,1.5);return{view:[0,1.65,.85],look:[0,1.35,-.3],size:[3,1],stand:1.15}}
 };
 // The three drawing games share one machine: a big screen, and under it a sloping desk with a tablet and stylus
-const DESK=[[-.42,0],[.5,0],[.5,.72],[.6,.8],[.62,.875],[.02,1.22],[-.02,1.27],[-.14,2.3],[.1,2.36],[.1,2.7],[-.42,2.7]],EDGE=[[-.44,0],[.53,0],[.53,.71],[.64,.79],[.665,.9],[.05,1.255],[.02,1.29],[-.09,2.29],[.13,2.34],[.13,2.73],[-.44,2.73]];
+const DESK=[[-.42,0],[.5,0],[.5,.72],[.6,.8],[.62,.875],[.02,1.22],[-.02,1.27],[-.1,1.96],[.1,2.02],[.1,2.36],[-.42,2.36]],EDGE=[[-.44,0],[.53,0],[.53,.71],[.64,.79],[.665,.9],[.05,1.255],[.02,1.29],[-.05,1.95],[.13,2],[.13,2.39],[-.44,2.39]];
 const SLOPE=PI/6,on=(u,v,n)=>[u,1.037+v*Math.sin(SLOPE)+n*Math.cos(SLOPE),.34-v*Math.cos(SLOPE)+n*Math.sin(SLOPE)];
 function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part(n,on(u,.3,.01),k=>k.cyl('trim',s*1.35,.02,...on(u,.3,.004),r).cyl(glow(c,n==='start'?1.3:1.05),s,.034,...on(u,.3,.012),r));
-  k.side('trim',DESK,.9,0).side('body',EDGE,.05,.475).side('body',EDGE,.05,-.475).screen(.56,.933,0,1.79,-.048,-.115).sign(.88,.3,0,2.53,.116).sides(.6,.62,.513,.5,.02);
+  k.side('trim',DESK,.9,0).side('body',EDGE,.05,.475).side('body',EDGE,.05,-.475).screen(.8,.6,0,1.62,-.028,-.115).sign(.88,.3,0,2.19,.116).sides(.6,.62,.513,.5,.02);
   k.box('white',.7,.022,.54,...on(0,-.02,.008),r).box('glass',.63,.024,.475,...on(0,-.02,.01),r).tube(a,[-.44,1.262,.06],[.44,1.262,.06],.007);
-  for(const s of[-1,1])k.tube(a,[s*.475,.915,.67],[s*.475,1.268,.058],.009).tube(a,[s*.475,2.36,.135],[s*.475,2.71,.135],.009).tube(a,[s*.385,1.34,.012],[s*.385,2.24,-.092],.009).tube(a,[s*.36,1.34,.012],[s*.36,2.24,-.092],.004);
+  for(const s of[-1,1])k.tube(a,[s*.475,.915,.67],[s*.475,1.268,.058],.009).tube(a,[s*.475,2.02,.135],[s*.475,2.37,.135],.009);
   // shapes that glow on the tablet until somebody plays
   const z=(u,v)=>on(u,v-.02,.026);k.part('idle',[0,0,0],k=>{for(let i=0;i<20;i++){const p=j=>z(-.18+Math.cos(j/10*PI)*.075,Math.sin(j/10*PI)*.075);k.tube(a,p(i),p(i+1),.004)}
   for(const[P,c]of[[[[0,.08],[.08,-.07],[-.08,-.07]],0xffb02e],[[[.12,.07],[.26,.07],[.26,-.07],[.12,-.07]],0x35e0ff]])P.forEach((p,i)=>{const q=P[(i+1)%P.length];k.tube(glow(c,1.6),z(...p),z(...q),.004)})});
@@ -392,9 +397,10 @@ function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part
   // its tip is where it turns, and it leans the way a right hand holds it
   k.part('pen',on(.3,.3,.03),k=>{const o=new T.Vector3(...on(.3,.3,.03)),d=new T.Vector3(.42,.8,.42).normalize(),t=s=>o.clone().addScaledVector(d,s).toArray();k.tube('trim',t(0),t(.018),.0035).tube('acc',t(.016),t(.05),.0085).tube('white',t(.05),t(.17),.0105).tube('acc',t(.17),t(.19),.0095)});
   // a crayon on the roof
-  const q=(s)=>[-.42+s*.84,2.78+s*.1,-.14];k.tube(0xffc72e,q(.1),q(.82),.055).tube('trim',q(.18),q(.2),.057).tube('trim',q(.72),q(.74),.057).tube(0xf3d6a4,q(.82),q(.9),.04).tube('red',q(.9),q(.96),.02).tube('red',q(.04),q(.1),.056);
-  return{view:[0,1.8,1.15],look:[0,1.5,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
+  const q=(s)=>[-.42+s*.84,2.44+s*.1,-.14];k.tube(0xffc72e,q(.1),q(.82),.055).tube('trim',q(.18),q(.2),.057).tube('trim',q(.72),q(.74),.057).tube(0xf3d6a4,q(.82),q(.9),.04).tube('red',q(.9),q(.96),.02).tube('red',q(.04),q(.1),.056);
+  return{view:[0,1.76,1],look:[0,1.36,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
 for(const s of['shaperush','shaperecall','doodleduel'])B[s]=easel;
+if(BARRY==='touch')B.findbarry=B.findbarrytouch;
 // One solid geometry, one glowing geometry and the artwork panels of a cabinet.
 // With rig, the working controls come back as separate parts, and a cabinet on rams is lifted off its base.
 export function build(slug,low,rig){const g=GAMES.find(g=>g.slug===slug),k=new Kit(g,low,rig),v=B[slug](k),y=rig&&v.lift||0,m=l=>l.length?mergeGeometries(l):null;
