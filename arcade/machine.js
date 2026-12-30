@@ -41,7 +41,7 @@ kestrelstrike:{page:[414,690],eye:[0,1.72,1.24],look:[0,1.42,.1],fov:58,tall:{ey
 hornetbay:HORNET==='arcade'?{page:[1120,750],...flown,run:'hornetbay-arcade',start:'cab',controls:[...FLY,START]}:
  {page:[1120,750],...flown,start:'cab',controls:[stick({set:['r','p'],r:.15,at:[0,.27,0]}),lever(),...rudder('Comma','Period',{key:''}),...dash([['Fire','Space'],['Gear','KeyG'],['Hook','KeyH'],['Brakes','KeyB'],['Weapon','Tab']]),ENTER]},
 projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[stick({pad:[0,1],r:.15,at:[0,.27,0]}),lever({set:null,from:null,pad:'thr',v0:1}),...dash([['Drop','Space'],['Light','KeyI'],['Gear','KeyL']]),START]},
-flykaitak:KAITAK==='arcade'?{page:[1120,750],...flown,run:'flykaitak-arcade',start:'cab',controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever({keys:[['Equal','PageUp','NumpadAdd','ShiftLeft'],['Minus','PageDown','NumpadSubtract','KeyZ']],v0:.45}),START]}:
+flykaitak:KAITAK==='arcade'?{page:[1120,750],...flown,run:'flykaitak-arcade',start:'cab',controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever({keys:[['Equal','PageUp','NumpadAdd','ShiftLeft'],['Minus','PageDown','NumpadSubtract','KeyZ']],key:'Shift Z',v0:.45}),START]}:
  {page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
 baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[MALLET,START]},
 pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[MALLET,START]},
