@@ -6,13 +6,13 @@ const START={n:'start',t:'press',keys:['Enter','Digit1'],r:.075,tag:'Start',key:
 const NAME_OF=k=>[].concat(k)[0].replace(/^Key|^Digit/,'');
 const hit=(n,tag,k,send,o={})=>({n,t:'press',keys:[].concat(k),send,r:.06,tag,key:NAME_OF(k),down:[0,-.012,0],...o});
 const UPR={eye:[0,1.63,.98],look:[0,1.245,.14],fov:56,tall:{eye:[0,1.68,1.16],look:[0,1.24,.14],fov:66}};
-const STANDW={eye:[0,1.66,1.35],look:[0,1.2,.2],fov:54,tall:{eye:[0,1.74,1.5],look:[0,1.24,.2],fov:78}};
+const TALLR={eye:[0,1.7,1.24],look:[0,1.42,.1],fov:58,tall:{eye:[0,1.78,1.42],look:[0,1.4,.1],fov:72}};
 const stick=o=>({n:'stick',t:'stick',keys:[L,R,U,D],r:.11,tag:'Stick',key:'arrows',at:[0,.17,0],...o});
 const flown={eye:[0,1.53,.72],look:[0,1.18,-.5],fov:66,tall:{eye:[0,1.66,1.02],look:[0,1.12,-.5],fov:78},ride:'plane'},dash=a=>a.map(([tag,k,o],i)=>({n:'p'+i,t:'press',keys:[k],send:k,r:.06,tag,key:NAME_OF(k),down:[0,-.01,-.012],...o}));
 const lever=o=>({n:'throttle',t:'lever',keys:[['Equal','PageUp','NumpadAdd'],['Minus','PageDown','NumpadSubtract']],set:'thr',from:'thr',r:.13,tag:'Throttle',key:'+ −',at:[0,.18,0],...o});
 const rudder=(a,b,o)=>[{n:'rudl',t:'pedal',keys:[a],send:a,r:.1,tag:'Rudder',key:'Q',at:[0,-.12,.05],...o},{n:'rudr',t:'pedal',keys:[b],send:b,r:.1,tag:'Rudder',key:'E',at:[0,-.12,.05],...o}];
 const ENTER={...START,keys:['Enter']};
-const jump=(tag)=>({page:[640,480],...UPR,start:['.primary'],controls:[hit('jump',tag,['Space','ArrowUp'],'Space',{r:.1}),START]});
+const jump=(tag)=>({page:[414,690],...TALLR,start:['.primary'],controls:[hit('jump',tag,['Space','ArrowUp'],'Space',{r:.1}),START]});
 const WH={page:[780,560],eye:[0,2.2,1.5],look:[0,1.2,.16],fov:60,tall:{eye:[0,2.05,1.5],look:[0,1.27,.1],fov:70}},MALLET={n:'tool',t:'mallet',tag:'Smash them with the hammer'};
 const pad=(i,k,e,tag)=>({n:'pad'+i,t:'press',keys:k,send:e,r:.27,tag,key:tag,down:[0,-.012,0]});
 // page: the size the game is laid out at. eye/look: the player's head (tall: for phones held upright).
@@ -25,7 +25,7 @@ shaperecall:easel(['#resume','#next','#again','#play'],{paper:'#fffdf4',line:'#4
 doodleduel:easel(['#resumeBtn','#next','#go','#againBtn','#startBtn'],{paper:'#ffffff',line:'#59c9b8',ink:'#d6336c',type:'#gin'},['Clear','KeyC',null,{click:'#clear',wipe:'clear'}],['Undo','KeyU',null,{click:'#undo',wipe:'undo'}]),
 // the drum's three voices: keys work them, and drum.js finds which one a finger struck
 tablahero:{page:[480,720],eye:[0,1.96,1.42],look:[0,1.26,.0],fov:55,tall:{eye:[0,1.98,1.46],look:[0,1.32,.0],fov:66},start:['#tutDone','#resumeBtn','#gameover','#againBtn','#hsBack','#playBtn'],controls:[...[['ka','Ka',['ArrowLeft','KeyZ','KeyA'],'←',[-.02,0,0]],['doum','Doum',['Space','ArrowDown','KeyX','KeyS'],'Space',[0,0,0]],['tek','Tek',['ArrowRight','KeyC','KeyD'],'→',[.02,0,0]]].map(([n,tag,keys,key,at])=>({n,t:'press',skin:1,keys,send:keys[0],r:.05,tag,key,at,down:[0,-.008,-.004]})),START]},
-tiltrally:{page:[930,600],...STANDW,start:['#pResume','#againBtn','#goBtn'],controls:[{n:'wheel',t:'turn',keys:[L,R],set:'steer',r:.2,tag:'Steer',key:'← →'},hit('brake','Brake',['Space','ArrowDown','KeyS'],'Space',{r:.08}),START]},
+tiltrally:{page:[414,690],eye:[0,1.76,1.42],look:[0,1.42,.2],fov:59,tall:{eye:[0,1.84,1.66],look:[0,1.38,.2],fov:76},start:['#pResume','#againBtn','#goBtn'],controls:[{n:'wheel',t:'turn',keys:[L,R],set:'steer',r:.2,tag:'Steer',key:'← →'},hit('brake','Brake',['Space','ArrowDown','KeyS'],'Space',{r:.08}),START]},
 // the board leans to steer, and stamping on either end tips it
 kickflipcity:{page:[414,690],eye:[0,2.25,2.5],look:[0,1.2,0],fov:64,tall:{eye:[0,2.25,2.5],look:[0,1.24,0],fov:68},start:['#resume','.spot'],controls:[{n:'deck',t:'deck',keys:[L,['ArrowRight','KeyD']],out:['ArrowLeft','ArrowRight'],r:.2,tag:'Lean',key:'← →',at:[0,.03,0]},{n:'tail',t:'press',rides:'deck',keys:['ArrowUp','KeyW','KeyJ'],send:'ArrowUp',r:.17,tag:'Jump',key:'↑',at:[0,.02,0]},{n:'nose',t:'press',rides:'deck',keys:['Space'],send:'Space',r:.17,tag:'Kick',key:'Space',at:[0,.02,0]},START]},
 bellhop:jump('Jump'),moonpaw:jump('Jump'),sketchbound:jump('Jump'),
