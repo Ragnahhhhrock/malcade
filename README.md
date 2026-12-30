@@ -21,7 +21,7 @@ A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser
 
 ## Working machines
 
-Every machine keeps only the controls its game can't be played without. Before adding a button, see if the game or the cabinet can do it by itself (Outback Run changes gear on its own). Keys a machine has no control for still reach the game.
+Every machine keeps only the controls its game can't be played without. Before adding a button, see if the game or the cabinet can do it by itself (Outback Run changes gear on its own). Keys a machine has no control for still reach the game, except P: arcade machines have no pause, so `src/play.js` hides the games' pause buttons too. There are no buttons for the CRT look or the cabinet movement either. Both are always on, and cabinets hold still for people whose device asks for reduced motion.
 
 Every game runs on its cabinet's own screen, and the cabinet's controls play it. On a phone, the desktop-only games still open their own site after a warning.
 
