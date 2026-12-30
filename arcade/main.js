@@ -36,7 +36,7 @@ function artGeo(g,list){const sg=list.find(a=>a.k==='name'),strip=Math.round(640
   const G=new T.BufferGeometry;for(const[n,d,s]of[['position',pos,3],['uv',uv,2],['a',a,2],['st',st,2]])G.setAttribute(n,new T.Float32BufferAttribute(d,s));return G}
 const items=[],hit=[],by={},ld=new T.TextureLoader;let waiting=0;
 const V=(a,g)=>new T.Vector3(...a).applyMatrix4(g.matrixWorld);
-for(const g of GAMES){const D=DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
+for(const g of GAMES){const D=g.own?null:DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
   if(b.under){const u=new T.Mesh(b.under.solid,solidMat);u.castShadow=u.receiveShadow=true;spot.add(u)}
   for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,q.userData.lamp=new T.MeshBasicMaterial({vertexColors:true})));live.add(q)}
   // at rest the working pieces are one mesh, so a room full of machines stays quick to draw
@@ -68,7 +68,7 @@ const went=o=>history[location.pathname==='/'+o.slug?'replaceState':'pushState']
 let frame=null,slow=0;
 function stepUp(o){if(at)return;fl.own(o);if(o.m&&!(touch&&o.area==='d'))return sit(o);at=o;keys.clear();full=touch;const s=seat(o);went(o);
   $('pn').textContent=o.name;$('new').href=o.url;$('new').setAttribute('aria-label',`Open ${o.name} in a new tab`);$('full').hidden=touch;ui();
-  fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(touch&&o.area==='d')wall(o);else load(o)})}
+  fly(s.p,s.f,()=>{if(at!==o)return;$('play').hidden=false;$('msg').replaceChildren();place();if(o.tab)say(`${o.name} opens in its own tab.`,['Play '+o.name,o.url]);else if(touch&&o.area==='d')wall(o);else load(o)})}
 // A working machine: sit at it, and the game runs on its own screen
 function sit(o){const m=o.m,c=m.camera(C.aspect),e=new T.Euler().setFromQuaternion(c.q,'YXZ');at=o;keys.clear();went(o);$('pn').textContent=o.name;$('new').href=o.url;$('full').hidden=true;$('look').hidden=false;$('ride').hidden=!m.d.ride;$('ride').textContent=m.motion?'Motion on':'Motion off';ui();
   const f0=C.fov;m.look=look;fly(c.p,{yaw:e.y,pitch:e.x},()=>{if(at!==o)return;volume(o,volOf(o));$('vol').hidden=false;C.fov=c.fov;C.updateProjectionMatrix();$('play').hidden=false;$('play').className='cab';$('tube').hidden=true;$('note').textContent=`Loading ${o.name}…`;m.loaded=()=>{$('note').textContent=''};m.enter()});glide.fov=[f0,c.fov]}

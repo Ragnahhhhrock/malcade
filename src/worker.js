@@ -1,6 +1,7 @@
 import { gaTag } from './ga.js';
 import { play } from './play.js';
 import { GAMES, ASKS } from '../arcade/games.js';
+import { SITE, keeps } from '../arcade/own.js';
 const origin = (g) => new URL(g.url).origin;
 // a site may send players on to its www or bare address
 const frames = [...new Set(GAMES.flatMap((g) => { const o = origin(g), h = new URL(o).host; return h.startsWith('www.') ? [o, `https://${h.slice(4)}`] : h.split('.').length === 2 ? [o, `https://www.${h}`] : [o]; }))];
@@ -12,17 +13,17 @@ const HEADERS = {
 };
 // A game's own address, /<slug>: the arcade, opened at that machine, with a title and share picture to match
 export function named(html, g) {
-  const url = `https://malcade.malgordon.com/${g.slug}`, name = g.name.replace(/&/g, '&amp;'), title = `${name} at Malcade, a walk-in 3D arcade`;
-  const text = `Play ${name} on its own arcade machine in Malcade, a walk-in 3D arcade in your browser. Free, ${g.area === 'm' ? 'on phones and computers' : 'on a computer with a keyboard and mouse'}.`;
+  const url = `${SITE.address}/${g.slug}`, name = g.name.replace(/&/g, '&amp;'), title = `${name} at ${SITE.name}, a walk-in 3D arcade`;
+  const text = `Play ${name} on its own arcade machine in ${SITE.name}, a walk-in 3D arcade in your browser. Free, ${g.area === 'm' ? 'on phones and computers' : 'on a computer with a keyboard and mouse'}.`;
   const set = (h, k, v) => h.replace(new RegExp(`(<meta (?:name|property)="${k}" content=")[^"]*`), (m, a) => a + v);
   let h = html.replace(/<title>[^<]*/, () => `<title>${title}`).replace(/(<link rel="canonical" href=")[^"]*/, (m, a) => a + url);
   for (const [k, v] of [['description', text], ['og:url', url], ['og:title', title], ['og:description', text], ['twitter:title', title], ['twitter:description', text],
-    ...['og:image', 'twitter:image'].map((k) => [k, `https://malcade.malgordon.com/share/${g.slug}.jpg`]), ...['og:image:alt', 'twitter:image:alt'].map((k) => [k, `The ${name} arcade machine in Malcade`])]) h = set(h, k, v);
+    ...['og:image', 'twitter:image'].map((k) => [k, `${SITE.address}/share/${g.slug}.jpg`]), ...['og:image:alt', 'twitter:image:alt'].map((k) => [k, `The ${name} arcade machine in ${SITE.name}`])]) h = set(h, k, v);
   return h;
 }
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname.startsWith('/g/')) return play(req);
+    if (new URL(req.url).pathname.startsWith('/g/')) return keeps(new URL(req.url).pathname.split('/')[2]) ? play(req) : new Response('Not found', { status: 404 });
     if (/^\/preview(\.html|\/)?$/.test(new URL(req.url).pathname)) return Response.redirect(new URL('/', req.url), 302); // the preview became the arcade
     const u = new URL(req.url), slug = u.pathname.slice(1).replace(/\/$/, '').toLowerCase(), game = GAMES.find((g) => g.slug === slug);
     if (game && u.pathname !== `/${slug}`) return Response.redirect(new URL(`/${slug}${u.search}`, u), 301);

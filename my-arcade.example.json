@@ -1,0 +1,36 @@
+{
+  "name": "Sam's Arcade",
+  "address": "https://arcade.example.com",
+  "by": "Sam Example",
+  "source": "https://github.com/your-name/your-arcade",
+  "tagline": "Walk around a 3D arcade of games I like. Step up to a machine and play.",
+  "malcadeGames": "all",
+  "remove": [
+    "outbackrun",
+    "striketris"
+  ],
+  "games": [
+    {
+      "name": "First Game",
+      "url": "https://first-game.example.com/",
+      "category": "Racing",
+      "cabinet": "car",
+      "colour": "#c8141c",
+      "accent": "#ffb52e",
+      "picture": "my-games/first-game.png"
+    },
+    {
+      "name": "Second Game",
+      "url": "https://second-game.example.com/",
+      "category": "Puzzles",
+      "cabinet": "tall"
+    },
+    {
+      "name": "Third Game",
+      "url": "https://third-game.example.com/",
+      "category": "Puzzles",
+      "desktop": true,
+      "open": "tab"
+    }
+  ]
+}

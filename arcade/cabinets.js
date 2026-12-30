@@ -401,9 +401,11 @@ function easel(k){const r=[SLOPE,0,0],a=glow(k.g.acc,1.7),knob=(n,c,u,s)=>k.part
   return{view:[0,1.76,1],look:[0,1.36,.05],size:[1.04,1.14],stand:1.6,tablet:{w:.6,h:.45,p:on(0,-.02,.0262),rx:SLOPE-Q}}}
 for(const s of['shaperush','shaperecall','doodleduel'])B[s]=easel;
 if(BARRY==='touch')B.findbarry=B.findbarrytouch;
+// The cabinets a copy of the arcade can pick for its own games (my-arcade.json). Their controls are for show: the game on the screen is played directly.
+const OWNS={upright:k=>up(k,k=>k.stick(-.2,1.01,.36).buttons(3,.04,1.045,.34)),tall:k=>up(k,k=>k.stick(-.2,1.01,.36).buttons(3,.04,1.045,.34),{scr:[.56,.933],e:.42}),car:k=>racer(k,{}),plane:k=>plane(k,{}),jet:k=>jet(k,{one:1})};
 // One solid geometry, one glowing geometry and the artwork panels of a cabinet.
 // With rig, the working controls come back as separate parts, and a cabinet on rams is lifted off its base.
-export function build(slug,low,rig){const g=GAMES.find(g=>g.slug===slug),k=new Kit(g,low,rig),v=B[slug](k),y=rig&&v.lift||0,m=l=>l.length?mergeGeometries(l):null;
+export function build(slug,low,rig){const g=GAMES.find(g=>g.slug===slug),k=new Kit(g,low,rig),v=(OWNS[g.cabinet]||B[slug])(k),y=rig&&v.lift||0,m=l=>l.length?mergeGeometries(l):null;
   const r={...v,lift:y,solid:m(k.solid),lit:m(k.lit),bulbs:m(k.bulbs),art:k.art,parts:k.parts.map(p=>({...p,solid:m(p.solid),lit:m(p.lit)})),under:k.under&&{solid:m(k.under.solid),lit:m(k.under.lit)}};
   if(y){r.solid.translate(0,y,0);r.lit?.translate(0,y,0);r.bulbs?.translate(0,y,0);for(const p of r.parts)p.p=[p.p[0],p.p[1]+y,p.p[2]];for(const a of r.art)a.p=[a.p[0],a.p[1]+y,a.p[2]];r.look=[v.look[0],v.look[1]+y,v.look[2]]}
   return r}

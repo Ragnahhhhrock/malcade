@@ -2,6 +2,11 @@
 
 A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser games. Lives at https://malcade.malgordon.com.
 
+**Want your own?** [Make your own arcade](OWN-ARCADE.md) from this repo, with Mal's games, yours or both. The code is open source under the CPAL 1.0, which asks you to show the Mal Gordon badge. The games, artwork and music are not: see [LICENSING.md](LICENSING.md).
+
+**Like it?** [Buy Mal a coffee](https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05) (A$5, through Stripe).
+
+- `my-arcade.json`: empty here. A copy fills it in, and `arcade/own.js` and `arcade/mine.mjs` (`npm run mine`) build that copy.
 - `arcade/`: the arcade. `games.js` lists the 31 games, `cabinets.js` builds each cabinet, `room.js` the room, `main.js` the walking and playing.
   `npm run build` bundles it into `public/arcade` (commit the result, the deploy doesn't build). Set `ART_DIR` to a folder of 1200x630 game pictures to redraw `public/art` too. `npm run check` walks the built arcade in Chrome.
 - `public/`: the site.
