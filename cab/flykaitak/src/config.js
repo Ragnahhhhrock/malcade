@@ -4,7 +4,7 @@ export const W=1120,H=750; // the page the cabinet lays the game out on
 export const SAVE='kaitak-',TABLE=[['MAL',250000],['VHH',160000],['R13',100000],['747',60000],['IGS',30000]];
 export const LINE='Through the rings, right at the checkerboard, down onto Runway 13.';
 // the radio, from flykaitak.com's own recordings
-export const RADIO={hello:'APP-18bca76cdde6.mp3',board:'TWR-836f06a9d353.mp3',land:'TWR-e626b8827a60.mp3',ok:'YOU-d74e2c82bdb7.mp3',low:'TWR-b71153dad873.mp3',high:'TWR-18bca76cdde6.mp3',off:'TWR-aa2ac30797c5.mp3',round:'TWR-d05fe5b2fe2e.mp3'};
+export const RADIO={hello:'APP-c6e9435fd946.mp3',board:'TWR-836f06a9d353.mp3',land:'TWR-e626b8827a60.mp3',ok:'YOU-d74e2c82bdb7.mp3',low:'TWR-b71153dad873.mp3',high:'TWR-18bca76cdde6.mp3',off:'TWR-aa2ac30797c5.mp3',round:'TWR-d05fe5b2fe2e.mp3'};
 export const FILES=Object.values(RADIO);
 // ---- the flights. wind: how hard the gusts push. haze: how far you can see, in metres
 export const FLIGHTS=[
