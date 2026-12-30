@@ -54,29 +54,79 @@ class Kit{
   wheels(xs,zs,r=.3,w=.17,hub='metal'){for(const x of xs)for(const z of zs)this.cyl('tyre',r,w,x,r,z,[0,0,Q]).cyl(hub,r*.56,w+.02,x,r,z,[0,0,Q]).cyl('trim',r*.16,w+.035,x,r,z,[0,0,Q]);return this}
 }
 const UP=[[-.38,0],[.42,0],[.42,.86],[.5,.92],[.5,.99],[.2,1.12],[.08,1.62],[.3,1.72],[.3,1.98],[-.38,1.98]];
-function up(k,bits){const a=glow(k.g.acc,1.7);
-  k.side('body',UP,.05,.4).side('body',UP,.05,-.4).box('trim',.76,.86,.66,0,.45,.02).box('trim',.76,1.9,.1,0,.98,-.32).box('acc',.75,.05,.36,0,1,.33,[.2,0,0]).box('trim',.76,.26,.55,0,1.85,0)
-   .box('trim',.76,.62,.04,0,1.36,.085,[-.23,0,0]).screen(...(k.rig===2?[.43,.58]:[.64,.48]),0,1.37,.128,-.23).sign(.75,.24,0,1.855,.281).sides(.6,.74,.438,.55,.02)
+// w: how wide it stands; scr: the size of its screen
+function up(k,bits,{w=.8,scr=k.rig===2?[.43,.58]:[.64,.48]}={}){const a=glow(k.g.acc,1.7),h=w/2,n=w-.04;
+  k.side('body',UP,.05,h).side('body',UP,.05,-h).box('trim',n,.86,.66,0,.45,.02).box('trim',n,1.9,.1,0,.98,-.32).box('acc',n-.01,.05,.36,0,1,.33,[.2,0,0]).box('trim',n,.26,.55,0,1.85,0)
+   .box('trim',n,.62,.04,0,1.36,.085,[-.23,0,0]).screen(...scr,0,1.37,.128,-.23).sign(n-.01,.24,0,1.855,.281).sides(.6,.74,h+.038,.55,.02)
    .box(0x2a2630,.34,.32,.02,0,.42,.36);
   for(const x of[-.07,.07])k.box(glow(0xff5a2a,1.4),.05,.07,.02,x,.47,.372).box('metal',.05,.012,.012,x,.36,.372);
-  for(const x of[-.436,.436])k.tube(a,[x,.92,.505],[x,.03,.43],.008).tube(a,[x,1.72,.305],[x,1.98,.305],.008);
-  k.tube(a,[-.37,1.725,.29],[.37,1.725,.29],.009);
-  bits(k);return{view:[0,1.58,1.0],look:[0,1.32,.1],size:[.9,1],stand:1.15}}
+  for(const x of[-h-.036,h+.036])k.tube(a,[x,.92,.505],[x,.03,.43],.008).tube(a,[x,1.72,.305],[x,1.98,.305],.008);
+  k.tube(a,[-h+.03,1.725,.29],[h-.03,1.725,.29],.009);
+  bits(k);return{view:[0,1.58,1.0],look:[0,1.32,.1],size:[w+.1,1],stand:1.15}}
 const one=(c)=>k=>k.rig?k.part('jump',[-.06,1.045,.36],k=>k.cyl('trim',.092,.026,-.06,1.03,.36).cyl(glow(k.g.acc,1.1),.074,.05,-.06,1.05,.36)).go(.24,1.045,.36):k.stick(-.2,1.01,.36,c).buttons(1,.14,1.045,.34);
-const CAR=[[-1.25,.2],[-1.1,.2],[-1.06,.42],[-.94,.56],[-.78,.62],[-.62,.56],[-.5,.42],[-.46,.2],[.48,.2],[.52,.42],[.64,.56],[.8,.62],[.96,.56],[1.08,.42],[1.12,.2],[1.25,.24],[1.27,.62],[.75,.72],[.5,.66],[-.15,.66],[-.35,.86],[-1.2,.74]];
-function car(k,{tilt,hand,auto}={}){
-  k.side('body',CAR,.13,.62).side('body',CAR,.13,-.62).box('trim',1.12,.16,2.4,0,.24,0).box('body',1.18,.42,.95,0,.6,-.8).box('body',1.18,.4,.4,0,.5,1.04).wheels([-.64,.64],[-.78,.8],.29,.17,tilt?'acc':'metal')
-   .seat(0,.46,.42).wheel(.19,0,.98,-.1).cyl('trim',.03,.3,0,.92,-.24,[1.1,0,0]).box('trim',1.24,.12,.5,0,.9,-.85)
-   .box('trim',1.42,.98,.28,0,1.5,-.98).screen(1.24,.8,0,1.5,-.81).box('body',1.42,.34,.3,0,2.17,-.96).sign(1.36,.29,0,2.17,-.805).sides(.86,.3,.698,.52,.02)
-   .box('metal',1.2,.07,.07,0,.32,1.26).box(0xffd23f,.34,.12,.02,0,.44,1.245);
-  for(const x of[-.42,.42])k.box(glow(0xff2430,2),.26,.1,.03,x,.6,1.235);
-  for(const x of[-.72,.72])k.tube(glow(k.g.acc,1.8),[x,1.02,-.85],[x,1.98,-.85],.012);
-  if(k.rig){k.part('brake',[.24,.66,-.36],k=>k.box('metal',.02,.2,.02,.24,.58,-.33,[-.3,0,0]).box('trim',.13,.1,.025,.24,.48,-.27,[-.6,0,0]).box('red',.1,.02,.027,.24,.48,-.268,[-.6,0,0]))
-   ;if(!auto)k.part('gas',[.42,.66,-.36],k=>k.box('metal',.02,.2,.02,.42,.58,-.33,[-.3,0,0]).box('trim',.1,.17,.025,.42,.48,-.27,[-.6,0,0]).box(0x35d06a,.07,.02,.027,.42,.48,-.268,[-.6,0,0]))
-   ;k.part('start',[-.42,.98,-.62],k=>k.cyl('trim',.05,.03,-.42,.965,-.62).cyl(glow(0xffd23f,1.5),.038,.04,-.42,.985,-.62));k.rams(.42,.82,1.3,2.3)}
-  else for(const x of[-.12,.02,.14])k.box('metal',.08,.13,.02,x,.42,-.24,[-.6,0,0]);
-  if(!auto||!k.rig)k.box('trim',.12,.16,.3,.42,.62,.2).part('shift',[.42,.7,.2],k=>k.cyl('metal',.014,hand?.46:.24,.42,hand?.92:.8,.2,hand?[-.12,0,0]:[0,0,0]).put(hand?new T.CylinderGeometry(.026,.022,.2,14):new T.SphereGeometry(.045,16,10),'red',[.42,hand?1.12:.94,hand?.18:.2],hand?[-.12,0,0]:[0,0,0]));
-  return{lift:.28,view:[0,1.32,.5],look:[0,1.42,-.9],size:[1.55,2.7],stand:1.9}}
+// Racing car: a sit-in moving cabinet in the manner of the 1986 deluxe ones. A hooded screen leans over a dashboard, the back
+// half is a car's tail with fat tyres and four pipes, and it all rolls on a flat base with a coin tower beside it.
+const HOOD=[[-.2,2.3],[-.25,2.02],[-.5,1.12],[-.58,.94],[-.42,.32],[-.86,.32],[-1.28,.98],[-1.27,1.26],[-.76,2.36]];
+function racer(k,o={}){
+  const a=glow(k.g.acc,1.7),X=.7,R=o.rim||'silver',c1=o.stripe||'white';
+  for(const s of[-1,1]){k.side('body',HOOD,.06,s*X).side('trim',HOOD.map(([z,y])=>[z-.004,y-.004]),.012,s*(X-.045));const f=s*(X+.036);
+    // stripes: bars up the front edge, a line down the back one and another on the foot
+    for(let i=0;i<7;i++){const y=1.53+i*.095,z=-.25-(2.02-y)*.278-.03,l=.36-i*.036;k.box('trim',.01,.034,l,f,y,z-l/2)}
+    k.side(c1,[[-1.235,1.28],[-.735,2.345],[-.68,2.345],[-1.18,1.28]],.008,f).side(c1,[[-1.2,.99],[-.8,.36],[-.74,.36],[-1.12,.99]],.008,f).side('trim',[[-1.1,.99],[-.72,.36],[-.64,.36],[-1.0,.99]],.008,f);
+    k.tube(a,[s*X,2.0,-.225],[s*X,1.14,-.465],.011)}
+  k.sides(.6,.36,X+.044,1.24,-.86);
+  // the hood, the screen in it and the black box behind
+  k.box('trim',1.36,.05,.46,0,2.32,-.5,[.1,0,0]).box('body',1.46,.3,.07,0,2.175,-.235,[-.12,0,0]).sign(1.3,.265,0,2.175,-.196,[-.12,0,0])
+   .side('trim',[[-.8,2.3],[-1.02,2.16],[-1.36,1.86],[-1.42,1.2],[-1.2,.92],[-.86,.92],[-.86,2.3]],1.24,0).box('trim',1.36,1.1,.08,0,1.56,-.87).screen(1.24,.8,0,1.5,-.81);
+  // dashboard
+  k.box('trim',1.36,.3,.32,0,.98,-.52).box('trim',1.36,.24,.08,0,1.05,-.34,[-.4,0,0]).box('trim',1.36,.62,.06,0,.62,-.62).cyl('trim',.04,.34,0,1.0,-.24,[1.15,0,0]);
+  const face=(k,c,r,h,x,u,d)=>k.cyl(c,r,h,x,1.05+u*Math.cos(.4)+d*Math.sin(.4),-.34-u*Math.sin(.4)+d*Math.cos(.4),[Q-.4,0,0]);
+  const N=o.dial||0xff8a2a;for(const[x,r,t]of[[-.35,.082,.9],[.35,.082,-.6],[-.14,.055,.4],[.14,.055,2.2]]){face(k,'metal',r+.01,.02,x,0,.036);face(k,'trim',r,.024,x,0,.036);
+    if(!k.low)for(let i=0;i<9;i++){const q=-.6+i*.545;face(k,glow(i>6?0xff3020:N,1.2),.006,.027,x+Math.cos(PI-q)*r*.8,Math.sin(PI-q)*r*.8,.036)}
+    k.tube(glow(0xff4030,1.5),[x,1.05+.052*Math.sin(.4),-.34+.052*Math.cos(.4)],[x+Math.cos(t)*r*.7,1.05+Math.sin(t)*r*.7*Math.cos(.4)+.052*Math.sin(.4),-.34-Math.sin(t)*r*.7*Math.sin(.4)+.052*Math.cos(.4)],.004)}
+  k.part('start',[-.53,1.07,-.29],k=>{face(k,'trim',.05,.03,-.53,0,.045);face(k,glow(0xffd23f,1.5),.037,.04,-.53,0,.055)}).wheel(.19,0,.98,-.1);
+  // floor, sills and the seat
+  k.box('trim',1.16,.08,2.0,0,.33,.1).box(0x3c4049,.8,.02,.95,0,.378,-.12);if(!k.low)for(let i=0;i<4;i++)k.box('metal',.7,.006,.012,0,.391,-.45+i*.2);
+  for(const s of[-1,1])k.side('body',[[-.78,.3],[-.78,.35],[-.22,.37],[.02,.62],[.36,.66],[.62,.8],[1.0,.8],[1.0,.32]],.24,s*.47);
+  k.part('seat',[0,.5,.4],k=>k.box('cream',.5,.14,.56,0,.5,.36).box('trim',.52,.62,.14,0,.83,.68,[.24,0,0]).box('body',.4,.62,.12,0,.85,.77,[.24,0,0]).box('trim',.3,.16,.1,0,1.17,.82,[.24,0,0]).box('body',.62,.23,.19,0,1.3,.83,[.12,0,0]).box('trim',.4,.11,.02,0,1.31,.922,[.12,0,0]).box('acc',.34,.05,.024,0,1.31,.923,[.12,0,0]).cyl('trim',.15,.04,0,.99,.862,[Q+.24,0,0]).cyl('metal',.115,.045,0,.99,.864,[Q+.24,0,0]).cyl('trim',.105,.05,0,.99,.866,[Q+.24,0,0]));
+  // the tail
+  k.side('body',[[.62,.7],[.74,.9],[1.2,.97],[1.29,.93],[1.25,.7]],1.46,0).box('body',.66,.36,.5,0,.52,.98).box('trim',.78,.2,.03,0,.83,1.275,[-.16,0,0]).sign(.72,.147,0,.83,1.294,[-.16,0,0]);
+  for(const s of[-1,1]){k.box('trim',.3,.18,.03,s*.56,.83,1.272,[-.16,0,0]).box(glow(0xff2430,1.8),.26,.085,.02,s*.56,.855,1.284,[-.16,0,0]).box(glow(0xffa020,1.7),.26,.045,.02,s*.56,.782,1.295,[-.16,0,0]);
+    for(const x of[.095,.235])k.cyl('silver',.062,.24,s*x,.6,1.22,[Q,0,0]).cyl('trim',.046,.244,s*x,.6,1.222,[Q,0,0]);
+    // fat tyres on spoked rims
+    k.cyl('tyre',.34,.34,s*.61,.63,.88,[0,0,Q]).cyl('trim',.245,.35,s*.61,.63,.88,[0,0,Q]).ring(R,.225,s*.785,.63,.88,[0,Q,0],.13).cyl(R,.065,.37,s*.61,.63,.88,[0,0,Q]).cyl('acc',.03,.38,s*.61,.63,.88,[0,0,Q]);
+    for(let i=0;i<5;i++){const q=i*PI*.4+.3;k.box(R,.02,.2,.055,s*.786,.63+Math.cos(q)*.13,.88+Math.sin(q)*.13,[q,0,0])}}
+  k.box('silver',.68,.1,.04,0,.6,1.24);
+  // pedals, and a lever on the right sill
+  k.part('brake',[.24,.66,-.36],k=>k.box('metal',.02,.2,.02,.24,.58,-.33,[-.3,0,0]).box('metal',.13,.1,.025,.24,.48,-.27,[-.6,0,0]).box('red',.1,.02,.027,.24,.48,-.268,[-.6,0,0]))
+   .part('gas',[.42,.66,-.36],k=>k.box('metal',.02,.2,.02,.42,.58,-.33,[-.3,0,0]).box('metal',.1,.17,.025,.42,.48,-.27,[-.6,0,0]).box(0x35d06a,.07,.02,.027,.42,.48,-.268,[-.6,0,0]));
+  const H=o.hand;k.box('trim',.15,.05,.3,.42,.67,.2).part('shift',[.42,.7,.2],k=>k.cyl('metal',.014,H?.46:.24,.42,H?.92:.8,.2,H?[-.12,0,0]:[0,0,0]).put(H?new T.CylinderGeometry(.026,.022,.2,14):new T.SphereGeometry(.045,16,10),H?'red':'trim',[.42,H?1.12:.94,H?.18:.2],H?[-.12,0,0]:[0,0,0]));
+  // what stays on the floor: a flat base, the roller bed and the coin tower
+  const b=o.base||0x6d717d,t=o.tower||-1;k.base(k=>{k.box(b,1.66,.2,2.66,0,.13,-.04).box('trim',1.6,.04,2.6,0,.02,-.04).box('trim',.8,.1,1.5,0,.25,.1).box('trim',.02,.03,1.0,t*.832,.17,.3);
+    for(const s of[-1,1])for(let i=0;i<5;i++)k.box('trim',.2,.012,.01,s*.6,.09+i*.024,1.292);k.box('red',.3,.09,.01,.1,.14,1.292).box('white',.24,.012,.012,.1,.155,1.293).box('white',.24,.012,.012,.1,.125,1.293);
+    for(const s of[-1,1])k.box(k.g.acc,.008,.025,2.4,s*.832,.2,-.04);
+    const x=t*.94;k.box(b,.26,.82,.36,x,.44,-.32).box('trim',.2,.44,.012,x,.52,-.137).box(glow(0xff3b2e,1.6),.05,.05,.01,x-.04,.64,-.129).box(glow(0xffa020,1.6),.05,.05,.01,x+.04,.64,-.129).box('metal',.012,.05,.01,x-.04,.54,-.129).box('metal',.012,.05,.01,x+.04,.54,-.129).box('metal',.14,.08,.01,x,.4,-.129).box(k.g.acc,.2,.03,.014,x,.79,-.138)});
+  o.more?.(k);
+  return{lift:.28,view:[0,1.32,.5],look:[0,1.35,-.5],size:[1.95,2.75],stand:1.95,side:-1.1}}
+// Jets you sit in: hull, wings, tail(s), stick and throttle. Each game passes its own extras.
+function jet(k,o={}){
+  k.ball('body',.6,0,.62,-.95,[1,.7,o.long?2:1.5]).box('body',1.16,.3,1.8,0,.5,.2).box('body',.08,.42,1.7,.6,.78,.2).box('body',.08,.42,1.7,-.6,.78,.2).box('body',1.2,.5,.1,0,.7,1.08).cyl('trim',.3,.36,0,.18,.1).box('trim',1.2,.06,1.3,0,.05,.1)
+   .seat(0,.7,.46);
+  const w=o.wing||.95,sw=o.sweep??-.22,D=o.chord||.62;
+  for(const s of[-1,1]){
+    k.box('body',w,.07,D,s*(.55+w/2),.62,.15,[0,s*sw,0]).box('acc',.16,.075,D+.01,s*(.55+w-.12),.622,.15+Math.sin(-sw)*(w/2-.12),[0,s*sw,0]).box('body',.52,.05,.28,s*.42,.8,1.22,[0,s*sw,0]);
+    const xt=.55+w,zt=.15+Math.sin(-sw)*w/2;k.ball(glow(s<0?0xff3030:0x30ff70,2),.026,s*xt,.63,zt-.12)}
+  k.sides(.8,.3,.645,.77,.3);
+  const fin=[[.75,.8],[1.3,.8],[1.36,1.65],[1.1,1.65]];
+  for(const x of o.one?[0]:[-.52,.52])k.side(o.one&&!o.long?'acc':'body',fin,.07,x).side('acc',[[1.08,1.42],[1.36,1.42],[1.375,1.66],[1.09,1.66]],.074,x);
+  if(o.yoke)k.part('stick',[0,1.0,.06],k=>k.cyl('trim',.02,.2,0,.9,.06).box('trim',.34,.04,.04,0,1.0,.06).box('trim',.04,.15,.04,-.16,1.05,.06).box('trim',.04,.15,.04,.16,1.05,.06));
+  else k.part('stick',[0,.76,.12],k=>k.cyl('trim',.022,.2,0,.84,.12).box('trim',.05,.13,.055,0,.99,.12,[.15,0,0]).ball('red',.016,0,1.06,.13));
+  const levers=o.yoke?[-.52,-.48,-.44,-.4]:[-.46];k.box('trim',.18,.1,.3,-.46,.95,.16).part('throttle',[-.46,.96,.16],k=>{for(const x of levers)k.box('metal',.02,.2,.03,x,1.06,.16,k.rig?[0,0,0]:[.4,0,0]).box(o.yoke?'white':'red',o.yoke?.032:.11,.045,.05,x,1.16,k.rig?.16:.2)});
+  if(k.rig){for(const[n,s]of[['rudl',-1],['rudr',1]])k.part(n,[s*.27,.84,-.3],k=>k.box('metal',.02,.14,.02,s*.27,.78,-.28).box('trim',.15,.12,.03,s*.27,.72,-.25,[-.5,0,0]).box('metal',.12,.015,.032,s*.27,.73,-.248,[-.5,0,0]));k.box('trim',.2,.3,.3,.46,.77,-.2).part('start',[.455,.93,-.2],k=>k.cyl('trim',.05,.03,.455,.92,-.2).cyl(glow(0xffd23f,1.5),.038,.04,.455,.94,-.2)).rams(.4,.55,1.3,1.6)}
+  k.box('trim',1.12,.8,.2,0,1.42,-.5).screen(1.0,.67,0,1.42,-.375).box('acc',1.12,.27,.24,0,1.95,-.48).sign(1.08,.235,0,1.95,-.355).box('trim',.9,.16,.12,0,.98,-.4,[-.4,0,0]);
+  for(let i=0;i<5;i++)k.part('p'+i,[-.32+i*.16,1.0,-.335],k=>k.cyl(glow(k.rig?[0xff4a3a,0x4dffb0,0xffc04d,0x4dc8ff,0xffffff][i]:[0x4dffb0,0xffc04d][i%2],.8),.04,k.rig?.03:.014,-.32+i*.16,1.0,-.335,[Q-.4,0,0]));
+  o.more?.(k);
+  return{lift:.3,view:[0,1.45,.62],look:[0,1.38,-.5],size:[2.7,3],stand:2.05}}
 // Aircraft: a sit-in motion cockpit in the manner of the 1987 deluxe cabinets. A round hull hangs over a wedge base on two
 // slanted arms: big door openings, a smoked canopy, a lit name box, a jet's tail behind the seat and a coin tower beside it.
 const HULL=(()=>{const c=new T.SplineCurve([[-.2,2.1],[-.62,1.98],[-1.02,1.72],[-1.25,1.45],[-1.32,1.12],[-1.2,.72],[-.86,.34],[-.4,.15],[.1,.11],[.55,.2],[.9,.46],[1.1,.84],[1.15,1.2],[1.06,1.56],[.82,1.86],[.42,2.07],[.05,2.13],[-.2,2.1]].map(p=>new T.Vector2(...p)));return c.getPoints(68).slice(0,-1).map(v=>[v.x,v.y])})();
@@ -173,13 +223,15 @@ const B={
  typerush:k=>up(k,k=>{if(k.rig)k.go(.33,1.04,.36,.026);for(let i=0;i<4;i++)k.part('k'+i,[-.225+i*.15-(k.rig?.06:0),1.04,.35],k=>{const X=k.rig?-.285+i*.15:-.225+i*.15;k.box('trim',.13,.04,.14,X,1.03,.35,[.2,0,0]).box([0xb9a1ff,0xffffff,0x1a1a1a,0xff7a5a][i],.1,.05,.11,X,1.05,.35,[.2,0,0])});for(let i=0;i<0;i++)k.box('trim',.13,.04,.14,-.225+i*.15,1.03,.35,[.2,0,0]).box([0xb9a1ff,0xffffff,0x1a1a1a,0xff7a5a][i],.1,.05,.11,-.225+i*.15,1.05,.35,[.2,0,0]);[0xb9a1ff,0xffffff,0xff7a5a].forEach((c,i)=>k.box(c,.2,.27,.025,-.2+i*.2,2.11,.02,[0,0,.18-i*.18]))}),
  striketris:k=>up(k,k=>{if(k.rig)k.joy(-.27,1.01,.36,'red').push('jump',0x31c5ff,.2,1.045,.38,.028).push('reload',0xffcf33,.275,1.045,.36,.028).push('block',0xff4fa0,.35,1.045,.34,.028).go(-.14,1.045,.4,.024);const gun=k=>k.cyl('trim',.05,.1,0,1.07,.36).box('trim',.07,.09,.42,0,1.17,.34,[.1,0,0]).box('metal',.03,.03,.24,0,1.19,.1,[.1,0,0]).box('trim',.06,.17,.07,0,1.08,.48).box(glow(0xffcf33,1.6),.02,.02,.2,0,1.225,.34,[.1,0,0]);k.part('gun',[0,1.07,.36],gun);
   TET.forEach(([c,q],i)=>{for(const[a,b]of q)k.box(glow(c,.95),.074,.074,.074,-.36+(i%3)*.28+a*.078-(i>2?.0:0),2.02+b*.078+(i>2?0:0),i>2?-.22:.08)})}),
- outbackrun:k=>{const v=car(k);k.box(0xffd23f,.3,.3,.02,.52,2.5,-.96,[0,0,PI/4]).box('trim',.24,.24,.022,.52,2.5,-.958,[0,0,PI/4]).box(0xffd23f,.21,.21,.026,.52,2.5,-.956,[0,0,PI/4]).cyl('metal',.015,.2,.52,2.38,-.99);for(const s of[-1,1])k.box('metal',.02,.02,2.2,s*.695,.69,.05);return v},
- handbrakehero:k=>{const v=car(k,{hand:1});k.box('white',.22,.012,.9,-.2,.82,-.78).box('white',.22,.012,.9,.2,.82,-.78).box('body',1.3,.05,.26,0,1.02,1.18).box('trim',.05,.3,.12,-.5,.86,1.18).box('trim',.05,.3,.12,.5,.86,1.18);for(const x of[-.4,-.14,.14,.4])k.cyl('trim',.08,.06,x,.62,-1.27,[Q,0,0]).cyl(glow(0xfff0c0,1.4),.065,.07,x,.62,-1.275,[Q,0,0]);return v},
-// rally car: a pod of lamps on the bonnet and roof, mudflaps and a spare wheel
- tiltrally:k=>{const v=car(k,{tilt:1,auto:1}),W=0xfff3cf;for(const x of[-.3,-.1,.1,.3])k.cyl('trim',.095,.07,x,.76,-1.2,[Q,0,0]).cyl(glow(W,1.4),.078,.08,x,.76,-1.207,[Q,0,0]);
-  k.box('trim',1.36,.05,.08,0,2.4,-.9);for(const x of[-.48,-.16,.16,.48])k.cyl('trim',.1,.08,x,2.49,-.9,[Q,0,0]).cyl(glow(W,1.7),.08,.086,x,2.49,-.895,[Q,0,0]);
-  for(const s of[-1,1])k.box('red',.2,.3,.02,s*.64,.24,1.13).box('acc',.012,.13,1.7,s*.694,.52,.1).box('trim',.012,.05,1.7,s*.695,.41,.1);
-  k.cyl('tyre',.27,.15,0,.86,1.02,[0,0,0]).cyl('acc',.15,.16,0,.862,1.02).cyl('trim',.05,.18,0,.862,1.02).box('white',.34,.26,.02,0,.64,1.255).box('trim',.2,.03,.024,0,.67,1.256).box('trim',.2,.03,.024,0,.6,1.256);return v},
+ outbackrun:k=>racer(k,{base:0x5f636e,more(k){k.box(0xffd23f,.3,.3,.02,.5,2.52,-.4,[0,0,PI/4]).box('trim',.24,.24,.022,.5,2.52,-.399,[0,0,PI/4]).box(0xffd23f,.21,.21,.026,.5,2.52,-.398,[0,0,PI/4]).cyl('metal',.015,.2,.5,2.38,-.42)}}),
+ handbrakehero:k=>racer(k,{hand:1,rim:'white',stripe:0xffd21f,base:0x2b3040,tower:1,more(k){k.box('trim',1.3,.05,.08,0,2.38,-.4);for(const x of[-.45,-.15,.15,.45])k.cyl('trim',.095,.08,x,2.46,-.4,[Q,0,0]).cyl(glow(0xfff0c0,1.5),.076,.086,x,2.46,-.397,[Q,0,0]);k.box('white',.16,.02,.5,-.22,.945,.98,[-.15,0,0]).box('white',.16,.02,.5,.22,.945,.98,[-.15,0,0])}}),
+// a stand-up racer: a wheel, a brake button and a row of rally lamps
+ tiltrally:k=>up(k,k=>{const W=0xfff3cf;
+  // the wheel stands off the front on its column, brake to the right of it
+  k.cyl('trim',.045,.24,0,1.0,.47,[1.0,0,0]).box('trim',.22,.14,.14,0,.98,.42,[.3,0,0]).wheel(.165,0,1.05,.57,-.62)
+   .push('brake',0xff2a20,.34,1.05,.36,.05).go(-.34,1.05,.36,.036);
+  k.box('trim',.98,.05,.08,0,2.02,.1);for(const x of[-.36,-.12,.12,.36])k.cyl('trim',.095,.08,x,2.1,.1,[Q,0,0]).cyl(glow(W,1.7),.076,.086,x,2.1,.105,[Q,0,0]);
+  for(const s of[-1,1])k.box('acc',.012,.1,.76,s*.538,.1,.02)},{w:1,scr:[.88,.568]}),
 // a skate ramp to stand on, with a board you ride
  kickflipcity:k=>{const ramp=[[-1.1,0],[.55,0],[.55,.03],...[...Array(9)].map((_,i)=>{const a=i/8*Q;return[.45-Math.sin(a)*1.0,.03+(1-Math.cos(a))*.95]}),[-1.1,.98]];
   k.box(0xd9cdb8,2.3,.12,2.5,0,.06,.2).box('acc',2.34,.05,2.54,0,.03,.2);for(const s of[-1,1])k.side(0x7cc4d8,ramp.map(([z,y])=>[z,y+.12]),.32,s*.94).tube('metal',[s*.78,1.12,-.6],[s*1.1,1.12,-.6],.028);
@@ -218,11 +270,16 @@ const B={
   const w=at(-.37);k.cyl('metal',.022,w[1]-.05,0,w[1]/2,w[2]).cyl('trim',.2,.03,0,.02,w[2],[0,0,0],.12);
   if(k.rig)k.box('trim',.1,.07,.1,.36,.84,-.1).part('start',[.36,.89,-.09],k=>k.cyl('trim',.045,.02,.36,.885,-.09,[.4,0,0]).cyl(glow(0xffffff,1.3),.034,.03,.36,.892,-.088,[.4,0,0]));
   return{view:[0,1.7,1.05],look:[0,1.35,.0],size:[1.2,1.35],stand:1.45,drum:{p:at(.012),rx:t-Q,r:.224}}},
- kestrelstrike:k=>plane(k,{rays:[0x20f0e0,0xff2fb0],keel:0xff2fb0,arm:0x3a4a66,base:0x10182c,flame:0x20f0e0,more(k){const c=glow(0x20f0e0,1.9),m=glow(0xff2fb0,1.9);for(const s of[-1,1]){k.tube(c,[s*.77,.24,-1.08],[s*.77,1.4,-.14],.011).tube(m,[s*.77,.24,-.66],[s*.77,1.26,.04],.011);HULL.forEach((p,i)=>{const q=HULL[(i+1)%HULL.length];if(p[1]>1.5&&p[0]<-.1)k.tube(c,[s*.66,p[1],p[0]],[s*.66,q[1],q[0]],.01)})}}}),
+ kestrelstrike:k=>up(k,k=>{const c=glow(0x20f0e0,1.8),m=glow(0xff2fb0,1.8);
+  // an 8-way stick in an eight-sided gate, a light for each way
+  k.put(new T.CylinderGeometry(.085,.095,.022,8),'trim',[-.23,1.03,.35],[.2,PI/8,0]);for(let i=0;i<8;i++){const q=i*PI/4;k.cyl(i%2?m:c,.007,.01,-.23+Math.sin(q)*.07,1.043-Math.cos(q)*.014,.35+Math.cos(q)*.07)}
+  k.joy(-.23,1.03,.35,0xff2fb0).push('p0',0xff4a3a,.0,1.045,.385,.036).push('p1',0xffc04d,.115,1.05,.35,.036).push('p2',0x35d06a,.23,1.045,.385,.036).push('p3',0xffffff,.4,1.06,.29,.02).go(.4,1.04,.39,.028);
+  // a neon jet on the roof
+  const J=[[0,.3],[.05,.16],[.3,-.04],[.3,-.1],[.07,-.06],[.14,-.16],[0,-.12]],p=(q,s)=>[q[0]*s*1.15,2.2+q[1]*.9,.05];k.box('trim',.5,.05,.2,0,2.0,.03);for(const s of[-1,1])J.slice(1).forEach((q,i)=>k.tube(i>2?m:c,p(J[i],s),p(q,s),.011))},{w:1,scr:[.87,.583]}),
  hornetbay:k=>plane(k,{hull:0x8f9db0,rays:['white',0xc8202c],keel:0x1f4f9a,base:0x1f4f9a}),
  ranairwing:k=>plane(k,{rays:['white',0x1f3f8a],keel:0x1f3f8a,base:0x24407e,engines:[0],more(k){for(const s of[-1,1])k.cyl(0x1f3f8a,.1,.012,s*.655,.74,-.86,[0,0,Q]).cyl('white',.072,.014,s*.655,.74,-.86,[0,0,Q]).cyl('red',.04,.016,s*.655,.74,-.86,[0,0,Q])},plan:[[0,.4],[.035,.22],[.05,.08],[.3,-.16],[.3,-.22],[.05,-.2],[.05,-.28],[.14,-.36],[.14,-.39],[0,-.36]]}),
- projectx15:k=>plane(k,{rays:['white',0x17181d],keel:'white',arm:0x3c3f4a,base:0x24262e,engines:[0],flame:0xff9a3c,plan:[[0,.42],[.04,.3],[.045,.02],[.18,-.1],[.18,-.16],[.05,-.17],[.05,-.26],[.17,-.36],[.17,-.4],[0,-.4]]}),
- flykaitak:k=>plane(k,{yoke:1,rays:['white',0x0d7a4e],keel:0x0d7a4e,base:0x0d7a4e,plan:[[0,.4],[.045,.32],[.05,.1],[.42,-.12],[.42,-.17],[.05,-.06],[.04,-.28],[.16,-.36],[.16,-.4],[0,-.37]],more(k){for(let r=0;r<2;r++)for(let i=0;i<10;i++)k.box((i+r)%2?0xf0641e:0xffffff,.118,.05,.02,-.531+i*.118,.72+r*.05,1.125,[-.2,0,0])}}),
+ projectx15:k=>jet(k,{one:1,long:1,wing:.5,sweep:-.3,more(k){k.box('white',.4,.03,.2,0,1.05,-1.0,[.3,0,0]).cyl('trim',.26,.12,0,.66,1.16,[Q,0,0]).cyl(glow(0xff9a3c,2),.2,.14,0,.66,1.165,[Q,0,0]);for(const s of[-1,1])k.box('white',.008,.09,1.3,s*.643,.55,.2)}}),
+ flykaitak:k=>jet(k,{yoke:1,one:1,wing:1.05,sweep:-.35,more(k){for(const s of[-1,1]){for(const[x,z]of[[.95,-.1],[1.35,.12]])k.cyl('metal',.11,.36,s*x,.48,z,[Q,0,0]).cyl('trim',.09,.37,s*x,.48,z,[Q,0,0]);k.box('acc',.01,.09,1.7,s*.645,.95,.2);for(let i=0;i<9;i++)k.box('glass',.012,.05,.06,s*.646,1.02,-.5+i*.18)}for(let r=0;r<2;r++)for(let i=0;i<10;i++)k.box((i+r)%2?0xf0641e:0xffffff,.112,.06,.02,-.504+i*.112,2.14+r*.06,-.4)}}),
  jingleflip:k=>{const t=[.11,0,0];k.box('body',.74,.34,1.35,0,.86,0,t).box('metal',.78,.03,1.39,0,1.022,0,t).box('body',.78,.74,.22,0,1.5,-.6);
   k.pic('side',1.15,.27,.374,.86,0,[0,Q,0]).pic('side',1.15,.27,-.374,.86,0,[0,-Q,0]);
   k.pic('screen',.64,1.2,0,1.043,0,[-Q+.11,0,0]);
