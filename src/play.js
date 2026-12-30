@@ -43,6 +43,9 @@ export const PLAY = {
   crossfaderhero: { from: 'https://crossfaderhero.com', tail: cab(`
     start(){const all=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),n=document.querySelector('input[placeholder*=flyer]');if(n&&!n.value)all().find(b=>/suggest/i.test(b.textContent))?.click();setTimeout(()=>{const v=all(),t=r=>v.find(b=>r.test(b.textContent)),x=t(/skip/i)||t(/go to the decks|enter|start|let.s go|set up|continue|save|done|got it/i);if(x)return x.click();},120)},set(){},get(){return{on:false}}`) },
   lanparty1998: { from: 'https://lanparty1998.com', net: 'wss://room.lanparty1998.com https://room.lanparty1998.com', cdn: 'https://cdn.emulatorjs.org' },
+  shaperush: { from: 'https://shaperush.me' },
+  shaperecall: { from: 'https://shaperush.me', home: 'recall/' },
+  doodleduel: { from: 'https://doodleduel.me' },
   jingleflip: { from: 'https://jingleflip.com' },
   breakdancehero: { from: 'https://breakdancehero.com' },
 };
@@ -54,7 +57,7 @@ export async function play(req) {
   if (rest[0] === 'metrics') return new Response(null, { status: 204 }); // visit counts stay on the games' own sites
   const h = new Headers();
   for (const k of ['accept', 'range', 'if-none-match', 'if-modified-since']) if (req.headers.get(k)) h.set(k, req.headers.get(k));
-  const r = await fetch(`${g.from}/${rest.join('/')}${u.search}`, { method: req.method, headers: h }), type = r.headers.get('content-type') || '';
+  const r = await fetch(`${g.from}/${rest.join('/') || g.home || ''}${u.search}`, { method: req.method, headers: h }), type = r.headers.get('content-type') || '';
   const out = new Headers();
   for (const k of ['content-type', 'cache-control', 'etag', 'last-modified', 'accept-ranges', 'content-range']) if (r.headers.get(k)) out.set(k, r.headers.get(k));
   out.set('x-content-type-options', 'nosniff'); out.set('x-robots-tag', 'noindex'); out.set('content-security-policy', csp(g));
@@ -74,6 +77,7 @@ export function page(html, slug) {
     .replace(/<head[^>]*>/i, (m) => `${m}<script src="/bridge.js" data-g="${slug}"${pad ? ' data-pad' : ''}${live ? ` data-live="${new URL(PLAY[slug].from).host}"` : ''}></script>`)
     .replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/g, (m, a, b, c) => a + b.replace(/:(\s*)"\/(?!\/)/g, `:$1"/g/${slug}/`) + c)
     .replace(/\bimport\((['"])\/(?!\/)/g, `import($1/g/${slug}/`);
+  html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, (m) => m.replace(/url\((['"]?)\/(?!\/|g\/)/g, `url($1/g/${slug}/`));
   if (css) html = html.replace(/<\/head>/i, (m) => `<style>${css}</style>${m}`);
   if (tail) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, (m) => `<script>${tail}</script>${m}`);
   if (hook) html = html.replace(hook[0], () => hook[1] + (hook[2] ? '' : hook[0]));

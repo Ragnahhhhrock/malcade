@@ -4,7 +4,7 @@ fs.rmSync('public/arcade',{recursive:true,force:true});
 await bundle({entryPoints:{arcade:'arcade/main.js'},outdir:'public/arcade',bundle:true,splitting:true,format:'esm',minify:true,target:'es2022',chunkNames:'[name]-[hash]',legalComments:'eof'});
 const dir=process.env.ART_DIR;
 if(dir){const {default:sharp}=await import('sharp');fs.mkdirSync('public/art',{recursive:true});
- for(const g of GAMES){const f=['.jpg','.png'].map(e=>`${dir}/${g.slug}${e}`).find(p=>fs.existsSync(p)),n=build(g.slug).art.find(a=>a.k==='name');
+ for(const g of GAMES){if(!['.jpg','.png'].some(e=>fs.existsSync(`${dir}/${g.slug}${e}`)))continue;const f=['.jpg','.png'].map(e=>`${dir}/${g.slug}${e}`).find(p=>fs.existsSync(p)),n=build(g.slug).art.find(a=>a.k==='name');
   // the picture, 640x336, with a name board under it, cut to the shape of this cabinet's sign
   const W=640,H=Math.round(W*n.h/n.w),[x0,y0,x1,y1]=g.title,px=.02,py=.025,l=Math.max(0,x0-px)*1200|0,t=Math.max(0,y0-py)*630|0,w=Math.min(1200-l,(x1-x0+2*px)*1200|0),h=Math.min(630-t,(y1-y0+2*py)*630|0);
   const k=Math.min(W/w,H/h),tw=Math.round(w*k),th=Math.min(H,Math.round(h*k));
