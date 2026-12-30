@@ -17,7 +17,13 @@ await p.addStyleTag({content:'#hud,#help,#here,#stick,#start,#bar,#tags,#tube,#n
 for(let i=0;i<20;i++){await adv();await nap(60)} // bloom chunk
 await p.clock.pauseAt(await p.evaluate(()=>Date.now())+500);await p.clock.pauseAt(await p.evaluate(()=>Date.now())+500);L('ready');await p.evaluate(()=>{__t.enter();window.__skip=1});
 const cams=(S.cam[fmt]||S.cam.wide||S.cam);
-await p.evaluate(k=>{window.__k=k;const ease=u=>u*u*(3-2*u);window.__u=0;window.__cam=C=>{let K=window.__k;const seat=__t.at?.m?.parts.seat;const a0=K[K.length-1];if(a0.seat&&window.__u>=a0.t){if(seat)seat.visible=false;const v=__t.at.m.seat(C.aspect);C.fov=v.fov;C.updateProjectionMatrix();return}K=K.filter(k=>!k.seat);if(seat)seat.visible=true;let i=0;while(i<K.length-2&&window.__u>K[i+1].t)i++;const a=K[i],b=K[i+1]||a,r=b.t>a.t?Math.max(0,Math.min(1,(window.__u-a.t)/(b.t-a.t))):0,u=a.lin?r:ease(r),m=(x,y)=>x.map((v,j)=>v+(y[j]-v)*u);const e=m(a.p,b.p),l=m(a.l,b.l);C.position.set(...e);C.up.set(0,1,0);C.lookAt(...l);C.fov=a.f+((b.f??a.f)-a.f)*u;C.updateProjectionMatrix();C.updateMatrixWorld()}},cams);
+await p.evaluate(v=>{window.__spline=v},!!S.spline);await p.evaluate(k=>{window.__k=k;window.__u=0;window.__cam=C=>{const u=window.__u,seat=__t.at?.m?.parts.seat,ks=window.__k;const put=(e,l,f)=>{C.position.set(...e);C.up.set(0,1,0);C.lookAt(...l);C.fov=f;C.updateProjectionMatrix();C.updateMatrixWorld()};
+ const sg=[...ks].reverse().find(k=>(k.seat||k.orb)&&u>=k.t-1e-6&&!(k.orb&&ks.some(q=>!q.orb&&q.t<=u&&q.t>k.t)));
+ if(sg?.seat){if(seat)seat.visible=false;const v=__t.at.m.seat(C.aspect);C.fov=v.fov;C.updateProjectionMatrix();return}if(seat)seat.visible=true;
+ if(sg?.orb){const o=__t.by[sg.orb],r=Math.min(1.1,(u-sg.t)/sg.d),z=1-Math.pow(1-Math.min(1,r),2.6),e=.55*r+.45*(1-(1-r)*(1-r)),L=(v,k)=>v[0]+(v[1]-v[0])*k,A=o.turn+L(sg.a,e),R=L(sg.r,e);return put([o.x+Math.sin(A)*R,L(sg.h,e),o.z+Math.cos(A)*R],[o.x,sg.y,o.z],L(sg.f,z))}
+ const K=ks.filter(k=>k.p);let i=0;while(i<K.length-2&&u>K[i+1].t)i++;const a=K[i],b=K[i+1]||a,r=b.t>a.t?Math.max(0,Math.min(1,(u-a.t)/(b.t-a.t))):0;
+ if(window.__spline){const p=K[i-1]||a,n=K[i+2]||b,cr=(w,x,y,z)=>.5*(2*x+(y-w)*r+(2*w-5*x+4*y-z)*r*r+(3*x-w-3*y+z)*r*r*r),V=k=>a[k].map((_,j)=>cr(p[k][j],a[k][j],b[k][j],n[k][j]));return put(V('p'),V('l'),cr(p.f,a.f,b.f,n.f))}
+ const w=a.lin?r:a.in?r*r*r:r*r*(3-2*r),m=(x,y)=>x.map((v,j)=>v+(y[j]-v)*w);put(m(a.p,b.p),m(a.l,b.l),a.f+(b.f-a.f)*w)}},cams);
 const S0=!S.game;let g=null;const J=f=>p.evaluate(`(()=>{const m=__t.at?.m,c=n=>m.controls.find(c=>c.n===n);${f}})()`);
 if(S.game){await p.evaluate(g=>{__t.stepUp(__t.by[g])},S.game);
   for(let i=0;i<300;i++){await adv();if(await J('return m?.on>=1'))break;if(i%10===9)L('seat',i,await J('return [m?.on,m?.ready]'));await nap(60)}L('seated');

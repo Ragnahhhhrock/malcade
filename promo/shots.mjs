@@ -1,18 +1,30 @@
-const hold=(J,code,on)=>J(`m.key({code:'${code}'},${on})`);
-// p camera, l look at, f field of view; seat: the player's own view from time t
+// Second cut. Times are beats of the Shape Rush anthem at 132 BPM; the drop is 2.4 s in.
+const hold=(J,code,on)=>J(`m.key({code:'${code}'},${on})`),B=60/132,H=.1;
+// orb: a semi orbit. o machine, a angles from its front, r distance, h height, y look height, f field of view, from beat b0 for n beats
+const orb=(o,a,r,h,y,f,n,b0=0)=>({orb:o,a,r,h,y,f,t:b0*B,d:n*B});
+const both=(o,a,r,h,y,f,n,k=1.1,df=12)=>({wide:[orb(o,a,r,h,y,f,n)],tall:[orb(o,a,r.map(v=>v*k),h,y,f.map(v=>v+df),n)]});
+const quick=(o,a,r,h,y,f)=>({len:.5*B+H,cam:both(o,a,r,h,y,f,.6)});
 export const SHOTS={
- enter:{len:4,cam:{wide:[{t:0,p:[-1.2,1.7,5.2],l:[-1.6,1.75,-10],f:60},{t:4,p:[-2.2,1.6,-2.6],l:[-1.5,2.0,-10],f:58}],tall:[{t:0,p:[-2.6,1.75,2.2],l:[-8.6,1.05,-5.4],f:62},{t:1.5,p:[-2.9,1.7,.9],l:[-7.6,1.1,-6.4],f:64},{t:4,p:[-1.8,1.6,-.9],l:[-1.4,2.0,-10],f:73}]}},
- row:{len:2,cam:{wide:[{t:0,p:[-8.2,1.6,-6.7],l:[-10.6,1.3,-9.2],f:56,lin:1},{t:2,p:[-11.2,1.55,-6.5],l:[-13.2,1.25,-9.2],f:56}],tall:[{t:0,p:[-8.4,1.6,-6.3],l:[-10,1.25,-9.2],f:66,lin:1},{t:2,p:[-11.4,1.55,-6.2],l:[-12.8,1.2,-9.2],f:66}]}},
- car:{len:3,game:'outbackrun',warm:270,cam:{wide:[{t:0,p:[-10.7,1.95,-3.0],l:[-14.2,1.0,-5],f:48},{t:1.4,p:[-11.4,1.85,-3.3],l:[-14.4,1.1,-5],f:48},{t:1.4,seat:1}],tall:[{t:0,p:[-10.4,2.1,-3.0],l:[-14.1,1.05,-5],f:66},{t:1.4,p:[-11,2.0,-3.3],l:[-14.2,1.1,-5],f:66},{t:1.4,seat:1}]},
+ open:{len:2.4+H,cam:{wide:[{t:0,p:[-.2,1.7,5.4],l:[-2.4,1.6,-10],f:58,lin:1},{t:1.75,p:[-1.0,1.65,2.6],l:[-1.6,2.1,-10],f:58,in:1},{t:2.42,p:[-1.4,2.75,-7.6],l:[-1.4,3.0,-10],f:84}],
+   tall:[{t:0,p:[-2.6,1.75,2.4],l:[-8.6,1.05,-5.4],f:62,lin:1},{t:.8,p:[-2.7,1.72,1.8],l:[-7.4,1.1,-6.4],f:63},{t:1.75,p:[-1.5,1.65,.4],l:[-1.4,2.1,-10],f:72,in:1},{t:2.42,p:[-1.4,2.75,-7.2],l:[-1.4,3.0,-10],f:92}]}},
+ car:{len:6*B+H,game:'outbackrun',warm:270,cam:{wide:[orb('outbackrun',[1.15,-.55],[4.3,3.5],[1.2,2.2],1.0,[58,50],4),{t:4*B,seat:1}],tall:[orb('outbackrun',[1.05,-.5],[4.6,4.0],[1.2,2.3],1.05,[72,64],4),{t:4*B,seat:1}]},
   play:async(i,J)=>{if(i===0)return J('m.start()');await J(`c('gas').stick=1;c('wheel').stick=${(Math.sin(i/30)*.17).toFixed(3)}`)}},
- pinball:{len:2,game:'jingleflip',warm:277,cam:{wide:[{t:0,p:[-6.35,1.95,-1.1],l:[-7.7,1.05,-3],f:46},{t:.7,p:[-6.7,2.0,-1.2],l:[-7.7,1.02,-3],f:46},{t:.7,p:[-7.7,2.02,-2.1],l:[-7.7,.93,-2.85],f:52,lin:1},{t:2,p:[-7.7,1.98,-2.15],l:[-7.7,.93,-2.85],f:50}],tall:[{t:0,p:[-6.4,2.0,-.9],l:[-7.7,1.05,-3],f:62},{t:.8,p:[-6.7,2.05,-1.0],l:[-7.7,1.02,-3],f:62},{t:.8,seat:1}]},
+ pinball:{len:4*B+H,game:'jingleflip',warm:270,cam:{wide:[orb('jingleflip',[-.95,.5],[2.9,2.3],[1.5,2.1],1.0,[56,48],2),{t:2*B,p:[-7.7,2.02,-2.1],l:[-7.7,.93,-2.85],f:54,lin:1},{t:4*B,p:[-7.7,1.9,-2.25],l:[-7.7,.93,-2.85],f:48}],tall:[orb('jingleflip',[-.9,.5],[3.1,2.6],[1.6,2.2],1.0,[70,62],2),{t:2*B,seat:1}]},
   play:async(i,J)=>{if(i===0)return J('m.start()');if(i===12)await hold(J,'Space',true);if(i===45)await hold(J,'Space',false);if(i>70){const n=i%18;if(n===0)await hold(J,'ArrowLeft',true);if(n===5)await hold(J,'ArrowLeft',false);if(n===8)await hold(J,'ArrowRight',true);if(n===13)await hold(J,'ArrowRight',false)}}},
- plane:{len:3,game:'ranairwing',warm:100,cam:{wide:[{t:0,p:[17.3,2.1,-4.5],l:[14.4,1.15,-7.7],f:46},{t:1.4,p:[16.7,2.0,-4.7],l:[14.4,1.2,-7.8],f:46},{t:1.4,seat:1}],tall:[{t:0,p:[17.1,2.2,-3.9],l:[14.4,1.15,-7.7],f:62},{t:1.4,p:[16.6,2.1,-4.2],l:[14.4,1.2,-7.8],f:62},{t:1.4,seat:1}]},
-  play:async(i,J)=>{if(i===0)return J('m.start()');if(i===5)await hold(J,'Equal',true);if(i===60)await hold(J,'Equal',false);if(i===97)await hold(J,'KeyZ',true);if(i===103)await hold(J,'KeyZ',false);if(i>140)await J(`c('stick').stick=[${(Math.sin((i-140)/16)*.5).toFixed(3)},.32]`)}},
- // quick cuts, half a second each
- dance:{len:.5,cam:{wide:[{t:0,p:[6.4,1.6,-4.6],l:[5.4,1.05,-7.9],f:46,lin:1},{t:.5,p:[6.1,1.6,-4.9],l:[5.4,1.05,-7.9],f:46}],tall:[{t:0,p:[6.2,1.6,-4.4],l:[5.4,1.1,-7.9],f:60,lin:1},{t:.5,p:[6.0,1.6,-4.7],l:[5.4,1.1,-7.9],f:60}]}},
- putt:{len:.5,cam:{wide:[{t:0,p:[4.6,1.9,4.6],l:[2.8,.95,1.2],f:46,lin:1},{t:.5,p:[4.3,1.85,4.4],l:[2.8,.95,1.2],f:46}],tall:[{t:0,p:[4.4,2.0,5],l:[2.8,1,1.2],f:60,lin:1},{t:.5,p:[4.1,1.95,4.8],l:[2.8,1,1.2],f:60}]}},
- sizzle:{len:.5,cam:{wide:[{t:0,p:[4.5,1.7,4.9],l:[7.3,1.15,3.8],f:48,lin:1},{t:.5,p:[4.7,1.7,4.6],l:[7.3,1.15,3.8],f:48}],tall:[{t:0,p:[4.1,1.7,4.7],l:[7.3,1.2,3.8],f:58,lin:1},{t:.5,p:[4.3,1.7,4.5],l:[7.3,1.2,3.8],f:58}]}},
- decks:{len:.5,cam:{wide:[{t:0,p:[16.1,1.9,5.8],l:[18.9,1.15,4.7],f:48,lin:1},{t:.5,p:[16.3,1.9,5.5],l:[18.9,1.15,4.7],f:48}],tall:[{t:0,p:[15.6,1.9,5.6],l:[18.9,1.2,4.7],f:60,lin:1},{t:.5,p:[15.8,1.9,5.4],l:[18.9,1.2,4.7],f:60}]}},
- out:{len:4,cam:{wide:[{t:0,p:[-1.4,2.2,-5.2],l:[-1.4,2.75,-10],f:50},{t:4,p:[-1.4,2.0,-1.4],l:[-1.4,2.1,-10],f:56}],tall:[{t:0,p:[-1.4,1.8,-1.3],l:[-1.4,2.3,-10],f:73},{t:4,p:[-1.4,1.9,1.8],l:[-1.4,1.9,-10],f:73}]}},
+ plane:{len:4*B+H,game:'ranairwing',warm:112,cam:{wide:[orb('ranairwing',[-.2,1.15],[4.6,4.0],[1.3,2.3],1.15,[58,50],2),{t:2*B,seat:1}],tall:[orb('ranairwing',[-.1,.95],[4.8,4.2],[1.3,2.4],1.15,[72,64],2),{t:2*B,seat:1}]},
+  play:async(i,J)=>{if(i===0)return J('m.start()');if(i===5)await hold(J,'Equal',true);if(i===60)await hold(J,'Equal',false);if(i===97)await hold(J,'KeyZ',true);if(i===103)await hold(J,'KeyZ',false);if(i>132)await J(`c('stick').stick=[${(Math.sin((i-132)/15)*.55).toFixed(3)},.32]`)}},
+ draw:{len:2*B+H,cam:both('shaperecall',[-.85,.6],[3.5,2.9],[1.3,1.8],1.15,[60,52],2,1,10)},
+ rally:{len:2*B+H,cam:both('tiltrally',[-.75,.8],[4.2,3.7],[1.2,2.1],1.0,[58,50],2)},
+ tabla:{len:2*B+H,cam:both('tablahero',[.8,-.6],[2.9,2.2],[1.3,1.9],1.15,[58,50],2)},
+ skate:{len:2*B+H,cam:both('kickflipcity',[-.6,.5],[3.0,2.6],[1.3,1.9],1.05,[62,54],2)},
+ dance:{len:2*B+H,cam:both('breakdancehero',[.8,-.55],[3.9,3.1],[.9,1.8],1.1,[60,50],2)},
+ q1:quick('sausagesizzlehero',[-.5,-.1],[3,2.6],[1.5,1.6],1.1,[56,48]),q2:quick('crossfaderhero',[.5,.1],[2.9,2.5],[1.6,1.7],1.15,[56,48]),
+ q3:quick('santaputt',[.6,.2],[4,3.5],[1.7,1.8],.9,[54,46]),q4:quick('lanparty1998',[-.5,-.1],[2.4,2],[1.5,1.5],.95,[56,48]),
+ q5:quick('striketris',[.5,.1],[2.5,2.1],[1.5,1.6],1.2,[56,48]),q6:quick('handbrakehero',[-.7,-.3],[4,3.6],[1.7,1.9],1,[54,48]),
+ q7:quick('bubblebauble',[.5,.1],[2.4,2],[1.5,1.6],1.2,[56,48]),q8:quick('findbarry',[-.6,-.2],[2.2,1.8],[1.6,1.7],.8,[58,50]),
+ fly:{len:4*B+H,cam:{spline:1,wide:[{t:0,p:[14.5,1.9,-1.2],l:[6,1.5,-1],f:80},{t:.7,p:[8.6,1.6,-1],l:[1,1.5,-2.2],f:84},{t:1.3,p:[3.4,1.6,-1.2],l:[-1.6,2,-10],f:76},{t:1.92,p:[-1.2,1.7,-1.3],l:[-1.4,2.1,-10],f:60}],
+   tall:[{t:0,p:[14.5,1.9,-1.2],l:[6,1.5,-1],f:88},{t:.7,p:[8.6,1.6,-1],l:[1,1.5,-2.2],f:90},{t:1.3,p:[3.4,1.6,-.9],l:[-1.6,2,-10],f:82},{t:1.92,p:[-1.2,1.7,-.8],l:[-1.4,2.1,-10],f:75}]}},
+ end:{len:10*B+.6,cam:{wide:[{t:0,p:[-1.0,1.65,-1.5],l:[-1.4,2.1,-10],f:60},{t:2.4,p:[-2.6,1.8,-1.0],l:[-1.4,2.05,-10],f:56},{t:5.2,p:[-4.3,1.95,-1.3],l:[-1.4,2.05,-10],f:54}],
+   tall:[{t:0,p:[-1.0,1.65,-.9],l:[-1.4,2.1,-10],f:75},{t:2.4,p:[-2.3,1.8,-.4],l:[-1.4,2.1,-10],f:73},{t:5.2,p:[-3.8,1.9,-.6],l:[-1.4,2.1,-10],f:73}]}},
 };
+SHOTS.fly.spline=SHOTS.end.spline=1;
