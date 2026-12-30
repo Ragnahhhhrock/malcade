@@ -24,6 +24,16 @@ Tabla Hero's drum head is `arcade/drum.js`. Kickflip City's board is a `deck` co
 
 Vehicle games mix four kinds of cabinet, all in `cabinets.js`: `plane` (a sit-in cockpit shaped after the 1987 deluxe motion cabinets: Ran Air Wing, Hornet Bay), `jet` (a small aircraft you sit in: Fly Kai Tak, Project X-15), `racer` (a moving car shaped after the 1986 deluxe cabinets: Outback Run, Handbrake Hero) and `up` with `w:1` (fixed stand-up machines with no motion: Tilt Rally with a wheel, Kestrel Strike with an 8-way stick). Each game sets its own colours and extras. `node arcade/check-look.mjs <slug>` takes pictures of a machine from all round.
 
+Sugar Brick Road sits in `mouth`, a giant open mouth with the screen in its throat. Its Camera button starts the game's own face control: turn your head to steer, open your mouth to chomp. Press it again to go back to the stick. Kestrel Strike and Kickflip City run in their mobile layouts on tall screens.
+
+Bauble Smash and Pumpkin Smash have a sloping bed to hit (`smasher` in `cabinets.js`). `arcade/smash.js` reads what the game has out and puts the same things on the bed, in the same places, as solid objects. A blow from the hammer on one smashes that one in the game. `node arcade/check-smash.mjs <slug> [phone]` plays them.
+
+The menu on the opening screen is `arcade/menu.mjs`: parent categories, child categories and the games in each. `npm run build` writes it into `index.html` and cuts the pictures in `public/thumb`. `node arcade/check-menu.mjs` goes through it.
+
+Every control has a label that stays up while you play. `node arcade/check-labels.mjs desk|phone <port> <slugs>` reports labels that overlap or leave the screen.
+
+Every game has its own address, `malcade.malgordon.com/<slug>`, with its own title and share picture (`public/share`, made by `node arcade/share.mjs <port> <slugs>`). It opens the arcade at that machine. The older `/#<slug>` links still work.
+
 - `src/play.js` serves the games read-only under `/g/<slug>/`, so the cabinet can reach their controls. The games' own sites are not changed, and scores and visit counts are not sent. A game's text hook must match its live page: if a game changes, check its machine again.
 - `arcade/machine.js` has each machine's controls, seat position, CRT glass and hydraulics. `public/bridge.js` runs inside the game.
 - `arcade/floor.js` runs the idle machines: demo loops on the nearest screens, blinking lamps, and sound that grows as you walk closer. The loops are `public/attract/<slug>.mp4` and `.mp3`. A machine without them shows its artwork and stays quiet.

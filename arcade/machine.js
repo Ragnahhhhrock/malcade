@@ -1,6 +1,6 @@
 // Machines you operate: the game runs on the cabinet's own screen, and its stick, wheel, pedals and buttons drive it.
 import * as T from 'three';
-import {Slate} from './tablet.js';import {Drum} from './drum.js';
+import {Slate} from './tablet.js';import {Drum} from './drum.js';import {Smash} from './smash.js';
 const L=['ArrowLeft','KeyA'],R=['ArrowRight','KeyD'],U=['ArrowUp','KeyW'],D=['ArrowDown','KeyS'];
 const START={n:'start',t:'press',keys:['Enter','Digit1'],r:.075,tag:'Start',key:'Enter',down:[0,-.015,0]};
 const NAME_OF=k=>[].concat(k)[0].replace(/^Key|^Digit/,'');
@@ -13,7 +13,7 @@ const lever=o=>({n:'throttle',t:'lever',keys:[['Equal','PageUp','NumpadAdd'],['M
 const rudder=(a,b,o)=>[{n:'rudl',t:'pedal',keys:[a],send:a,r:.1,tag:'Rudder',key:'Q',at:[0,-.12,.05],...o},{n:'rudr',t:'pedal',keys:[b],send:b,r:.1,tag:'Rudder',key:'E',at:[0,-.12,.05],...o}];
 const ENTER={...START,keys:['Enter']};
 const jump=(tag)=>({page:[640,480],...UPR,start:['.primary'],controls:[hit('jump',tag,['Space','ArrowUp'],'Space',{r:.1}),START]});
-const WH={page:[780,560],eye:[0,1.66,.6],look:[0,1.2,-.33],fov:56,tall:{eye:[0,1.72,.8],look:[0,1.18,-.33],fov:68}};
+const WH={page:[780,560],eye:[0,2.2,1.5],look:[0,1.2,.16],fov:60,tall:{eye:[0,2.05,1.5],look:[0,1.27,.1],fov:70}},MALLET={n:'tool',t:'mallet',tag:'Smash them with the hammer'};
 const pad=(i,k,e,tag)=>({n:'pad'+i,t:'press',keys:k,send:e,r:.27,tag,key:tag,down:[0,-.012,0]});
 // page: the size the game is laid out at. eye/look: the player's head (tall: for phones held upright).
 // Controls: t is how it moves, keys work it from a keyboard, `set` is the game's own input, `send` a key the game reads.
@@ -27,19 +27,19 @@ doodleduel:easel(['#resumeBtn','#next','#go','#againBtn','#startBtn'],{paper:'#f
 tablahero:{page:[480,720],eye:[0,1.96,1.42],look:[0,1.26,.0],fov:55,tall:{eye:[0,1.98,1.46],look:[0,1.32,.0],fov:66},start:['#tutDone','#resumeBtn','#gameover','#againBtn','#hsBack','#playBtn'],controls:[...[['ka','Ka',['ArrowLeft','KeyZ','KeyA'],'←',[-.02,0,0]],['doum','Doum',['Space','ArrowDown','KeyX','KeyS'],'Space',[0,0,0]],['tek','Tek',['ArrowRight','KeyC','KeyD'],'→',[.02,0,0]]].map(([n,tag,keys,key,at])=>({n,t:'press',skin:1,keys,send:keys[0],r:.05,tag,key,at,down:[0,-.008,-.004]})),START]},
 tiltrally:{page:[930,600],...STANDW,start:['#pResume','#againBtn','#goBtn'],controls:[{n:'wheel',t:'turn',keys:[L,R],set:'steer',r:.2,tag:'Steer',key:'← →'},hit('brake','Brake',['Space','ArrowDown','KeyS'],'Space',{r:.08}),START]},
 // the board leans to steer, and stamping on either end tips it
-kickflipcity:{page:[960,720],eye:[0,2.2,2.2],look:[0,.92,0],fov:56,tall:{eye:[0,2.2,2.3],look:[0,.95,0],fov:66},start:['#resume','.spot'],controls:[{n:'deck',t:'deck',keys:[L,['ArrowRight','KeyD']],out:['ArrowLeft','ArrowRight'],r:.2,tag:'Lean',key:'← →',at:[0,.03,0]},{n:'tail',t:'press',rides:'deck',keys:['ArrowUp','KeyW','KeyJ'],send:'ArrowUp',r:.17,tag:'Jump',key:'↑',at:[0,.02,0]},{n:'nose',t:'press',rides:'deck',keys:['Space'],send:'Space',r:.17,tag:'Kick',key:'Space',at:[0,.02,0]},START]},
+kickflipcity:{page:[414,690],eye:[0,2.25,2.5],look:[0,1.2,0],fov:64,tall:{eye:[0,2.25,2.5],look:[0,1.24,0],fov:68},start:['#resume','.spot'],controls:[{n:'deck',t:'deck',keys:[L,['ArrowRight','KeyD']],out:['ArrowLeft','ArrowRight'],r:.2,tag:'Lean',key:'← →',at:[0,.03,0]},{n:'tail',t:'press',rides:'deck',keys:['ArrowUp','KeyW','KeyJ'],send:'ArrowUp',r:.17,tag:'Jump',key:'↑',at:[0,.02,0]},{n:'nose',t:'press',rides:'deck',keys:['Space'],send:'Space',r:.17,tag:'Kick',key:'Space',at:[0,.02,0]},START]},
 bellhop:jump('Jump'),moonpaw:jump('Jump'),sketchbound:jump('Jump'),
 typerush:{page:[640,480],...UPR,tall:{...UPR.tall,fov:78},start:['#next','#again','#begin','#play'],controls:[...[0,1,2,3].map(i=>hit('k'+i,String(i+1),'Digit'+(i+1),'Digit'+(i+1),{r:.07})),START]},
 tinselpatrol:{page:[440,594],rig:2,eye:[.05,1.66,1.02],look:[.05,1.275,.12],fov:54,tall:{eye:[.05,1.7,1.14],look:[.05,1.29,.12],fov:66},start:['#nameBtn','#resume','#again','#play'],controls:[{n:'tool',t:'tool',gap:.07,tag:'Swipe the cats away'},hit('treat','Treat','Space',null,{click:'#treat',r:.07}),START]},
 stuckinline:{page:[800,637],eye:[0,1.5,.62],look:[0,1.13,-.2],fov:56,tall:{eye:[0,1.58,.8],look:[0,1.1,-.2],fov:66},start:['#rejoin'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],rep:90,tag:'Look and walk'}),hit('find','Find me','KeyF',null,{click:'#find'}),hit('front','Front','KeyG',null,{click:'#tofront'}),START]},
-sugarbrickroad:{page:[1000,720],eye:[0,1.52,.52],look:[0,1.2,-.4],fov:68,tall:{eye:[0,1.6,.82],look:[0,1.12,-.4],fov:80},start:['#pResume','#oAgain','#bTouch'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],tag:'Turn'}),hit('chomp','Chomp','Space','Space',{r:.08}),START]},
+sugarbrickroad:{page:[1000,720],eye:[0,1.56,1.35],look:[0,1.32,0],fov:62,tall:{eye:[0,1.62,1.42],look:[0,1.3,0],fov:78},start:['#pResume','#oAgain','#sTouch','#bTouch'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],tag:'Turn'}),hit('chomp','Chomp','Space','Space',{r:.08}),START,hit('cam','Camera','KeyC',null,{call:'camera'})]},
 handbrakehero:{page:[930,600],eye:[0,1.5,.8],look:[0,1.09,-.8],fov:62,tall:{eye:[.03,1.62,1.35],look:[.03,1.12,-.8],fov:76},ride:'car',start:['#card button.go','#go'],controls:[{n:'wheel',t:'turn',keys:[L,R],set:'steer',r:.23,tag:'Steer',key:'← →'},{n:'gas',t:'pedal',keys:U,set:'gas',r:.1,tag:'Gas',key:'↑',at:[0,-.18,.09]},{n:'brake',t:'pedal',keys:D,set:'brake',r:.09,tag:'Brake',key:'↓',at:[0,-.18,.09]},{n:'shift',t:'pedal',pull:.7,keys:['Space','ShiftLeft'],set:'hand',r:.13,tag:'Handbrake',key:'Space',at:[0,.38,0]},START]},
-kestrelstrike:{page:[960,643],...STANDW,eye:[0,1.64,1.2],start:['#start','#winGo','#contB','#again','#toB','#resume'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],r:.13}),hit('p0','Gun','Space','Space'),hit('p1','Bomb','KeyB','KeyB'),hit('p2','Nuke','KeyN','KeyN'),hit('p3','Pause','KeyP','KeyP',{r:.05}),START]},
+kestrelstrike:{page:[414,690],eye:[0,1.72,1.24],look:[0,1.42,.1],fov:58,tall:{eye:[0,1.78,1.52],look:[0,1.4,.1],fov:72},start:['#start','#winGo','#contB','#again','#toB','#resume'],controls:[stick({out:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],r:.13}),hit('p0','Gun','Space','Space'),hit('p1','Bomb','KeyB','KeyB'),hit('p2','Nuke','KeyN','KeyN'),hit('p3','Pause','KeyP','KeyP',{r:.05}),START]},
 hornetbay:{page:[1120,750],...flown,start:'cab',controls:[stick({set:['r','p'],r:.15,at:[0,.27,0]}),lever(),...rudder('Comma','Period',{key:''}),...dash([['Fire','Space'],['Gear','KeyG'],['Hook','KeyH'],['Brakes','KeyB'],['Weapon','Tab']]),ENTER]},
 projectx15:{page:[1120,750],...flown,start:['.x-btn--primary'],pad:1,controls:[stick({pad:[0,1],r:.15,at:[0,.27,0]}),lever({set:null,from:null,pad:'thr',v0:1}),...rudder('KeyQ','KeyE'),...dash([['Drop','Space'],['Light','KeyI'],['Cut','KeyO'],['Gear','KeyL'],['View','KeyC']]),START]},
 flykaitak:{page:[1120,750],...flown,start:['#btnAgain','#btnGo'],controls:[stick({set:['r','p'],r:.16,at:[0,.03,0],tag:'Yoke',yoke:1}),lever(),...dash([['Gear','KeyG'],['Flaps','KeyF'],['Autopilot','KeyZ'],['View','KeyC'],['Pause','KeyP']]),START]},
-baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[{n:'tool',t:'tool',gap:.1,tilt:.5,tag:'Swing the mallet'},{...START,down:[0,0,-.015]}]},
-pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[{n:'tool',t:'tool',gap:.1,tilt:.5,tag:'Swing the mallet'},{...START,down:[0,0,-.015]}]},
+baublesmash:{...WH,start:['#saveName','#resume','#again','#play'],controls:[MALLET,START]},
+pumpkinsmash:{...WH,start:['#resumeBtn','#againBtn','#playBtn'],controls:[MALLET,START]},
 santaputt:{page:[1000,614],eye:[0,1.7,.75],look:[0,1.0,-1.6],fov:50,tall:{eye:[0,1.7,.95],look:[0,1.0,-1.6],fov:74},start:['#subBtn','#playBtn'],controls:[{n:'putter',t:'sling',keys:['Space',L,R],r:.16,tag:'Pull back, aim, let go',key:'Space + ← →',at:[0,-.05,0]},START]},
 findbarry:{page:[840,623],eye:[0,1.36,.52],look:[0,.76,.08],fov:62,tall:{eye:[0,1.5,.5],look:[0,.76,.1],fov:70},start:['[data-act=go]','.primary'],controls:[{n:'tool',t:'tool',gap:.012,flat:1,tag:'Tap Barry'},{n:'ball',t:'ball',keys:[L,R,U,D],r:.09,tag:'Look about',key:'arrows'},START]},
 sausagesizzlehero:{page:[440,762],eye:[0,1.6,.86],look:[0,1.42,-.3],fov:64,tall:{eye:[0,1.64,1.0],look:[0,1.38,-.3],fov:86},start:['#resume','dialog[open] .red','.red'],controls:[{n:'tool',t:'tool',gap:.02,tilt:.35,tag:'Tongs'},hit('onion','Onion','KeyO','KeyO',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),hit('add','Snag','Space','Space',{r:.06}),hit('sauce','Sauce','KeyS','KeyS',{r:.06,at:[0,.08,0],down:[0,.05,-.03]}),START]},
@@ -64,16 +64,15 @@ const NAME={Comma:',',Period:'.',Slash:'/',Equal:'=',Minus:'-',Space:' ',ShiftLe
 const VERT='varying vec2 vS;void main(){vS=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // The glass. The game shows through from behind, so this only darkens (alpha) and adds light (rgb).
 const FRAG=`varying vec2 vS;uniform float t,on,look,asp,calm;
-void main(){vec2 c=vS*2.-1.;float old=step(look,1.5)*step(.5,look),any=step(.5,look);
- float bow=mix(.012,.055,old)*any;vec2 d=c*(1.+bow*c.yx*c.yx);
- float r=mix(.05,.13,old);vec2 q=abs(d)*vec2(asp,1.)-vec2(asp,1.)+r;float e=1.-smoothstep(-.02,.004,length(max(q,0.))+min(max(q.x,q.y),0.)-r);
- float f=d.y*.5*mix(300.,224.,old),k=clamp(1.2-fwidth(f)*1.6,0.,1.);
- float a=mix(.2,.42,old)*any*k*(.5+.5*cos(f*6.28318));
- float g=d.x*.5*asp*mix(420.,260.,old),kg=clamp(1.2-fwidth(g)*1.6,0.,1.),ph=fract(g);
- a+=any*kg*mix(.1,.16,old)*smoothstep(.32,.5,abs(ph-.5));
- a+=any*mix(.16,.34,old)*pow(clamp(dot(c,c)*.5,0.,1.),1.7);
- float bar=fract(d.y*.5-t*.09);a+=any*calm*mix(.02,.055,old)*smoothstep(.0,.12,bar)*smoothstep(.34,.12,bar);
- a+=any*calm*old*.012*sin(t*377.);
+void main(){vec2 c=vS*2.-1.;float any=step(.5,look);
+ float bow=.012*any;vec2 d=c*(1.+bow*c.yx*c.yx);
+ float r=.05;vec2 q=abs(d)*vec2(asp,1.)-vec2(asp,1.)+r;float e=1.-smoothstep(-.02,.004,length(max(q,0.))+min(max(q.x,q.y),0.)-r);
+ float f=d.y*.5*300.,k=clamp(1.2-fwidth(f)*1.6,0.,1.);
+ float a=.2*any*k*(.5+.5*cos(f*6.28318));
+ float g=d.x*.5*asp*420.,kg=clamp(1.2-fwidth(g)*1.6,0.,1.),ph=fract(g);
+ a+=any*kg*.1*smoothstep(.32,.5,abs(ph-.5));
+ a+=any*.16*pow(clamp(dot(c,c)*.5,0.,1.),1.7);
+ float bar=fract(d.y*.5-t*.09);a+=any*calm*.02*smoothstep(.0,.12,bar)*smoothstep(.34,.12,bar);
  vec3 glare=vec3(.55,.68,.9)*any*(.035*smoothstep(.1,1.5,c.y-c.x*.5)+.05*smoothstep(.985,1.,1.-abs(length(c-vec2(-1.5,2.1))-2.12)*.35));
  vec3 tri=any*kg*.02*vec3(step(ph,.33),step(.33,ph)*step(ph,.66),step(.66,ph));
  float h=on<.5?on*.02+.004:mix(.012,1.05,smoothstep(.5,1.,on)),wd=min(1.,on*2.4),lit=step(abs(d.y),h)*step(abs(d.x),wd);
@@ -81,19 +80,21 @@ void main(){vec2 c=vS*2.-1.;float old=step(look,1.5)*step(.5,look),any=step(.5,l
  a=clamp(mix(1.,a,e),0.,1.);gl_FragColor=vec4((glare+tri*(1.-a)+fl)*e,a);}`;
 const FIT=.95; // tubes leave a dark border round the picture, so nothing hides behind the curved edge
 const AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);let layer,tags;
+// Labels stay up while you play. What to do with your hands is a hint, and fades once you start
+const HINT=['tool','mallet','pen','gun','sling'];
 export class Machine{
   constructor(d,o){Object.assign(this,{d,...o,on:0,open:false,ptrs:new Map,frame:null,pose:{x:0,z:0,y:0},vel:{x:0,z:0,y:0},want:{x:0,z:0,y:0},last:{},t:0,look:1,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches});
-    this.controls=d.controls.map(c=>{const p=o.parts[c.n];return{...c,p,rest:p.position.clone(),q:p.quaternion.clone(),turn:p.userData.axis,held:0,v:c.t==='stick'?[0,0]:c.v0||0,aim:0,sent:undefined,at:c.at||[0,0,0],down:c.down,show:!['mimic','typing'].includes(c.t),grab:!c.skin&&!['tool','pen','mimic','typing'].includes(c.t)}});
+    this.controls=d.controls.map(c=>{const p=o.parts[c.n];return{...c,p,rest:p.position.clone(),q:p.quaternion.clone(),turn:p.userData.axis,held:0,v:c.t==='stick'?[0,0]:c.v0||0,aim:0,sent:undefined,at:c.at||[0,0,0],down:c.down,show:!['mimic','typing'].includes(c.t),grab:!c.skin&&!['tool','mallet','pen','mimic','typing'].includes(c.t)}});
     const s=o.screen,m=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,blending:T.NoBlending,uniforms:{t:{value:0},on:{value:0},look:{value:1},asp:{value:s.w/s.h},calm:{value:this.motion?1:0}}});
-    this.glass=new T.Mesh(new T.PlaneGeometry(s.w,s.h),m);this.glass.position.set(...s.p);this.glass.rotation.set(...s.r);this.glass.translateZ(.004);this.glass.visible=false;this.glass.renderOrder=5;this.cab.add(this.glass);if(o.tablet)this.slate=new Slate(this,o.tablet,d.pad2);if(o.drum)this.drum=new Drum(this,o.drum);for(const c of this.controls)if(c.rides){const b=o.parts[c.rides];c.p.position.sub(b.position);b.add(c.p)}}
+    this.glass=new T.Mesh(new T.PlaneGeometry(s.w,s.h),m);this.glass.position.set(...s.p);this.glass.rotation.set(...s.r);this.glass.translateZ(.004);this.glass.visible=false;this.glass.renderOrder=5;this.cab.add(this.glass);if(o.tablet)this.slate=new Slate(this,o.tablet,d.pad2);if(o.drum)this.drum=new Drum(this,o.drum);if(o.bed)this.smash=new Smash(this,o.bed);for(const c of this.controls)if(c.rides){const b=o.parts[c.rides];c.p.position.sub(b.position);b.add(c.p)}}
   seat(asp){const d=this.d,v=asp<1&&d.tall?d.tall:d,y=this.lift;return{eye:new T.Vector3(v.eye[0],v.eye[1]+y,v.eye[2]),look:new T.Vector3(v.look[0],v.look[1]+y,v.look[2]),fov:v.fov}}
   enter(){this.wake?.();this.open=true;if(this.parts.seat)this.parts.seat.visible=false;/* you are sitting in it */this.on=0;this.keys=new Set;this.lastG=null;
     if(!layer){layer=document.createElement('div');layer.id='crt';document.body.prepend(layer);tags=document.createElement('div');tags.id='tags';document.body.append(tags)}
     const f=this.frame=document.createElement('iframe');f.title=this.name;f.allow='autoplay; gamepad; fullscreen; clipboard-write; accelerometer; gyroscope'+(this.asks?'; '+this.asks:'');f.tabIndex=-1;f.style.width=this.d.page[0]+'px';f.style.height=this.d.page[1]+'px';f.src=`/g/${this.slug}/`;
     f.onload=()=>{if(f!==this.frame)return;this.w=f.contentWindow;this.ready=true;this.glass.visible=true;f.classList.add('on');this.loaded?.()};layer.replaceChildren(f);
     window.__cabLock=()=>{if(!this.d.fps||this.touch)return false;this.cvs.requestPointerLock();return true};window.__cabUnlock=()=>document.exitPointerLock();document.onpointerlockchange=()=>this.w?.__cabLocked?.(this.lock);window.__cabKey=e=>this.key(e,e.type==='keydown');
-    tags.replaceChildren(...this.controls.filter(c=>c.show).map(c=>{const t=c.el=document.createElement('span');t.innerHTML='<b></b><kbd></kbd>';t.firstChild.textContent=c.tag===c.key?'':c.tag;t.lastChild.textContent=this.touch?'':c.key||'';if(this.touch&&c.tag===c.key)t.firstChild.textContent=c.tag;return t}));tags.hidden=false;tags.className='';this.fade=setTimeout(()=>tags.className='dim',14000)}
-  leave(){if(document.pointerLockElement)document.exitPointerLock();this.slate?.leave();this.drum?.leave();this.tip=null;this.open=this.ready=false;if(this.parts.seat)this.parts.seat.visible=true;clearTimeout(this.fade);this.frame?.remove();this.frame=this.w=null;this.glass.visible=false;delete window.__cabKey;this.ptrs.clear();if(tags)tags.hidden=true;for(const c of this.controls){c.held=0;c.v=c.t==='stick'?[0,0]:c.v0||0;c.sent=undefined;c.on=c.going=c.is=false;c.dirs=null;c.pull=0;c.drag=null;this.show(c)}this.rest?.();for(const k of['x','y','z'])this.pose[k]=this.vel[k]=this.want[k]=0;this.move()}
+    tags.replaceChildren(...this.controls.filter(c=>c.show).map(c=>{const t=c.el=document.createElement('span');c.off=null;t.className=HINT.includes(c.t)?'hint':'';t.innerHTML='<b></b><kbd></kbd>';t.firstChild.textContent=c.tag===c.key?'':c.tag;t.lastChild.textContent=this.touch?'':c.key||'';if(this.touch&&c.tag===c.key)t.firstChild.textContent=c.tag;return t}));tags.hidden=false;tags.className='';this.laid='';this.fade=setTimeout(()=>tags.className='dim',14000)}
+  leave(){if(document.pointerLockElement)document.exitPointerLock();this.slate?.leave();this.drum?.leave();this.smash?.leave();this.tip=null;this.open=this.ready=false;if(this.parts.seat)this.parts.seat.visible=true;clearTimeout(this.fade);this.frame?.remove();this.frame=this.w=null;this.glass.visible=false;delete window.__cabKey;this.ptrs.clear();if(tags)tags.hidden=true;for(const c of this.controls){c.held=0;c.v=c.t==='stick'?[0,0]:c.v0||0;c.sent=undefined;c.on=c.going=c.is=false;c.dirs=null;c.pull=0;c.drag=null;this.show(c)}this.rest?.();for(const k of['x','y','z'])this.pose[k]=this.vel[k]=this.want[k]=0;this.move()}
   get game(){try{return this.w?.__cab}catch{return null}}
   // ---- to the game
   send(code,down){const w=this.w;if(!w)return;const t=w.document.activeElement||w.document.body,e=new w.KeyboardEvent(down?'keydown':'keyup',{key:keyName(code),code,bubbles:true,cancelable:true});t.dispatchEvent(e)}
@@ -101,7 +102,7 @@ export class Machine{
     for(const s of this.d.start){const b=w.document.querySelector(s);if(b&&b.getClientRects().length&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})){b.click();return}}tap()}
   out(c){const g=this.game,v=c.t==='stick'?c.v.map(n=>+n.toFixed(3)):+c.v.toFixed(3),s=String(v);if(s===c.sent)return;const was=c.sent;c.sent=s;if(was===undefined&&!+c.v)return;
     if(c.t==='stick')c.set.forEach((n,i)=>g?.set(n,v[i]));else if(c.set)g?.set(c.set,v);}
-  press(c,down){c.held+=down?1:-1;if(c.held<0)c.held=0;const now=c.held>0;if(now===!!c.is)return;c.is=now;if(c.n==='start'){if(now)this.start()}else if(c.send)this.send(c.send,now);if(now&&c.click)this.w?.document.querySelector(c.click)?.click();if(now&&c.wipe)this.slate[c.wipe]();if(now&&c.spin){const p=this.controls.find(q=>q.n===c.spin);p.going=!p.going}if(now&&navigator.vibrate&&this.touch)navigator.vibrate(8)}
+  press(c,down){c.held+=down?1:-1;if(c.held<0)c.held=0;const now=c.held>0;if(now===!!c.is)return;c.is=now;if(c.n==='start'){if(now)this.start()}else if(c.send)this.send(c.send,now);if(now&&c.call)this.game?.[c.call]?.();if(now&&c.click)this.w?.document.querySelector(c.click)?.click();if(now&&c.wipe)this.slate[c.wipe]();if(now&&c.spin){const p=this.controls.find(q=>q.n===c.spin);p.going=!p.going}if(now&&navigator.vibrate&&this.touch)navigator.vibrate(8)}
   // ---- keyboard. Returns true when the key belongs to the cabinet
   key(e,down){if(!this.open||e.ctrlKey||e.metaKey||e.altKey||e.code==='Escape'&&!down)return false;const k=e.code;if(k==='Escape')return this.esc(),true;if(down&&this.slate?.mode==='keys'&&e.key){if(e.key.length===1||['Backspace','Enter'].includes(e.key))this.slate.type(e.key);return true}
     if(down===this.keys.has(k))return this.uses(k);down?this.keys.add(k):this.keys.delete(k);
@@ -121,13 +122,14 @@ export class Machine{
   down(e){if(this.lock){this.look2(e,'down');return true}const c=this.pick(e.clientX,e.clientY);tags.className='dim';if(c){const h={c,x:e.clientX,y:e.clientY,v:c.t==='stick'?[...c.v]:c.v};this.ptrs.set(e.pointerId,h);if(c.t==='press'||c.t==='shift')this.press(c,true);else{c.hand=h.v;c.held++;if(c.t==='sling')this.sling(c,0,0,'down')}return true}
     if(this.slate?.down(e)){this.ptrs.set(e.pointerId,{slate:1});return true}
     if(this.drum?.down(e)){this.ptrs.set(e.pointerId,{drum:1});return true}
+    if(this.smash?.down(e)){this.ptrs.set(e.pointerId,{smash:1});return true}
     const g=this.glassAt(e.clientX,e.clientY);if(g&&this.ready){const T0=this.controls.find(c=>c.t==='tool');if(T0)T0.whack=1;const el=this.point('down',g,e);this.ptrs.set(e.pointerId,{g,el,s:g,e});return true}return false}
-  moveTo(e){if(this.lock){this.look2(e,'move');return}const h=this.ptrs.get(e.pointerId);if(!h){if(e.pointerType==='mouse'){const c=this.pick(e.clientX,e.clientY);if(this.slate){if(c)this.slate.tip=null;else this.slate.move(e);if(this.slate.tip)return this.slate.mode==='draw'?'none':'pointer'}const g=!c&&this.glassAt(e.clientX,e.clientY);if(!g)this.tip=null;if(g&&this.ready)this.point('move',g,e);return c?'grab':g?this.cursor||'default':'default'}return}
-    if(h.slate){this.slate.move(e);return'none'}if(h.drum){this.drum.move(e);return'pointer'}
+  moveTo(e){if(this.lock){this.look2(e,'move');return}const h=this.ptrs.get(e.pointerId);if(!h){if(e.pointerType==='mouse'){const c=this.pick(e.clientX,e.clientY);if(this.slate){if(c)this.slate.tip=null;else this.slate.move(e);if(this.slate.tip)return this.slate.mode==='draw'?'none':'pointer'}if(this.smash?.move(e)&&!c)return'none';const g=!c&&this.glassAt(e.clientX,e.clientY);if(!g)this.tip=null;if(g&&this.ready)this.point('move',g,e);return c?'grab':g?this.cursor||'default':'default'}return}
+    if(h.slate){this.slate.move(e);return'none'}if(h.drum){this.drum.move(e);return'pointer'}if(h.smash){this.smash.move(e);return'none'}
     if(h.g){const g=this.glassAt(e.clientX,e.clientY);if(g){if(h.scroll||e.pointerType!=='mouse'&&Math.abs(g[1]-h.s[1])>14&&this.scroller(h.el)){h.scroll=this.scroller(h.el);h.scroll?.scrollBy(0,h.g[1]-g[1])}else this.point('move',g,e,h.el);h.g=g}return'default'}
     const c=h.c,dx=(e.clientX-h.x)/innerHeight,dy=(e.clientY-h.y)/innerHeight,cl=n=>Math.max(-1,Math.min(1,n));
     if(c.t==='turn'||c.t==='deck')c.hand=cl(h.v+dx*(c.t==='deck'?7:4.2));else if(c.t==='aim')c.hand=cl(h.v+dx*4);else if(c.t==='stick')c.hand=[cl(h.v[0]+dx*5),cl(h.v[1]+dy*5)];else if(c.t==='lever')c.hand=Math.max(0,Math.min(1,h.v-dy*4));else if(c.t==='slide')c.hand=cl(h.v+dx*5);else if(c.t==='ball'){this.roll(c,(e.clientX-(h.lx??h.x))/innerHeight*1400,(e.clientY-(h.ly??h.y))/innerHeight*1400);h.lx=e.clientX;h.ly=e.clientY}else if(c.t==='spin')c.turned=dx*6;else if(c.t==='sling')this.sling(c,dx*620,dy*620,'move');else if(c.t==='plunger')c.hand=Math.max(0,Math.min(1,dy*6));return'grabbing'}
-  up(e){if(this.lock){this.look2(e,'up');return}const h=this.ptrs.get(e.pointerId);if(!h)return;this.ptrs.delete(e.pointerId);if(h.slate){this.slate.up(e);return}if(h.drum){this.drum.up(e);return}if(h.g){if(e.pointerType==='touch')this.tip=null;if(h.scroll)return;this.point('up',h.g,h.e,h.el);return}const c=h.c;if(c.t==='sling')this.sling(c,0,0,'up');if(c.t==='ball')this.loose(c);if(c.t==='press'||c.t==='shift')this.press(c,false);else c.held=Math.max(0,c.held-1)}
+  up(e){if(this.lock){this.look2(e,'up');return}const h=this.ptrs.get(e.pointerId);if(!h)return;this.ptrs.delete(e.pointerId);if(h.slate){this.slate.up(e);return}if(h.drum){this.drum.up(e);return}if(h.smash){this.smash.up();return}if(h.g){if(e.pointerType==='touch')this.tip=null;if(h.scroll)return;this.point('up',h.g,h.e,h.el);return}const c=h.c;if(c.t==='sling')this.sling(c,0,0,'up');if(c.t==='ball')this.loose(c);if(c.t==='press'||c.t==='shift')this.press(c,false);else c.held=Math.max(0,c.held-1)}
   roll(c,dx,dy){const[W,H]=this.d.page;c.spin=[dx,dy];if(!this.ready)return;c.wait=[(c.wait?.[0]||0)+dx,(c.wait?.[1]||0)+dy];if(!c.drag){if(Math.hypot(...c.wait)<14)return;c.drag=[W/2,H/2];c.hit=this.tapAt('down',c.drag)}
     c.drag=[c.drag[0]-c.wait[0],c.drag[1]-c.wait[1]];c.wait=[0,0];this.tapAt('move',c.drag,c.hit);if(c.drag[0]<40||c.drag[0]>W-40||c.drag[1]<40||c.drag[1]>H-40)this.loose(c)}
   loose(c){if(c.drag)this.tapAt('up',c.drag,c.hit);c.drag=null;c.wait=null}
@@ -144,11 +146,11 @@ export class Machine{
     if(k==='up'&&(el===held||held?.contains(el))){const a=el.closest('a[href]');if(a&&new URL(a.href).origin!==location.origin){window.open(a.href,'_blank','noopener');return el}if(el.matches('input,textarea,select'))el.focus();else this.cvs?.focus({preventScroll:true});el.click();const n=performance.now();if(this.lc&&this.lc.el===el&&n-this.lc.t<400){el.dispatchEvent(new w.MouseEvent('dblclick',{...o,detail:2}));this.lc=null}else this.lc={el,t:n}}return el}
   // ---- each frame
   show(c){const p=c.p,v=c.v;if(c.t==='turn')p.quaternion.setFromAxisAngle(new T.Vector3(...c.turn).normalize(),-v*1.9).multiply(c.q);
-    else if(c.t==='deck')p.rotation.set((c.tip||0)*.2,-v*.42,-v*.3);else if(c.rides);else if(c.t==='aim')p.rotation.z=-v*.8;else if(c.t==='stick'){if(c.yoke){p.rotation.z=-v[0]*.9;p.position.z=c.rest.z+v[1]*.07}else p.rotation.set(v[1]*.32,0,-v[0]*.36)}else if(c.t==='lever')p.rotation.x=.5-v;else if(c.t==='pedal')p.rotation.x=c.pull&&c.t==='pedal'?v*c.pull*.6:-v*.38;else if(c.t==='slide')p.position.x=c.rest.x+v*.1;else if(c.t==='sling')p.rotation.set((c.pull||0)*-.55+(c.swing||0)*.5,0,(c.dir||0)*-.3);else if(c.t==='mimic'){if(this.tip)p.position.set(c.rest.x+(this.tip.x-.5)*.09,c.rest.y,c.rest.z-(this.tip.y-.5)*.07)}else if(c.t==='typing')p.position.y=c.rest.y-v*.006;else if(['tool','pen','ball','spin','gun'].includes(c.t));else if(c.t==='plunger')p.position.z=c.rest.z+v*.1;else if(c.t==='shift')p.rotation.x=.24-v*.48;
+    else if(c.t==='deck')p.rotation.set((c.tip||0)*.2,-v*.42,-v*.3);else if(c.rides);else if(c.t==='aim')p.rotation.z=-v*.8;else if(c.t==='stick'){if(c.yoke){p.rotation.z=-v[0]*.9;p.position.z=c.rest.z+v[1]*.07}else p.rotation.set(v[1]*.32,0,-v[0]*.36)}else if(c.t==='lever')p.rotation.x=.5-v;else if(c.t==='pedal')p.rotation.x=c.pull&&c.t==='pedal'?v*c.pull*.6:-v*.38;else if(c.t==='slide')p.position.x=c.rest.x+v*.1;else if(c.t==='sling')p.rotation.set((c.pull||0)*-.55+(c.swing||0)*.5,0,(c.dir||0)*-.3);else if(c.t==='mimic'){if(this.tip)p.position.set(c.rest.x+(this.tip.x-.5)*.09,c.rest.y,c.rest.z-(this.tip.y-.5)*.07)}else if(c.t==='typing')p.position.y=c.rest.y-v*.006;else if(['tool','mallet','pen','ball','spin','gun'].includes(c.t));else if(c.t==='plunger')p.position.z=c.rest.z+v*.1;else if(c.t==='shift')p.rotation.x=.24-v*.48;
     else p.position.set(c.rest.x+c.down[0]*v,c.rest.y+c.down[1]*v,c.rest.z+c.down[2]*v)}
   pads(){const g=[...navigator.getGamepads?.()||[]].find(Boolean);if(!g)return;const b=i=>g.buttons[i]?.pressed,ax=i=>Math.abs(g.axes[i]||0)>.12?g.axes[i]:0;
     for(const c of this.controls){const n=c.n;if(c.t==='turn'||c.t==='aim'||c.t==='deck')c.stick=c.t!=='aim'?ax(0):0,c.nudge=c.t==='aim'?ax(0):0;else if(c.t==='stick')c.stick=[ax(0),ax(1)];else if(c.t==='slide')c.nudge=ax(0);else if(n==='gas')c.stick=g.buttons[7]?.value||(b(0)?1:0);else if(n==='brake'&&c.t==='pedal')c.stick=g.buttons[6]?.value||(b(1)?1:0);
-      else if(c.t==='press'||c.t==='shift'){const on={start:b(9),brake:b(1)||b(6),fl:b(4)||b(14),fr:b(5)||b(15),fire:b(0),shift:b(2)||b(5),pad0:b(14)||b(2),pad1:b(13)||b(0),pad2:b(12)||b(3),pad3:b(15)||b(1),p0:b(0),tail:b(0),nose:b(2)||b(1),ka:b(14)||b(2),doum:b(13)||b(0),tek:b(15)||b(1),jump:b(0),chomp:b(0),add:b(0),find:b(0),treat:b(0),b1:b(2),b2:b(1),k0:b(14)||b(2),k1:b(13)||b(0),k2:b(15)||b(1),k3:b(12)||b(3),onion:b(2),sauce:b(1),reload:b(2),block:b(3),front:b(1),p1:b(1),p2:b(2),p3:b(3),p4:b(8),ga:b(4),gb:b(5)}[n];if(!!on!==!!c.gp){c.gp=!!on;this.press(c,!!on)}}else if(c.t==='plunger')c.stick=b(0)?1:0}}
+      else if(c.t==='press'||c.t==='shift'){const on={start:b(9),brake:b(1)||b(6),fl:b(4)||b(14),fr:b(5)||b(15),fire:b(0),shift:b(2)||b(5),pad0:b(14)||b(2),pad1:b(13)||b(0),pad2:b(12)||b(3),pad3:b(15)||b(1),p0:b(0),tail:b(0),nose:b(2)||b(1),ka:b(14)||b(2),doum:b(13)||b(0),tek:b(15)||b(1),jump:b(0),chomp:b(0),add:b(0),find:b(0),treat:b(0),b1:b(2),b2:b(1),k0:b(14)||b(2),k1:b(13)||b(0),k2:b(15)||b(1),k3:b(12)||b(3),cam:b(3),onion:b(2),sauce:b(1),reload:b(2),block:b(3),front:b(1),p1:b(1),p2:b(2),p3:b(3),p4:b(8),ga:b(4),gb:b(5)}[n];if(!!on!==!!c.gp){c.gp=!!on;this.press(c,!!on)}}else if(c.t==='plunger')c.stick=b(0)?1:0}}
   update(dt){this.t+=dt;this.dt=dt;const u=this.glass.material.uniforms;u.t.value=this.t;u.look.value=this.look;if(this.ready&&this.on<1){this.on=this.motion?Math.min(1,this.on+dt*1.5):1;u.on.value=this.on}
     this.pads();const K=k=>k.some(x=>this.keys.has(x)),g=this.state=this.game?.get?.();
     for(const c of this.controls){const hand=[...this.ptrs.values()].some(h=>h.c===c),to=(a,b,r)=>a+Math.max(-r*dt,Math.min(r*dt,b-a));
@@ -166,7 +168,7 @@ export class Machine{
       else if(c.t==='gun'){c.sx=(c.sx||0)*Math.exp(-dt*9);c.sy=(c.sy||0)*Math.exp(-dt*9);c.kick=to(c.kick||0,c.is?1:0,14);c.p.rotation.set(-c.sy*.0022+c.kick*.05*(1+Math.sin(this.t*70))*.5,-c.sx*.003,0)}
       else if(c.t==='shift')c.v=to(c.v,g?.gear?1:0,8);else c.v=to(c.v,c.held?1:0,16);
       if(c.set&&!(c.t==='lever'&&!hand&&!K(c.keys.flat())))this.out(c);this.press2(c);this.show(c)}
-    this.drum?.update(dt);const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
+    this.smash?.update(dt);this.drum?.update(dt);const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
     this.ride(g||(this.d.ride==='plane'&&!this.w?.__cab&&this.ready?this.guess():null),dt);this.place()}
   // games that don't say how they are flying: the cabinet follows the stick
   guess(){const s=this.controls[0].v;return{on:true,air:true,nose:s[1]*.28,wing:-s[0]*.38,rpm:.6}}
@@ -194,5 +196,14 @@ export class Machine{
   place(){if(!this.frame)return;const[W,H]=this.d.page,s=this.screen,C=this.C,iw=innerWidth,ih=innerHeight;C.updateMatrixWorld();this.glass.updateWorldMatrix(true,false);
     const m=new T.Matrix4().set(iw/2,0,0,iw/2,0,-ih/2,0,ih/2,0,0,1,0,0,0,0,1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse).multiply(this.glass.matrixWorld).multiply(new T.Matrix4().set(s.w*FIT/W,0,0,-s.w*FIT/2,0,-s.h*FIT/H,0,s.h*FIT/2,0,0,1,0,0,0,0,1));
     const e=m.elements,k=1/e[15];e[2]=e[6]=e[14]=0;e[8]=e[9]=e[11]=0;e[10]=1/k;this.frame.style.transform=`matrix3d(${e.map(v=>+(v*k).toPrecision(9)).join()})`;
-    for(const c of this.controls){if(!c.el)continue;const[x,y]=c.t==='tool'?this.mid():this.px(c);c.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}}
+const key=iw+'x'+ih+(this.on>=1);if(this.laid!==key){this.label(iw,ih);this.laid=key}
+    for(const c of this.controls){if(!c.el)continue;const[x,y]=c.t==='tool'||c.t==='mallet'?this.mid():this.px(c),[a,b]=c.off||[0,0];c.el.style.transform=`translate(${(x+a).toFixed(1)}px,${(y+b).toFixed(1)}px) translate(-50%,-50%)`}}
+  // Find each label a clear spot by its control: off the other labels, the other controls and the screen
+  label(iw,ih){const g=this.glass,s=this.screen,q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>new T.Vector3(a*s.w/2,b*s.h/2,0).applyMatrix4(g.matrixWorld).project(this.C)),X=q.map(p=>(p.x+1)/2*iw),Y=q.map(p=>(1-p.y)/2*ih),done=[[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]];
+    const L=this.controls.filter(c=>c.el&&!HINT.includes(c.t)),at=new Map(L.map(c=>[c,this.px(c)])),over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+    for(const c of L){const[x,y,R]=at.get(c),w=c.el.offsetWidth+6,h=c.el.offsetHeight+4,k=c.t==='press'?R*.72:c.t==='turn'?0:R*.8,d=k+h/2;let best=null,low=1e9;
+      for(const[n,[a,b]]of[[0,d],[0,-d],[-w*.3,d],[w*.3,d],[-k-w/2,0],[k+w/2,0],[0,d+h],[-w*.3,-d],[w*.3,-d],[-w*.5,d+h],[w*.5,d+h],[0,-d-h],[0,d+2*h]].entries()){const px=Math.max(w/2,Math.min(iw-w/2,x+(c.t==='turn'?0:a))),py=Math.max(h/2,Math.min(ih-h/2,y+(c.t==='turn'?0:b))),box=[px-w/2,py-h/2,px+w/2,py+h/2];
+        let cost=n*30;for(const o of done)cost+=over(box,o)*4;for(const[o,[u,v,r]]of at){const z=r*(o.t==='press'?.6:.45);if(o!==c||c.t!=='turn')cost+=over(box,[u-z,v-z,u+z,v+z])*(o===c?1.5:2.5)}
+        if(cost<low){low=cost;best=[box,[px-x,py-y]]}}
+      done.push(best[0]);c.off=best[1]}}
 }

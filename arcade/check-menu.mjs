@@ -1,0 +1,8 @@
+// Opens the menu on the opening screen, goes through it with the keyboard and picks a game. Usage: node arcade/check-menu.mjs [port]
+import {chromium} from 'playwright-core';import {serve,route,launch} from './local.mjs';
+const port=+(process.argv[2]||8290),s=await serve(port),b=await chromium.launch(launch);
+for(const[k,v]of[['desk',{viewport:{width:1280,height:720}}],['phone',{viewport:{width:390,height:780},hasTouch:true,isMobile:true}]]){const p=await b.newPage(v);p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));await route(p);await p.goto(`http://localhost:${port}/?low`);await p.waitForFunction(()=>window.__t?.ready,null,{timeout:60000});await p.waitForTimeout(500);const shot=n=>p.screenshot({path:`/tmp/malcade/n-${k}-${n}.jpg`,type:'jpeg',quality:88});await shot(1);
+  await p.locator('.cat summary').nth(1).focus();await p.keyboard.press('Enter');await p.waitForTimeout(200);await p.locator('.cat[open] .kids button').nth(2).click();await p.waitForTimeout(300);
+  console.log(k,'open',await p.locator('.cat[open] summary b').allTextContents(),'showing',await p.locator('.cat[open] section:not([hidden]) li b').allTextContents(),'wide',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await shot(2);
+  await p.locator('.cat[open] a[data-g=pumpkinsmash]').click();await p.waitForFunction(()=>__t.at?.m?.on>=1,null,{timeout:60000});console.log(k,'at',await p.evaluate(()=>__t.at.slug+' '+location.pathname));await p.evaluate(()=>__t.back());await p.waitForTimeout(1500);await p.locator('#games').click();await p.waitForTimeout(300);await shot(3);await p.close()}
+await b.close();s.close();process.exit();

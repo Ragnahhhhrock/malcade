@@ -16,3 +16,5 @@ if(dir){const {default:sharp}=await import('sharp');fs.mkdirSync('public/art',{r
   const title=g.letters?await sharp({text:{text:`<span foreground="${g.letters}">${g.name}</span>`,font:'Rubik SemiBold',fontfile:'public/fonts/rubik-600.woff2',rgba:true,width:Math.round(W*.86),height:Math.round(H*.62)}}).png().toBuffer():await sharp(f).extract({left:l,top:t,width:w,height:h}).resize(tw,th,{fit:'fill'}).ensureAlpha().composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
   const strip=await sharp(back).composite([{input:title,gravity:'centre'}]).png().toBuffer();
   await sharp({create:{width:W,height:336+H,channels:3,background:'#000'}}).composite([{input:await sharp(f).resize(W,336,{fit:'fill'}).png().toBuffer(),left:0,top:0},{input:strip,left:0,top:336}]).webp({quality:80}).toFile(`public/art/${g.slug}.webp`)}}
+
+await (await import('./menu.mjs')).write();
