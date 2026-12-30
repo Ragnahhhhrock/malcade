@@ -1,6 +1,6 @@
 // The moving views behind the home screen: a new one every 10 seconds, by turns a flight through the room and slow orbits of
 // two machines. The card says what is in view, and choosing it goes straight to that machine.
-import {HORNET} from './games.js';import * as T from 'three';
+import {HORNET,RAN,KAITAK} from './games.js';import * as T from 'three';
 import {OWN,SITE} from './own.js';
 export const LONG=10;
 const CUT=.5,LENS=56;
@@ -30,10 +30,10 @@ doodleduel:['It doodles and you guess, then you draw and it guesses.','Tablet an
 tiltrally:['Slide a toy rally car through hairpins, gravel and ice.','Steering wheel and brake'],
 kickflipcity:['Cruise the beachside walk, pools, bowls and a half pipe.','A skateboard to lean on, Jump and Kick'],
 tablahero:['Play Arabic rhythms in time: Doum, Tek and Ka.','A tabla drum to hit'],
-hornetbay:HORNET==='arcade'?['Launch, lock on and shoot your way through five stages over San Francisco Bay.','A stick with a gun button and a missile button, in a moving cockpit']:['Catapult launches, dogfights and night traps over San Francisco Bay.','Stick, throttle and rudder in a moving cockpit'],
-ranairwing:['Fly classic aircraft from HMAS Melbourne in 1980.','Stick, throttle and rudder in a moving cockpit'],
+hornetbay:HORNET==='arcade'?['Launch, lock on and shoot your way through five stages over San Francisco Bay.','Stick, gun, missiles and an afterburner throttle in a moving cockpit']:['Catapult launches, dogfights and night traps over San Francisco Bay.','Stick, throttle and rudder in a moving cockpit'],
+ranairwing:RAN==='arcade'?['Launch from HMAS Melbourne in a Skyhawk and take on Orange Force over five stages.','Stick, gun, missiles and an afterburner throttle in a moving cockpit']:['Fly classic aircraft from HMAS Melbourne in 1980.','Stick, throttle and rudder in a moving cockpit'],
 projectx15:['Drop from a B-52, light the rocket and climb to the edge of space.','Stick, throttle and three buttons in a moving cockpit'],
-flykaitak:['Fly the 1998 checkerboard approach into Hong Kong Kai Tak.','Yoke, throttle, gear and flaps in a moving cockpit'],
+flykaitak:KAITAK==='arcade'?['Thread the rings over Kowloon, turn at the checkerboard and land on Runway 13.','Yoke and throttle in a moving cockpit']:['Fly the 1998 checkerboard approach into Hong Kong Kai Tak.','Yoke, throttle, gear and flaps in a moving cockpit'],
 striketris:['Team shooter where giant falling blocks rebuild the map.','A gun you slide to walk and turn to aim'],
 crossfaderhero:['Mix your own MP3s on two decks and headline a festival.','Two decks and a crossfader'],
 lanparty1998:['A 1998 basement LAN party with DOOM, Quake and more.','Keyboard and mouse']};

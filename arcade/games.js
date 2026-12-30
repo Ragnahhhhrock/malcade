@@ -2,6 +2,9 @@
 import {keeps,games} from './own.js';
 // The Hornet Bay cabinet: 'arcade' (Hornet Bay Arcade, the shooter made for the cabinet, in cab/hornetbay) or 'sim' (the flight simulator at hornetbay.com)
 export const HORNET='arcade';
+// The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (cab/ranairwing, cab/flykaitak) or 'sim' (ranairwing.com, flykaitak.com)
+export const RAN='sim',KAITAK='sim';
+const ARCADE={hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;
 export const MALCADE=[
 ['bellhop','Bellhop','m',-14.2,-9.2,0,0x5a86b8,0xffb347,'https://bellhop.30products30days.com/',[.02,.28,.54,.6]],
@@ -29,13 +32,13 @@ export const MALCADE=[
 ['kickflipcity','Kickflip City','m',-10.4,6.45,PI,0xf6e7cf,0xe8705a,'https://www.kickflipcity.com/',[.08,.3,.38,.6]],
 ['tablahero','Tabla Hero','m',-5.2,6.9,PI,0x3a1a78,0xffcf4a,'https://tablahero.com/',[.07,.09,.53,.52]],
 ['hornetbay',HORNET==='arcade'?'Hornet Bay Arcade':'Hornet Bay','d',10.6,-7.6,0,0x7d8c9e,0x1f4f9a,'https://www.hornetbay.com/',[.04,.18,.63,.41]],
-['ranairwing','Ran Air Wing','d',14.4,-7.6,0,0xc9ced2,0xd8a51f,'https://ranairwing.com/',[.07,.22,.66,.39]],
+['ranairwing',RAN==='arcade'?'RAN Air Wing Arcade':'Ran Air Wing','d',14.4,-7.6,0,0xc9ced2,0xd8a51f,'https://ranairwing.com/',[.07,.22,.66,.39]],
 ['projectx15','Project X-15','d',18,-7.4,0,0x17181d,0x6fe08a,'https://projectx15.com/',[.05,.36,.65,.49]],
-['flykaitak','Fly Kai Tak','d',18,-1.8,-Q,0xeef1ef,0x0d7a4e,'https://flykaitak.com/',[.04,.36,.46,.51]],
+['flykaitak',KAITAK==='arcade'?'Fly Kai Tak Arcade':'Fly Kai Tak','d',18,-1.8,-Q,0xeef1ef,0x0d7a4e,'https://flykaitak.com/',[.04,.36,.46,.51]],
 ['striketris','StrikeTris','d',19.4,1.4,-Q,0x15182a,0xffcf33,'https://striketris.com/',[.05,.23,.58,.42]],
 ['crossfaderhero','Crossfader Hero','d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
 ['lanparty1998',"LAN Party '98",'d',12,6.7,PI,0xd8cdb0,0x2a4fd0,'https://lanparty1998.com/',[.325,.27,.49,.325]]
-].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board,...slug==='hornetbay'&&HORNET==='arcade'&&{page:'/g/hornetbay-arcade/'}})); // page: where "New tab" goes, if not the game's own site
+].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board,...ARCADE[slug]==='arcade'&&{page:`/g/${slug}-arcade/`}})); // page: where "New tab" goes, if not the game's own site
 // Floor space for a copy's own games (own.js): the places of any machines it leaves out, then these gaps along the walls, [x, z, quarter turns]
 const GAPS=[[-3.8,7.2,2],[1.2,7.2,2],[2.4,7.2,2],[3.6,7.2,2],[-7.4,7.2,2],[4.8,7.2,2],[-8.6,7.2,2],[7.8,5.6,-1],[7.8,6.8,-1],[-13.2,7.2,2],[7.8,-3.6,-1],[7.8,-4.8,-1],[-15.4,5.2,1],[-15.4,6.4,1],[9.4,2.2,1],[9.4,-4.4,1],[9.4,3.4,1],[9.4,4.6,1],[9.4,5.8,1],[9.4,7,1],[12.2,-9.2,0],[13.6,7.2,2],[14.8,7.2,2],[16,7.2,2]],BIG=['outbackrun','handbrakehero','hornetbay','ranairwing','projectx15','flykaitak'];
 export const KEPT=MALCADE.filter(g=>keeps(g.slug));
