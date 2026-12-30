@@ -4,7 +4,7 @@ const cab = (body) => `window.__cab={${body}};`;
 export const PLAY = {
   outbackrun: { from: 'https://outbackrun.com', hook: ["document.getElementById('btn-start').addEventListener('click'", cab(`
     set(n,v){if(n==='steer')input.steerTarget=v;else input[n]=v},
-    get(){return{on:gameState==='playing',speed:player.speed/player.maxSpeed||0,steer:input.steer,off:player.offroadTime>0,gear:player.gear}}`)] },
+    get(){if(gameState==='playing'){const v=player.speed/player.maxSpeed;if(!player.gear&&v>.52)player.gear=1;else if(player.gear&&v<.4)player.gear=0}return{on:gameState==='playing',speed:player.speed/player.maxSpeed||0,steer:input.steer,off:player.offroadTime>0,gear:player.gear}}`)] },
   ranairwing: { from: 'https://ranairwing.com', hook: ['function controls(dt){', cab(`p:0,r:0,y:0,flown:false,
     set(n,v){if(n==='thr')ac.thr=v;else this[n]=v},
     start(){$('bCat').click();setCam('cockpit');setUi(true);this.flown=true},
@@ -14,8 +14,8 @@ export const PLAY = {
     set(n,v){if(n==='aim'&&state==='play'&&!demo&&!paused)aim=MINA+(MAXA-MINA)*(v+1)/2},
     get(){return{on:state==='play'&&!demo}}`)] },
   handbrakehero: { from: 'https://handbrakehero.com', hook: ['const K={};let TOUCH=false', cab(`
-    set(n,v){if(n==='steer')K.tax=v;else if(n==='gas')K.ArrowUp=v>.3?1:0;else if(n==='brake')K.ArrowDown=v>.3?1:0;else if(n==='hand')K.Space=v>.5?1:0},
-    get(){return{on:state==='run',speed:Math.min(1,car.vf/60),steer:K.tax||0,off:Math.abs(car.sd)>7,slide:K.Space?1:0}}`)] },
+    set(n,v){if(n==='steer')K.tax=v;else if(n==='gas')K.ArrowUp=v>.3?1:0;else if(n==='hand'){const d=v>.5;if(d&&!K.tdn)K.tbT=performance.now();K.tdn=d}},
+    get(){return{on:state==='run',speed:Math.min(1,car.vf/60),steer:K.tax||0,off:Math.abs(car.sd)>7,slide:hbT?1:0}}`)] },
   flykaitak: { from: 'https://flykaitak.com', hook: ['function readInputs(dt){', cab(`
     set(n,v){if(n==='r')stickV=[v,stickV[1]];else if(n==='p')stickV=[stickV[0],v];else if(n==='thr'&&ST){if(ST.ap)toggleAP(false);ST.throttle=v}},
     get(){const f=mode==='fly'&&ST;return{on:!!f,air:!!f&&!ST.onGround,nose:f?ST.theta||0:0,wing:f?-(ST.phi||0):0,rpm:f?ST.throttle:0,thr:f?ST.throttle:undefined}}`)] },
