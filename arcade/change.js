@@ -1,11 +1,13 @@
 // The change machine: an old note changer on the back wall. Its big lit button opens the donation page in a new tab.
-// Everything about donations is here. To send them somewhere else, change DONATE (and the two links in public/index.html).
-// Set DONATE to null and the machine and its buttons are gone, as they are in a copy (my-arcade.json), so a copy never collects money for Mal.
+// Everything about donations is here. MALS holds the link (also in public/index.html) and the price.
+// A copy has the machine too, and says who the money goes to. "donate" in its my-arcade.json changes that: false takes the machine and its buttons away.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {Kit,glow} from './cabinets.js';
-import {OWN} from './own.js';
-export const DONATE=OWN?null:{url:'https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05',price:'A$5'};
+import MY,{OWN} from './own.js';
+const MALS={url:'https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05',price:'A$5'};
+export const donation=(own,m)=>!own?MALS:m.donate===false?null:m.donate?{url:m.donate.url,price:m.donate.price||'',label:`Support ${m.donate.for||m.by}`}:{...MALS,label:'Support Mal Gordon, creator of Malcade'};
+export const DONATE=donation(OWN,MY);
 const Q=Math.PI/2,Z=.29,AT=[-3.05,-9.45];
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const text=(g,s,x,y,size,c,f='Rubik',w=600)=>{g.font=`${w} ${size}px ${f}`;g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)};
@@ -31,11 +33,11 @@ export function changer({S,low,solidMat,lamp,calm}){
   // lettering
   const plate=(w,h,x,y,z,f,b=1)=>{const M=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:cv(Math.round(w*1100),Math.round(h*1100),f),transparent:true,color:new T.Color(b,b,b)}));M.position.set(x,y,z);spot.add(M);return M};
   plate(.78,.27,0,1.85,.2235,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fff1cf');q.addColorStop(1,'#ffcf73');g.fillStyle=q;g.fillRect(0,0,w,h);text(g,'Change',w/2,h*.47,h*.56,'#9c1f2c','Pacifico',400)},1.15);
-  plate(.74,.32,0,1.45,Z-.017,(g,w,h)=>{rr(g,0,0,w,h,22,'#fff1cf');rr(g,8,8,w-16,h-16,16,'#1c4f63');text(g,'Notes in, quarters out',w/2,h*.22,h*.135,'#ffd98a');text(g,'Every game here is free.',w/2,h*.52,h*.15,'#fff6e3');text(g,'Like it? Buy me a coffee.',w/2,h*.76,h*.15,'#fff6e3')},1.05);
+  plate(.74,.32,0,1.45,Z-.017,(g,w,h)=>{rr(g,0,0,w,h,22,'#fff1cf');rr(g,8,8,w-16,h-16,16,'#1c4f63');text(g,'Notes in, quarters out',w/2,h*.22,h*.135,'#ffd98a');const L=DONATE.label?DONATE.label.split(/(?<=,) /):['Every game here is free.','Like it? Buy me a coffee.'];L.forEach((s,i)=>{g.font=`600 100px Rubik`;text(g,s,w/2,h*(L.length>1?.52+i*.24:.62),Math.min(h*.15,w*.88/g.measureText(s).width*100),'#fff6e3')})},1.05);
   plate(.24,.05,-.2,1.215,Z-.0005,(g,w,h)=>text(g,'INSERT NOTE',w/2,h/2,h*.62,'#2a1016'));plate(.32,.05,.165,1.215,Z-.0005,(g,w,h)=>text(g,'PRESS TO DONATE',w/2,h/2,h*.62,'#2a1016'));plate(.3,.05,-.2,.965,Z-.0005,(g,w,h)=>text(g,'FACE UP',w/2,h/2,h*.56,'#2a1016'));
   plate(.24,.24,-.05,.33,Z+.0005,(g,w,h)=>{g.beginPath();g.arc(w/2,h/2,w*.47,0,7);g.fillStyle='#ffd98a';g.fill();g.lineWidth=w*.02;g.strokeStyle='#9c1f2c';g.beginPath();g.arc(w/2,h/2,w*.41,0,7);g.stroke();text(g,'25¢',w/2,h*.53,h*.36,'#9c1f2c')});
   // the button
-  const btn=new T.Group;btn.position.set(.165,1.1,Z+.03);const face=new T.Mesh(new T.BoxGeometry(.32,.13,.035),new T.MeshBasicMaterial({color:0xd98a1c})),cap=new T.Mesh(new T.PlaneGeometry(.312,.122),new T.MeshBasicMaterial({map:cv(624,244,(g,w,h)=>{g.fillStyle='#ffc93f';g.fillRect(0,0,w,h);text(g,'Donate',w/2,h*.33,h*.4,'#2a1016');text(g,DONATE.price,w/2,h*.73,h*.34,'#2a1016')})}));cap.position.z=.0181;btn.add(face,cap);spot.add(btn);
+  const btn=new T.Group;btn.position.set(.165,1.1,Z+.03);const face=new T.Mesh(new T.BoxGeometry(.32,.13,.035),new T.MeshBasicMaterial({color:0xd98a1c})),cap=new T.Mesh(new T.PlaneGeometry(.312,.122),new T.MeshBasicMaterial({map:cv(624,244,(g,w,h)=>{g.fillStyle='#ffc93f';g.fillRect(0,0,w,h);text(g,'Donate',w/2,h*(DONATE.price?.33:.53),h*.4,'#2a1016');text(g,DONATE.price,w/2,h*.73,h*.34,'#2a1016')})}));cap.position.z=.0181;btn.add(face,cap);spot.add(btn);
   const pad=new T.Mesh(new T.PlaneGeometry(.42,.22),new T.MeshBasicMaterial);pad.visible=false;pad.position.set(.165,1.1,Z+.06);spot.add(pad);
   // a made-up arcade note, waiting in the slot
   const NW=.17,NL=.3,ng=new T.PlaneGeometry(NW,NL,1,10);{const p=ng.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),d=NL/2-y;p.setXYZ(i,p.getX(i),-.9*d*d,d)}ng.computeVertexNormals()}

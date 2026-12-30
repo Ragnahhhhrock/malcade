@@ -98,12 +98,12 @@ function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();fr
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
 addEventListener('popstate',()=>{if(at)back(1);else{const o=asked();if(o){enter();goTo(o)}}});
 // ---- panels and prompts
-function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('act').hidden=!!o.give;if(bank)$('give').hidden=!o.give;$('ha').textContent=o.give?'Opens Stripe in a new tab':o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area||'c'}
+function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('act').hidden=!!o.give;if(bank)$('give').hidden=!o.give;$('ha').textContent=o.give?o.give.label||'Opens Stripe in a new tab':o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area||'c'}
   $('hud').hidden=!inside||!!at;$("help").hidden=!inside||!!at||moved||!!near;$('stick').hidden=!touch||!inside||!!at;dirty=true}
 function enter(cut=true){if(inside)return;inside=true;tr.end(cut===true);size();$('list').hidden=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
 function list(v){$('list').hidden=!v;$('games').setAttribute('aria-expanded',v);if(v)$('list').querySelector('a').focus({preventScroll:true})}
 // Donate buttons walk you to the change machine. The one beside it, and the one on it, open the donation page
-for(const a of document.querySelectorAll('[data-give]'))if(!bank)a.remove();else{a.href=DONATE.url;if(a.id==='give'){a.textContent=`Donate ${DONATE.price}`;a.addEventListener('click',()=>{bank.play();bank.count()})}else a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter(false);moved=true;goTo(bank)})}
+for(const a of document.querySelectorAll('[data-give]'))if(!bank)a.remove();else{a.href=DONATE.url;if(a.id==='give'){a.textContent=`Donate ${DONATE.price}`.trim();a.addEventListener('click',()=>{bank.play();bank.count()})}else a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter(false);moved=true;goTo(bank)})}
 $('act').onclick=()=>near&&stepUp(near);$('in').onclick=()=>enter();$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
 for(const box of[$('list'),$('spot')])box.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter(false);moved=true;const o=by[a.dataset.g];goTo(o,()=>stepUp(o))});
 for(const a of $('list').querySelectorAll('a[data-g]'))a.href='/'+a.dataset.g; // copying a link gives the game's address here
