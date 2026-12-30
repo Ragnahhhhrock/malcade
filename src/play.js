@@ -54,7 +54,7 @@ export const PLAY = {
     set(n,v){if(n==='brake'){const d=v>.3;if(d!==!!this.b){this.b=d;dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}return}
       this.v=v;if(/off/.test(this.$('tiltBtn').textContent))this.$('tiltBtn').click();const g=v*22,a=screen.orientation?.angle||window.orientation||0;dispatchEvent(Object.assign(new Event('deviceorientation'),{gamma:g,beta:a===90?g:-g}))},
     get(){const h=(i)=>this.$(i).classList.contains('hidden');return{on:!h('speed')&&h('pause')&&h('over'),speed:Math.min(1,parseInt(this.$('speed').textContent)/190)||0,steer:this.v}}`) },
-  kickflipcity: { from: 'https://www.kickflipcity.com', css: '#pad{display:none!important}', // the skateboard does what the on-screen buttons do
+  kickflipcity: { from: 'https://www.kickflipcity.com', css: '#pad{display:none!important}', // the skateboard steers, so the on-screen pad is not needed. Kick and Jump stay on the screen too
     tail: cab(`set(){},get(){const S=window.KFC?.S;return{on:!document.getElementById('hud').hidden,air:S?.mode==='air'}}`) },
   tablahero: { from: 'https://tablahero.com' },
   jingleflip: { from: 'https://jingleflip.com' },

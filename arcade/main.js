@@ -19,8 +19,9 @@ await Promise.all(['80px Pacifico','80px Rubik'].map(f=>document.fonts.load(f).c
 const solidMat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1});
 solidMat.onBeforeCompile=s=>{s.vertexShader='attribute vec2 rm;varying vec2 vRm;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRm=rm;');s.fragmentShader='varying vec2 vRm;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRm.y;')};
 const litMat=new T.MeshBasicMaterial({vertexColors:true}),clock={value:0};
-// The lamps of an idle machine: start blinks, the other buttons take turns
-const lamp=new T.MeshBasicMaterial({vertexColors:true});lamp.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader='attribute float bl;varying float vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bl;');s.fragmentShader='uniform float clock;varying float vB;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vB>.5){float f=vB<1.5?step(.45,fract(clock*.9)):step(.5,fract(clock*1.3-vB*1.9));diffuseColor.rgb*=clock==0.?1.:mix(.22,1.35,f);}')};lamp.customProgramCacheKey=()=>'lamp';
+// The lamps of an idle machine: start blinks, brake lights come on now and then, the other buttons take turns.
+// Marquee bulbs chase in threes, played or not
+const lamp=new T.MeshBasicMaterial({vertexColors:true});lamp.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader='attribute float bl;varying float vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bl;');s.fragmentShader='uniform float clock;varying float vB;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vB>.5){float f=vB<1.5?step(.45,fract(clock*.9)):vB>9.?step(.34,fract(clock*1.1-vB/3.)):vB>4.9&&vB<5.1?step(.6,fract(clock*.23)):step(.5,fract(clock*1.3-vB*1.9));diffuseColor.rgb*=clock==0.?1.:mix(.22,1.35,f);}')};lamp.customProgramCacheKey=()=>'lamp';
 // artwork: `a` is brightness, tube (1 = picture tube with scan lines and curved glass)
 const artMat=map=>{const m=new T.MeshBasicMaterial({map});m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 a;attribute vec2 st;varying vec2 vA;varying vec2 vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=a;vS=st;');
   s.fragmentShader='varying vec2 vA;varying vec2 vS;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -30,19 +31,19 @@ const ART=1200/630;
 function artGeo(g,list){const sg=list.find(a=>a.k==='name'),strip=Math.round(640*sg.h/sg.w),TH=336+strip,v0=strip/TH,gx=(g.title[0]+g.title[2])/2,gy=(g.title[1]+g.title[3])/2,pos=[],uv=[],a=[],st=[],e=new T.Euler,v=new T.Vector3;
   for(const p of list){let u0=0,u1=1,b=0,t=1;const as=p.w/p.h;
     if(p.k!=='name'){if(as<ART){const w=as/ART;u0=Math.min(1-w,Math.max(0,gx-w/2));u1=u0+w}else{const h=ART/as,y=Math.min(1-h,Math.max(0,1-gy-h/2));b=y;t=y+h}b=v0+b*(1-v0);t=v0+t*(1-v0)}else{b=0;t=v0-.004}
-    const br=p.k==='name'?1.35:p.k==='side'?.62:1.05,tu=p.k==='screen'&&Math.abs(p.r[0])<1?1:0;e.set(...p.r);
+    const br=p.k==='name'?list.lit?/sugar|santa|typerush|bubble/.test(g.slug)?1.05:1.55:1.2:p.k==='side'?.62:1.05,tu=p.k==='screen'&&Math.abs(p.r[0])<1?1:0;e.set(...p.r);
     for(const[x,y]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){v.set((x-.5)*p.w,(y-.5)*p.h,0).applyEuler(e);pos.push(v.x+p.p[0],v.y+p.p[1],v.z+p.p[2]);uv.push(x?u1:u0,y?t:b);a.push(br,tu);st.push(x,y)}}
   const G=new T.BufferGeometry;for(const[n,d,s]of[['position',pos,3],['uv',uv,2],['a',a,2],['st',st,2]])G.setAttribute(n,new T.Float32BufferAttribute(d,s));return G}
 const items=[],hit=[],by={},ld=new T.TextureLoader;let waiting=0;
 const V=(a,g)=>new T.Vector3(...a).applyMatrix4(g.matrixWorld);
 for(const g of GAMES){const D=DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
   if(b.under){const u=new T.Mesh(b.under.solid,solidMat);u.castShadow=u.receiveShadow=true;spot.add(u)}
-  for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,litMat));live.add(q)}
+  for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,q.userData.lamp=new T.MeshBasicMaterial({vertexColors:true})));live.add(q)}
   // at rest the working pieces are one mesh, so a room full of machines stays quick to draw
   for(const[k,m]of[['solid',solidMat],['lit',lamp]]){const gs=b.parts.filter(p=>p[k]).map(p=>p[k].clone().translate(...p.p));if(gs.length){const M=new T.Mesh(mergeGeometries(gs),m);M.castShadow=k==='solid';M.receiveShadow=true;idle.add(M)}}
   spot.updateMatrixWorld(true);
-  const m=new T.Mesh(b.solid,solidMat);m.castShadow=m.receiveShadow=true;o.add(m);if(b.lit)o.add(new T.Mesh(b.lit,litMat));
-  waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,b.art),artMat(tx)));o.updateMatrixWorld(true);
+  const m=new T.Mesh(b.solid,solidMat);m.castShadow=m.receiveShadow=true;o.add(m);if(b.lit)o.add(new T.Mesh(b.lit,litMat));if(b.bulbs)o.add(new T.Mesh(b.bulbs,lamp));
+  waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,Object.assign(b.art,{lit:!!b.bulbs})),artMat(tx)));o.updateMatrixWorld(true);
   const s=b.art.find(a=>a.k==='screen'),c=Math.abs(Math.cos(g.turn)),n=Math.abs(Math.sin(g.turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;
   const it={...g,screen:{c:V(s.p,o),w:s.w,h:s.h,tilt:s.r[0]},look:V(b.look,o),stand:V([b.side||0,EYE,b.stand],o),box:[g.x-w/2,g.x+w/2,g.z-d/2,g.z+d/2]};
   m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,tablet:b.tablet,drum:b.drum,bed:b.bed,screen:s,lift:b.lift,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it}

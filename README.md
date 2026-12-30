@@ -26,6 +26,8 @@ Vehicle games mix four kinds of cabinet, all in `cabinets.js`: `plane` (a sit-in
 
 Sugar Brick Road sits in `mouth`, a giant open mouth with the screen in its throat. Its Camera button starts the game's own face control: turn your head to steer, open your mouth to chomp. Press it again to go back to the stick. Kestrel Strike and Kickflip City run in their mobile layouts on tall screens.
 
+Lights: machines listed in `MARQUEE` (`cabinets.js`) have bulbs chasing round their name board. While you play, Start flashes until you press it, every lit button flares when pressed, and the brake lights on the three car machines follow the brake (`lights` in `machine.js`). `node arcade/check-lights.mjs <slug>` checks them.
+
 Bauble Smash and Pumpkin Smash have a sloping bed to hit (`smasher` in `cabinets.js`). `arcade/smash.js` reads what the game has out and puts the same things on the bed, in the same places, as solid objects. A blow from the hammer on one smashes that one in the game. `node arcade/check-smash.mjs <slug> [phone]` plays them.
 
 The menu on the opening screen is `arcade/menu.mjs`: parent categories, child categories and the games in each. `npm run build` writes it into `index.html` and cuts the pictures in `public/thumb`. `node arcade/check-menu.mjs` goes through it.

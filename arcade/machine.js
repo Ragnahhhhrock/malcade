@@ -88,7 +88,7 @@ export class Machine{
     const s=o.screen,m=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,blending:T.NoBlending,uniforms:{t:{value:0},on:{value:0},look:{value:1},asp:{value:s.w/s.h},calm:{value:this.motion?1:0}}});
     this.glass=new T.Mesh(new T.PlaneGeometry(s.w,s.h),m);this.glass.position.set(...s.p);this.glass.rotation.set(...s.r);this.glass.translateZ(.004);this.glass.visible=false;this.glass.renderOrder=5;this.cab.add(this.glass);if(o.tablet)this.slate=new Slate(this,o.tablet,d.pad2);if(o.drum)this.drum=new Drum(this,o.drum);if(o.bed)this.smash=new Smash(this,o.bed);for(const c of this.controls)if(c.rides){const b=o.parts[c.rides];c.p.position.sub(b.position);b.add(c.p)}}
   seat(asp){const d=this.d,v=asp<1&&d.tall?d.tall:d,y=this.lift;return{eye:new T.Vector3(v.eye[0],v.eye[1]+y,v.eye[2]),look:new T.Vector3(v.look[0],v.look[1]+y,v.look[2]),fov:v.fov}}
-  enter(){this.wake?.();this.open=true;if(this.parts.seat)this.parts.seat.visible=false;/* you are sitting in it */this.on=0;this.keys=new Set;this.lastG=null;
+  enter(){this.wake?.();this.open=true;this.begun=this.was=false;if(this.parts.seat)this.parts.seat.visible=false;/* you are sitting in it */this.on=0;this.keys=new Set;this.lastG=null;
     if(!layer){layer=document.createElement('div');layer.id='crt';document.body.prepend(layer);tags=document.createElement('div');tags.id='tags';document.body.append(tags)}
     const f=this.frame=document.createElement('iframe');f.title=this.name;f.allow='autoplay; gamepad; fullscreen; clipboard-write; accelerometer; gyroscope'+(this.asks?'; '+this.asks:'');f.tabIndex=-1;f.style.width=this.d.page[0]+'px';f.style.height=this.d.page[1]+'px';f.src=`/g/${this.slug}/`;
     f.onload=()=>{if(f!==this.frame)return;this.w=f.contentWindow;this.ready=true;this.glass.visible=true;f.classList.add('on');this.loaded?.()};layer.replaceChildren(f);
@@ -98,7 +98,7 @@ export class Machine{
   get game(){try{return this.w?.__cab}catch{return null}}
   // ---- to the game
   send(code,down){const w=this.w;if(!w)return;const t=w.document.activeElement||w.document.body,e=new w.KeyboardEvent(down?'keydown':'keyup',{key:keyName(code),code,bubbles:true,cancelable:true});t.dispatchEvent(e)}
-  start(){const w=this.w;if(!w)return;if(this.d.start==='cab')return this.game?.start();const tap=()=>{this.send('Enter',true);this.send('Enter',false)};
+  start(){const w=this.w;if(!w)return;this.begun=true;if(this.d.start==='cab')return this.game?.start();const tap=()=>{this.send('Enter',true);this.send('Enter',false)};
     for(const s of this.d.start){const b=w.document.querySelector(s);if(b&&b.getClientRects().length&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})){b.click();return}}tap()}
   out(c){const g=this.game,v=c.t==='stick'?c.v.map(n=>+n.toFixed(3)):+c.v.toFixed(3),s=String(v);if(s===c.sent)return;const was=c.sent;c.sent=s;if(was===undefined&&!+c.v)return;
     if(c.t==='stick')c.set.forEach((n,i)=>g?.set(n,v[i]));else if(c.set)g?.set(c.set,v);}
@@ -168,8 +168,12 @@ export class Machine{
       else if(c.t==='gun'){c.sx=(c.sx||0)*Math.exp(-dt*9);c.sy=(c.sy||0)*Math.exp(-dt*9);c.kick=to(c.kick||0,c.is?1:0,14);c.p.rotation.set(-c.sy*.0022+c.kick*.05*(1+Math.sin(this.t*70))*.5,-c.sx*.003,0)}
       else if(c.t==='shift')c.v=to(c.v,g?.gear?1:0,8);else c.v=to(c.v,c.held?1:0,16);
       if(c.set&&!(c.t==='lever'&&!hand&&!K(c.keys.flat())))this.out(c);this.press2(c);this.show(c)}
-    this.smash?.update(dt);this.drum?.update(dt);const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
+    this.lights(g);this.smash?.update(dt);this.drum?.update(dt);const y=this.controls.filter(c=>c.axis?.[0]==='y');if(y.length&&this.game){const v=+(y.reduce((a,c)=>a+c.v*c.axis[1],0)).toFixed(2);if(v!==this.yv){this.yv=v;this.game.set('y',v)}}
     this.ride(g||(this.d.ride==='plane'&&!this.w?.__cab&&this.ready?this.guess():null),dt);this.place()}
+  // Lit buttons and switches: Start flashes until you press it, the rest glow and flare when pressed. Brake lights follow the brake
+  lights(g){if(g?.on)this.begun=this.was=true;else if(g&&this.was)this.begun=this.was=false;const v=n=>{const c=this.controls.find(c=>c.n===n);return c?+c.v:0};
+    for(const c of this.controls){const l=c.p?.userData.lamp;if(l)l.color.setScalar((c.n==='start'&&!this.begun?this.motion?Math.sin(this.t*6)>-.2?1.5:.3:1.2:.8)+(c.t==='press'?c.v*1.3:0))}
+    const T=this.parts.tail?.userData.lamp;if(T)T.color.setScalar(v('brake')>.15||this.slug==='handbrakehero'&&v('shift')>.3?.95:.16)}
   // games that don't say how they are flying: the cabinet follows the stick
   guess(){const s=this.controls[0].v;return{on:true,air:true,nose:s[1]*.28,wing:-s[0]*.38,rpm:.6}}
   // Sticks and pedals for games that listen to keys: pushed far enough counts as pressed
