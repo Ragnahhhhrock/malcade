@@ -61,7 +61,9 @@ export const PLAY = {
   pumpkinsmash: { from: 'https://pumpkinsmash.me' },
   santaputt: { from: 'https://santaputt.com' },
   sausagesizzlehero: { from: 'https://sausagesizzlehero.com' },
-  striketris: { from: 'https://striketris.com' },
+  striketris: { from: 'https://striketris.com', // the gun on its rails walks at part speed too, through the value the game's own thumb stick sets
+    hook: ['<script type="module" src="', `<script type="module">import {TouchControls as C} from './src/touch.js';Object.defineProperty(C.prototype,'move',{set(v){window.__walk=v;Object.defineProperty(this,'move',{value:v,writable:true})}})</script>`],
+    tail: cab(`set(){},get(){return{on:document.body.dataset.mode==='play'}}`) },
   crossfaderhero: { from: 'https://crossfaderhero.com', tail: cab(`
     start(){const all=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),n=document.querySelector('input[placeholder*=flyer]');if(n&&!n.value)all().find(b=>/suggest/i.test(b.textContent))?.click();setTimeout(()=>{const v=all(),t=r=>v.find(b=>r.test(b.textContent)),x=t(/skip/i)||t(/go to the decks|enter|start|let.s go|set up|continue|save|done|got it/i);if(x)return x.click();},120)},set(){},get(){return{on:false}}`) },
   lanparty1998: { from: 'https://lanparty1998.com', net: 'wss://room.lanparty1998.com https://room.lanparty1998.com', cdn: 'https://cdn.emulatorjs.org' },

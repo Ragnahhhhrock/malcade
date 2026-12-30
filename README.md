@@ -37,6 +37,8 @@ Bauble Smash and Pumpkin Smash have a sloping bed to hit (`smasher` in `cabinets
 
 The menu on the opening screen is `arcade/menu.mjs`: parent categories, child categories and the games in each. `npm run build` writes it into `index.html` and cuts the pictures in `public/thumb`. `node arcade/check-menu.mjs` goes through it.
 
+StrikeTris is played with a gun on rails (`gun` in `machine.js`). Where it stands on them is which way you walk and how fast (W A S D, a gamepad's left stick, or the mouse with the right button held), and turning it aims. Set `GUN` to `'stick'` in `games.js` for the joystick and fixed gun it had before. `node arcade/check-gun.mjs` plays it.
+
 Every control has a label that stays up while you play. `node arcade/check-labels.mjs desk|phone <port> <slugs>` reports labels that overlap or leave the screen.
 
 Every game has its own address, `malcade.malgordon.com/<slug>`, with its own title and share picture (`public/share`, made by `node arcade/share.mjs <port> <slugs>`). It opens the arcade at that machine. The older `/#<slug>` links still work.

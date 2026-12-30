@@ -45,3 +45,5 @@ export const PAGE={m:[0,740],d:[1240,790]};
 export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone',...Object.fromEntries(GAMES.filter(g=>g.asks).map(g=>[g.slug,g.asks]))};
 // Find Barry has two machines: 'trackball' (stand up, trackball and buttons) or 'touch' (one giant touch screen)
 export const BARRY='trackball';
+// StrikeTris: 'slide' (the gun slides on rails to walk and turns to aim) or 'stick' (a joystick to walk, a fixed gun to aim)
+export const GUN='slide';

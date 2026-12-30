@@ -34,7 +34,7 @@ hornetbay:['Catapult launches, dogfights and night traps over San Francisco Bay.
 ranairwing:['Fly classic aircraft from HMAS Melbourne in 1980.','Stick, throttle and rudder in a moving cockpit'],
 projectx15:['Drop from a B-52, light the rocket and climb to the edge of space.','Stick, throttle and rudder in a moving cockpit'],
 flykaitak:['Fly the 1998 checkerboard approach into Hong Kong Kai Tak.','Yoke, throttle, gear and flaps in a moving cockpit'],
-striketris:['Team shooter where giant falling blocks rebuild the map.','Stick, gun and buttons'],
+striketris:['Team shooter where giant falling blocks rebuild the map.','A gun you slide to walk and turn to aim'],
 crossfaderhero:['Mix your own MP3s on two decks and headline a festival.','Two decks and a crossfader'],
 lanparty1998:['A 1998 basement LAN party with DOOM, Quake and more.','Keyboard and mouse']};
 // Flights: where the camera goes and what it looks at, both as [x, height, z]

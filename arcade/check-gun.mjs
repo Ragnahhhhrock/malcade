@@ -1,0 +1,19 @@
+// Plays StrikeTris with the gun on its rails: slides it with the keys and with the mouse, turns it, fires, pauses and takes hold again.
+// Usage: GAMES=<folder> node arcade/check-gun.mjs [port]
+import {chromium} from 'playwright-core';import {serve,route,launch} from './local.mjs';
+const port=process.argv[2]||'8270',s=await serve(+port),b=await chromium.launch(launch),p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log('ERR',(e.stack||e.message).slice(0,300)));await route(p);
+await p.route('**/g/striketris/src/main.js*',async r=>{const q=await r.fetch(),t=await q.text();r.fulfill({response:q,body:t+'\n;window.__x=c=>eval(c);'})}); // lets the check read the game (this copy only)
+await p.goto(`http://localhost:${port}/?low`);await p.waitForFunction(()=>window.__t?.ready,null,{timeout:60000});
+const M=f=>p.evaluate(`(()=>{const m=__t.at?.m,w=m?.w,d=w?.document,g=m?.controls.find(c=>c.n==='gun');return ${f}})()`),wait=t=>p.waitForTimeout(t),shot=n=>p.screenshot({path:`/tmp/malcade/gun-${n}.jpg`,type:'jpeg',quality:88}),at=n=>M(`m.px(m.controls.find(c=>c.n==='${n}'))`);
+const st=()=>M(`w.__x("(()=>{const h=game&&game.human;return JSON.stringify({mode,lock:!!document.pointerLockElement,at:h&&[h.pos.x,h.pos.z].map(n=>+n.toFixed(1)),yaw:h&&+h.yaw.toFixed(2),pitch:h&&+h.pitch.toFixed(2),in:h&&[+h.input.f.toFixed(2),+h.input.r.toFixed(2),h.input.fire],alive:h&&h.alive,state:game&&game.state})})()")+' gun '+g.p.position.toArray().map(n=>n.toFixed(3))+' turn '+g.p.rotation.y.toFixed(2)`);
+await p.evaluate(()=>{const t=__t;t.enter();t.goTo(t.by.striketris,()=>t.stepUp(t.by.striketris))});await p.waitForFunction(()=>__t.at?.m?.on>=1,null,{timeout:60000});await wait(500);await shot('ready');
+let[x,y]=await at('start');await p.mouse.move(x,y);await p.mouse.down();await wait(150);await p.mouse.up();await wait(1200);console.log('started',await st(),'start still down',await M(`m.controls.find(c=>c.n==='start').held`));
+await p.waitForFunction(()=>__t.at.m.w.__x('game&&game.human&&game.human.alive&&game.state')==='live',null,{timeout:90000}).catch(()=>console.log('round never went live'));console.log('live',await st());
+for(const[k,n]of[['w','push: forward'],['s','pull: back'],['a','left'],['d','right']]){await p.keyboard.down(k);await wait(700);console.log(n,await st());if(k==='d'||k==='w')await shot(k);await p.keyboard.up(k);await wait(300)}console.log('let go',await st());
+[x,y]=[640,360];await p.mouse.move(x,y);const go=async(dx,dy,n=8)=>{for(let i=0;i<n;i++){x+=dx/n;y+=dy/n;await p.mouse.move(x,y);await wait(16)}};
+await go(200,0);console.log('mouse right',await st());await shot('turn');await go(-200,-60);console.log('mouse left, up',await st());
+await p.mouse.down();await wait(400);console.log('firing',await st(),await M(`w.__x('[...keys].join()')`));await p.mouse.up();await wait(300);console.log('not firing',await st());
+await p.mouse.down({button:'right'});await go(0,-55);await wait(200);console.log('right button, half push',await st());await p.mouse.down();await wait(250);console.log('and firing',await st(),await M(`w.__x('[...keys].join()')+' mb '+m.mb`));await shot('fire');await p.mouse.up();await go(110,55);await wait(150);console.log('pushed right',await st());await p.mouse.up({button:'right'});await wait(400);console.log('let go',await st());
+await p.evaluate(()=>document.exitPointerLock());await wait(600);console.log('paused',await st());await shot('paused');[x,y]=await at('gun');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.up();await wait(900);console.log('took the gun',await st());
+await p.evaluate(()=>document.exitPointerLock());await wait(1500);[x,y]=await at('start');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.up();await wait(900);console.log('Start again',await st());
+await b.close();s.close();process.exit();
