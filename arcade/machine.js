@@ -92,7 +92,7 @@ const AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);let layer,tags;
 // Labels stay up while you play. What to do with your hands is a hint, and fades once you start
 const HINT=['tool','mallet','pen','note','sling'],hint=c=>HINT.includes(c.t)||c.t==='gun'&&!c.slide;
 export class Machine{
-  constructor(d,o){Object.assign(this,{d,...o,on:0,open:false,ptrs:new Map,frame:null,pose:{x:0,z:0,y:0},vel:{x:0,z:0,y:0},want:{x:0,z:0,y:0},last:{},t:0,look:1,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches});
+  constructor(d,o){Object.assign(this,{d,...o,on:0,open:false,ptrs:new Map,frame:null,pose:{x:0,z:0,y:0},vel:{x:0,z:0,y:0},want:{x:0,z:0,y:0},last:{},t:0,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches});
     this.controls=d.controls.map(c=>{const p=o.parts[c.n];return{...c,p,rest:p.position.clone(),q:p.quaternion.clone(),turn:p.userData.axis,held:0,v:c.t==='stick'||c.slide?[0,0]:c.v0||0,aim:0,sent:undefined,at:c.at||[0,0,0],down:c.down,show:!['mimic','typing'].includes(c.t),grab:!c.skin&&!['note','tool','mallet','pen','mimic','typing'].includes(c.t)}});
     const s=o.screen,m=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,blending:T.NoBlending,uniforms:{t:{value:0},on:{value:0},look:{value:1},asp:{value:s.w/s.h},calm:{value:this.motion?1:0}}});
     this.glass=new T.Mesh(new T.PlaneGeometry(s.w,s.h),m);this.glass.position.set(...s.p);this.glass.rotation.set(...s.r);this.glass.translateZ(.004);this.glass.visible=false;this.glass.renderOrder=5;this.cab.add(this.glass);if(o.tablet)this.slate=new Slate(this,o.tablet,d.pad2);if(o.drum)this.drum=new Drum(this,o.drum);if(o.bed)this.smash=new Smash(this,o.bed);for(const c of this.controls)if(c.rides){const b=o.parts[c.rides];c.p.position.sub(b.position);b.add(c.p);c.fit=c.p.position.clone()}}
@@ -116,8 +116,8 @@ export class Machine{
   key(e,down){if(!this.open||e.ctrlKey||e.metaKey||e.altKey||e.code==='Escape'&&!down)return false;const k=e.code;if(k==='Escape')return this.esc(),true;if(this.d.glass&&k==='Enter'){if(down&&!e.repeat)this.start();return true}if(down&&this.slate?.mode==='keys'&&e.key){if(e.key.length===1||['Backspace','Enter'].includes(e.key))this.slate.type(e.key);return true}
     if(down===this.keys.has(k))return this.uses(k);down?this.keys.add(k):this.keys.delete(k);
     for(const c of this.controls)if((c.t==='press'||c.t==='shift')&&c.keys.includes(k)){this.press(c,down);return true}
-    if(this.uses(k))return true;this.send(k,down);return true}
-  uses(k){return this.controls.some(c=>c.keys.flat().includes(k))}
+    if(this.uses(k)||k==='KeyP'&&!this.controls.some(c=>c.t==='typing'))return true;/* arcade machines have no pause */this.send(k,down);return true}
+  uses(k){return this.controls.some(c=>c.keys?.flat().includes(k))}
   drop(){this.mb=0;for(const c of this.controls)if(c.t==='gun')c.push=c.is=false;for(const k of[...this.keys||[]])this.key({code:k},false);for(const id of[...this.ptrs.keys()])this.up({pointerId:id})}
   // ---- hands on the machine
   tapAt(k,g,held){return this.point(k,g,{},held)}
@@ -173,7 +173,7 @@ export class Machine{
   pads(){const g=[...navigator.getGamepads?.()||[]].find(Boolean);if(!g)return;const b=i=>g.buttons[i]?.pressed,ax=i=>Math.abs(g.axes[i]||0)>.12?g.axes[i]:0;
     for(const c of this.controls){const n=c.n;if(c.t==='turn'||c.t==='aim'||c.t==='deck')c.stick=c.t!=='aim'?ax(0):0,c.nudge=c.t==='aim'?ax(0):0;else if(c.t==='stick'||c.t==='ball'||c.slide){c.stick=[ax(0),ax(1)];if(c.slide)this.padAim(c,ax(2),ax(3),!!(b(7)||b(5)))}else if(c.t==='slide')c.nudge=ax(0);else if(n==='gas')c.stick=g.buttons[7]?.value||(b(0)?1:0);else if(n==='brake'&&c.t==='pedal')c.stick=g.buttons[6]?.value||(b(1)?1:0);
       else if(c.t==='press'||c.t==='shift'){const on={start:b(9),brake:b(1)||b(6),fl:b(4)||b(14),fr:b(5)||b(15),fire:b(0),shift:b(2)||b(5),pad0:b(14)||b(2),pad1:b(13)||b(0),pad2:b(12)||b(3),pad3:b(15)||b(1),p0:b(0),red:b(0)||b(7),yel:b(1)||b(2)||b(5),tail:b(0),nose:b(2)||b(1),ka:b(14)||b(2),doum:b(13)||b(0),tek:b(15)||b(1),jump:b(0),chomp:b(0),add:b(0),find:b(0),sel:b(0),zin:b(5),zout:b(4),treat:b(0),b1:b(2),b2:b(1),k0:b(14)||b(2),k1:b(13)||b(0),k2:b(15)||b(1),k3:b(12)||b(3),cam:b(3),onion:b(2),sauce:b(1),reload:b(2),block:b(3),front:b(1),p1:b(1),p2:b(2),p3:b(3),p4:b(8),ga:b(4),gb:b(5)}[n];if(!!on!==!!c.gp){c.gp=!!on;this.press(c,!!on)}}else if(c.t==='plunger')c.stick=b(0)?1:0}}
-  update(dt){this.t+=dt;this.dt=dt;const u=this.glass.material.uniforms;u.t.value=this.t;u.look.value=this.look;if(this.ready&&this.on<1){this.on=this.motion?Math.min(1,this.on+dt*1.5):1;u.on.value=this.on}
+  update(dt){this.t+=dt;this.dt=dt;const u=this.glass.material.uniforms;u.t.value=this.t;if(this.ready&&this.on<1){this.on=this.motion?Math.min(1,this.on+dt*1.5):1;u.on.value=this.on}
     this.pads();const K=k=>k.some(x=>this.keys.has(x)),g=this.state=this.game?.get?.();
     for(const c of this.controls){const hand=[...this.ptrs.values()].some(h=>h.c===c||h.on===c),to=(a,b,r)=>a+Math.max(-r*dt,Math.min(r*dt,b-a));
       if(c.t==='turn'||c.t==='deck')c.v=to(c.v,hand?c.hand:c.stick||K(c.keys[1])-K(c.keys[0]),hand?14:6);

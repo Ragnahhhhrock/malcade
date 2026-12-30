@@ -118,11 +118,13 @@ export async function play(req, env) {
 // Touch-only layouts are switched off: the cabinet is the controller, on a phone too
 const mouse = (s) => s.replace(/\((?:any-)?pointer:\s*coarse\)|\((?:any-)?hover:\s*none\)/g, '(max-width:0px)')
   .replace(/\((?:any-)?pointer:\s*fine\)|\((?:any-)?hover:\s*hover\)/g, '(min-width:0px)');
+// Arcade machines have no pause, so the games' own pause buttons are hidden. Start still resumes one that paused itself
+const NOPAUSE = '<style>button:is([aria-label^="Pause" i],[id^="pause" i],#tMenu):not(#amp-pause,#demoControl){display:none!important}</style>';
 export function page(html, slug) {
   const { hook, tail, pad, live, css } = PLAY[slug];
   html = mouse(html).replace(/<script[^>]*src="[^"]*(?:googletagmanager\.com|sea\.marcusholmes\.me|cloudflareinsights\.com|\/metrics\/)[^"]*"[^>]*>\s*<\/script>/g, '')
     .replace(/(\s(?:src|href|poster)=)(["'])\/(?!\/)/g, `$1$2/g/${slug}/`)
-    .replace(/<head[^>]*>/i, (m) => `${m}<script src="/bridge.js" data-g="${slug}"${pad ? ' data-pad' : ''}${live ? ` data-live="${new URL(PLAY[slug].from).host}"` : ''}></script>`)
+    .replace(/<head(?:\s[^>]*)?>/i.test(html) ? /<head(?:\s[^>]*)?>/i : /<html[^>]*>/i, (m) => `${m}<script src="/bridge.js" data-g="${slug}"${pad ? ' data-pad' : ''}${live ? ` data-live="${new URL(PLAY[slug].from).host}"` : ''}></script>${NOPAUSE}`)
     .replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/g, (m, a, b, c) => a + b.replace(/:(\s*)"\/(?!\/)/g, `:$1"/g/${slug}/`) + c)
     .replace(/\bimport\((['"])\/(?!\/)/g, `import($1/g/${slug}/`);
   html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, (m) => m.replace(/url\((['"]?)\/(?!\/|g\/)/g, `url($1/g/${slug}/`));
