@@ -53,6 +53,16 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 - `arcade/attract.mjs video|sound <port> <slug>` records a loop from a local copy of the game (`GAMES=<folder of repos>`, `BUILT=<folder of built games>`).
 - `arcade/check-machines.mjs <slug> [phone]` plays a machine in headless Chrome. `CONTROLS=1` works every control and lists what the game received. `arcade/check-floor.mjs` walks the room.
 
+## The gamers
+
+About 100 people fill the room on a computer and 60 on a phone. `arcade/people.js` decides who plays, who watches and who wanders (`PLAN` is the list of machines with a player and the size of each crowd). Spots are worked out from the floor plan, so moving or adding a machine needs no change here.
+
+- `arcade/bots.js` plays the machines. It works the same controls a visitor does, so sticks tilt, buttons light, wheels turn, hammers hit and cabinets ride their rams, and the player's hands and feet follow. `HOW` says what each hand does. A new machine with working controls needs a line there, and one in `PLAN`, to get a player.
+- `arcade/body.js` models and poses a person, `arcade/cast.js` gives each one a look. Everybody is one mesh, so the whole crowd costs one draw call.
+- Walk up to a machine and its player steps aside. They take it back a little after you leave. People in your way move, and anyone right in front of the camera melts away.
+- For people who ask for reduced motion the crowd stands still. A computer that can't keep up gets fewer watchers.
+- `node arcade/check-people.mjs` checks that nobody stands in a machine or on a visitor's spot, that handing over works, and saves pictures of each player.
+
 ## The tour behind the home screen
 
 `arcade/tour.js` changes the view behind the home screen every 10 seconds: one flight through the room, then slow orbits of two machines. The card shows the machine's thumbnail, what the game is and its controls (`ABOUT`), and opens that machine. It stops when somebody walks in, can be paused, and holds each view still for people who ask for reduced motion. After moving machines or walls, run `node arcade/check-tour.mjs` to see that every flight and orbit is still clear.

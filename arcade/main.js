@@ -6,6 +6,7 @@ import {floor} from './floor.js';
 import {tour} from './tour.js';
 import {DONATE,changer} from './change.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {people} from './people.js';
 import {room,X0,X1,Z0,Z1} from './room.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=!matchMedia('(any-pointer: fine)').matches;
 let C;const low=q.has('low')||touch,EYE=1.62,FOV=()=>C.aspect<1?76:62;
@@ -61,11 +62,14 @@ const P={x:-1.4,z:5.6,yaw:0,pitch:innerWidth<innerHeight?-.12:.02},rad=.28,keys=
 const free=(x,z)=>x>X0+rad&&x<X1-rad&&z>Z0+rad&&z<Z1-rad&&!solid.some(b=>x>b[0]-rad&&x<b[1]+rad&&z>b[2]-rad&&z<b[3]+rad);
 const face=(p,t)=>{const dx=t.x-p.x,dy=t.y-p.y,dz=t.z-p.z;return{yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))}};
 function fly(p,f,done){const a={p:C.position.clone(),yaw:C.rotation.y,pitch:C.rotation.x},dy=((f.yaw-a.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;glide={a,p,f,dy,t:0,len:calm?0:Math.min(1.4,.45+a.p.distanceTo(p)*.09),done}}
-function goTo(o,then){const p=o.stand.clone(),f=face(p,o.look);fly(p,f,()=>{P.x=p.x;P.z=p.z;P.yaw=C.rotation.y;P.pitch=C.rotation.x;near=o;ui();then?.()});ui()}
+function goTo(o,then){const p=o.stand.clone(),f=face(p,o.look);bound=o;fly(p,f,()=>{P.x=p.x;P.z=p.z;P.yaw=C.rotation.y;P.pitch=C.rotation.x;near=o;ui();then?.()});ui()}
 // Square on to the screen, so the live game lines up with the glass exactly
 function seat(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=Math.max(s.h/(h*Math.min(.84,1-136/innerHeight)),s.w/(h*C.aspect*.9)),e=new T.Euler(s.tilt,o.turn,0,'YXZ');return{p:s.c.clone().add(new T.Vector3(0,0,d).applyEuler(e)),f:{yaw:o.turn,pitch:s.tilt}}}
 function rect(o){const s=o.screen,h=2*Math.tan(FOV()*Math.PI/360),d=C.position.distanceTo(s.c),k=innerHeight/(h*d),w=s.w*k,t=s.h*k;return[(innerWidth-w)/2,(innerHeight-t)/2,w,t]}
 const tr=tour({items,C,free,solid,calm,slow:touch,wake:()=>{dirty=true}});
+// the gamers, built once the room is up. They need to know where you are, and which machine you are on or heading for
+let pp=null,bound=null;setTimeout(()=>{pp=people({S,items,solid,free,low,calm});dirty=true},60);
+function folk(t){if(!pp)return;const m=pp.me;m.x=C.position.x;m.y=C.position.y;m.z=C.position.z;m.on=inside;m.at=at;if(!glide)bound=null;m.to=bound;if(pp.update(t)&&calm)dirty=true}
 // ---- playing
 // Each game's own address, /<slug>. The older /#<slug> links work too
 const asked=()=>by[location.pathname.slice(1)]||by[location.hash.slice(1)];
@@ -131,10 +135,10 @@ function step(dt){
 // Idle machines keep the picture moving, about 30 a second when you stand still. Rest while a page covers the room, and ease off on slower machines
 let seen=0,last=performance.now(),key='',n=0,sum=0,skip=20;
 function tick(t){requestAnimationFrame(tick);const raw=t-last;last=t;step(Math.min(.05,raw/1000));if(bank?.update(Math.min(.05,raw/1000)))dirty=true;fl.tick();if(!calm)clock.value=t/1000%600+.01;if((!at||at.m)&&!calm&&t-seen>30)dirty=true;
-  const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;seen=t;comp?comp.render():R.render(S,C);
-  if(skip>0)skip--;else if(raw<250){sum+=raw;if(++n===45){const avg=sum/n;n=sum=0;if(avg>30){if(R.getPixelRatio()>1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.75));else if(comp)comp=null;else if(R.getPixelRatio()>.7)R.setPixelRatio(.7);size();skip=20}}}}
+  const k=C.position.toArray().map(v=>v.toFixed(4))+C.rotation.x.toFixed(4)+C.rotation.y.toFixed(4);if(k===key&&!dirty){skip=5;return}key=k;dirty=false;seen=t;folk(t);comp?comp.render():R.render(S,C);
+  if(skip>0)skip--;else if(raw<250){sum+=raw;if(++n===45){const avg=sum/n;n=sum=0;if(avg>30){if(R.getPixelRatio()>1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.75));else if(comp)comp=null;else if(pp?.thin());else if(R.getPixelRatio()>.7)R.setPixelRatio(.7);size();skip=20}}}}
 size();C.position.set(P.x,EYE,P.z);const first=asked();ui();doc.className='ready';
 if(first){enter();moved=true;C.position.copy(first.stand);const f=face(first.stand,first.look);C.rotation.set(f.pitch,f.yaw,0);goTo(first,()=>stepUp(first))}else tr.start();
 requestAnimationFrame(tick);
-window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl,tr,bank};
+window.__t={items,by,free,P,C,R,S,solid,goTo,stepUp,step,back,enter,rect,get at(){return at},get ready(){return !waiting},low,draw(){dirty=true},sit,fl,tr,bank,get pp(){return pp}};
 }
