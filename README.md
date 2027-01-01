@@ -53,6 +53,22 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 - `arcade/attract.mjs video|sound <port> <slug>` records a loop from a local copy of the game (`GAMES=<folder of repos>`, `BUILT=<folder of built games>`).
 - `arcade/check-machines.mjs <slug> [phone]` plays a machine in headless Chrome. `CONTROLS=1` works every control and lists what the game received. `arcade/check-floor.mjs` walks the room.
 
+## New games
+
+Every game added to the arcade wears a "New game" tag for 30 days: a lit sign hanging over its machine, and a label in the menu, on the opening tour and in the prompt when you walk up. To tag a game, give it its date in `ADDED` in `arcade/games.js` (`NEW_DAYS` is how long it lasts). The tag goes away by itself, with no new build. A test fails if a game is added without a date. `arcade/new.js` is the sign.
+
+Freo Hunt runs on `freohunt` in `cabinets.js`, a sea container with Fremantle's container rainbow on its roof. The harbour viewer pans the view (a `stick` with `scope`), and the other controls are two zoom buttons and Find. Find checks whatever is in the middle of the screen, turns the view by itself when a building is in the way, and moves on to the next search.
+
+## The gamers
+
+About 100 people fill the room on a computer and 60 on a phone. `arcade/people.js` decides who plays, who watches and who wanders (`PLAN` is the list of machines with a player and the size of each crowd). Spots are worked out from the floor plan, so moving or adding a machine needs no change here.
+
+- `arcade/bots.js` plays the machines. It works the same controls a visitor does, so sticks tilt, buttons light, wheels turn, hammers hit and cabinets ride their rams, and the player's hands and feet follow. `HOW` says what each hand does. A new machine with working controls needs a line there, and one in `PLAN`, to get a player.
+- `arcade/body.js` models and poses a person, `arcade/cast.js` gives each one a look. Everybody is one mesh, so the whole crowd costs one draw call.
+- Walk up to a machine and its player steps aside. They take it back a little after you leave. People in your way move, and anyone right in front of the camera melts away.
+- For people who ask for reduced motion the crowd stands still. A computer that can't keep up gets fewer watchers.
+- `node arcade/check-people.mjs` checks that nobody stands in a machine or on a visitor's spot, that handing over works, and saves pictures of each player.
+
 ## The tour behind the home screen
 
 `arcade/tour.js` changes the view behind the home screen every 10 seconds: one flight through the room, then slow orbits of two machines. The card shows the machine's thumbnail, what the game is and its controls (`ABOUT`), and opens that machine. It stops when somebody walks in, can be paused, and holds each view still for people who ask for reduced motion. After moving machines or walls, run `node arcade/check-tour.mjs` to see that every flight and orbit is still clear.
