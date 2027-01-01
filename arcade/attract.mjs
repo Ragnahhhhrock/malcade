@@ -2,7 +2,7 @@
 // The game runs from a local copy of its repo while a simple bot plays it. For the picture the page's clock is stepped by hand, so a slow computer still records smooth play.
 // Usage: GAMES=<folder> BUILT=<folder> node arcade/attract.mjs video|sound <port> <slug>
 import {chromium} from 'playwright-core';import fs from 'fs';import {spawnSync,spawn} from 'child_process';import {serve,route,launch} from './local.mjs';import {DEF} from './machine.js';import {HORNET,RAN,KAITAK} from './games.js';import {build} from './cabinets.js';
-const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,striketris:560,lanparty1998:560})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
+const [,,mode,port,slug]=process.argv,D=DEF[slug],sc=build(slug,true,D.rig||1).art.find(a=>a.k==='screen'),W=({ranairwing:680,flykaitak:680,projectx15:760,santaputt:700,striketris:560,lanparty1998:560,freohunt:520})[slug]||D.page[0],H=Math.round(W*sc.h/sc.w),FPS=15,DT=66.7,tmp=`/tmp/malcade/f-${slug}`;
 const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(+process.env.SEED||4242),pick=a=>a[R()*a.length|0];
 // ---- bots. f(i) is called for each frame of play, 15 a second; k taps or holds a key for a number of frames
 const jumper=(every,hold=3)=>({f:(i,a)=>i%every===0&&a.k('Space',hold)});
@@ -25,6 +25,8 @@ const BOT={
  pumpkinsmash:{f:(i,a)=>i%3===0&&a.e(`document.querySelector('.plot.up:not(.bad)')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))`)},
  santaputt:{skip:8,f:async(i,a)=>{const n=i%75;if(n===4){await a.move(W/2,H*.6);await a.down()}else if(n>4&&n<16)await a.move(W/2+(n-4)*1.2*(i<75?1:-1.4),H*.6+(n-4)*7);else if(n===17)await a.up()}},
  findbarry:{go:6,skip:4,f:(i,a)=>{const n=i%56;if(i===0)return a.e('__cab.sight()');if(n===5)return a.k('Equal',9);if(n>16&&n<42)return a.e(`__cab.roll(${(Math.cos(i/9)*13).toFixed(1)},${(Math.sin(i/6)*12).toFixed(1)})`);if(n===45)return a.k('Space',1);if(n===48)return a.k('Minus',7)}},
+ // wait: what to wait for before Start, for a game that takes a while to load. The bot steers to each thing, zooms in and presses Find
+ freohunt:{hash:'?detail=low',wait:"document.getElementById('huntReady')?.hidden===false",skip:14,f:(i,a)=>a.e(i===0?"HUNT.begin(['wheel','kerr','roundhouse','bonscott','rainbow'])":`(()=>{const c=__cab,g=HUNT;c.get();c.lx=c.ly=c.z=0;if(g.phase==='show'){if((window.__n=(window.__n||0)+1)>34){__n=0;c.find()}return}if(g.phase!=='play')return;const t=g.target,q=P(t.x,t.y,0),x=q[0]-W/2,y=q[1]-H/2,d=Math.hypot(x,y),z=t.kind==='person'?9:3.4,s=Math.min(1,d/130);if(d>7){c.lx=x/d*s;c.ly=y/d*s}if(cam.z<z&&d<110)c.z=1;if(d<14&&cam.z>=z)c.find()})()`)},
  breakdancehero:{skip:78,f:(i,a)=>i%5===0&&a.k(pick(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']),2)},
  sausagesizzlehero:{f:(i,a)=>{if(i%14===2&&i<60)return a.k('Space');if(i%40===30)return a.k('KeyO');if(i%40===36)return a.k('KeyS')}},
  shaperush:{hook:['game.js',"let st = 'menu'"],skip:20,f:pencil("(()=>{const c=st==='play'&&cards.filter(c=>!c.dead&&c.y>H*.12).sort((a,b)=>b.y-a.y)[0];return c&&SHAPES[c.k].s.map(s=>s.map(p=>[p[0]??p.x,p[1]??p.y]))})()",(x,y,b)=>[W/2-90+(x-b[0])/b[2]*180,H*.42+(y-b[1])/b[2]*180],3)},
@@ -58,14 +60,14 @@ if(video){fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp,{recursive
   const label=(t,big)=>p.evaluate(([t,big])=>{let d=document.getElementById('__att');if(!d){d=document.createElement('div');d.id='__att';document.documentElement.append(d);const f=new FontFace('Att','url(/fonts/rubik-600.woff2)');document.fonts.add(f);f.load()}
       d.style.cssText=`position:fixed;z-index:2147483647;left:0;right:0;${big?'bottom:7%':'bottom:5%'};text-align:center;pointer-events:none;font:600 ${innerWidth*(big?.085:.055)}px Att,sans-serif;letter-spacing:.04em;color:${big?'#ffe14d':'#fff'};-webkit-text-stroke:${innerWidth*.012}px #000;paint-order:stroke fill;line-height:1`;d.textContent=t},[t,big]).catch(()=>{});
   const shot=()=>p.screenshot({path:`${tmp}/${String(n++).padStart(4,'0')}.jpg`,type:'jpeg',quality:88,timeout:20000}).catch(()=>{n--});
-  for(let i=0;i<40;i++){await step();await new Promise(r=>setTimeout(r,90))}
+  for(let i=0;i<40||B.wait&&i<900&&!await p.evaluate(B.wait);i++){await step();await new Promise(r=>setTimeout(r,90))}
   for(let i=0;i<N1;i++){await step();await label(i%30<15?'INSERT COIN':'PRESS START',true);if(i%15>=9)await label('',true);await shot()}
   await label('',true);for(let g=0;g<(B.go||1);g++){await start();for(let i=0;i<(slug==='crossfaderhero'?26:10);i++){await step();await new Promise(r=>setTimeout(r,25))}}
   for(let i=0;i<(B.skip||0);i++){await run(i);await step()}
   for(let i=0;i<N2;i++){await run(i+(B.skip||0));await step();await label(i%16<10?'DEMO':'',false);await shot()}
   fs.mkdirSync('public/attract',{recursive:true});const w=W>H?320:2*Math.round(Math.min(320,320*W/H*1.25)/2);
   const r=spawnSync('ffmpeg',['-y','-loglevel','error','-framerate',FPS,'-i',`${tmp}/%04d.jpg`,'-vf',`scale=${w}:-2:flags=area,format=yuv420p`,'-c:v','libx264','-preset','veryslow','-crf','25','-profile:v','main','-movflags','+faststart',`public/attract/${slug}.mp4`]);console.log(slug,n,'frames',fs.statSync(`public/attract/${slug}.mp4`).size>>10,'KB',String(r.stderr).slice(0,200));
-}else{const SEC=+process.env.SEC||16;await p.waitForTimeout(3500);await p.mouse.move(4,H/2);for(let g=0;g<(B.go||1);g++){await start();await p.waitForTimeout(700)}
+}else{const SEC=+process.env.SEC||16;await p.waitForTimeout(3500);if(B.wait)await p.waitForFunction(B.wait,null,{timeout:120000,polling:500});await p.mouse.move(4,H/2);for(let g=0;g<(B.go||1);g++){await start();await p.waitForTimeout(700)}
   await p.evaluate(()=>{const c=window.__all=new AudioContext,o=c.createMediaStreamDestination();window.__seen=new Set;window.__hook=()=>{for(const r of window.__recs||[])if(!window.__seen.has(r)){window.__seen.add(r);c.createMediaStreamSource(r.stream).connect(o)}};window.__hook();window.__mr=new MediaRecorder(o.stream);window.__ch=[];window.__mr.ondataavailable=e=>window.__ch.push(e.data);window.__mr.start(500)});
   const t0=Date.now();for(let i=0;Date.now()-t0<SEC*1000;i++){await run(i);if(i%10===0)await p.evaluate(()=>window.__hook());const left=t0+(i+1)*DT-Date.now();if(left>0)await p.waitForTimeout(left)}
   const d=await p.evaluate(async()=>{await new Promise(r=>{window.__mr.onstop=r;window.__mr.stop()});const b=new Uint8Array(await new Blob(window.__ch).arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)});

@@ -1,6 +1,6 @@
 // The moving views behind the home screen: a new one every 10 seconds, by turns a flight through the room and slow orbits of
 // two machines. The card says what is in view, and choosing it goes straight to that machine.
-import {HORNET,RAN,KAITAK} from './games.js';import * as T from 'three';
+import {HORNET,RAN,KAITAK,GAMES,isNew} from './games.js';import * as T from 'three';
 import {OWN,SITE} from './own.js';
 export const LONG=10;
 const CUT=.5,LENS=56;
@@ -22,6 +22,7 @@ baublesmash:['Smash the baubles hanging on the Christmas tree.','A hammer, and r
 pumpkinsmash:['Smash the pumpkins before they hide. Leave the black cats alone.','A hammer, and real pumpkins to hit'],
 santaputt:['Christmas mini golf at the North Pole, over 12 holes.','A putter: pull back, aim, let go'],
 findbarry:['Spot Barry in the crowd before time runs out.','Trackball, zoom buttons and Select'],
+freohunt:['Find five Fremantle landmarks and locals in a 3D port before the clock runs out.','A harbour viewer to swing, zoom buttons and Find'],
 breakdancehero:['Hit the arrows to 80s electro and land windmills and headspins.','Four arrows'],
 sausagesizzlehero:['Grab the tongs, flip snags and feed the Saturday rush.','A pair of tongs'],
 shaperush:['Draw each falling shape before it lands.','Tablet and stylus'],
@@ -39,11 +40,11 @@ crossfaderhero:['Mix your own MP3s on two decks and headline a festival.','Two d
 lanparty1998:['A 1998 basement LAN party with DOOM, Quake and more.','Keyboard and mouse']};
 // Flights: where the camera goes and what it looks at, both as [x, height, z]
 export const FLIGHTS=[
-{name:'Malcade',line:'31 working machines, each with its own game.',at:[[-1.4,1.7,6.6],[-1.5,1.75,3.6],[-1.9,1.85,.2],[-2.1,1.95,-1.9],[-2.2,2.05,-3.6]],to:[[-1.4,2.2,-9],[-1.4,2.3,-10],[-1.5,2.4,-10],[-1.4,2.6,-10],[-1.2,2.7,-10]]},
+{name:'Malcade',line:`${GAMES.length} working machines, each with its own game.`,at:[[-1.4,1.7,6.6],[-1.5,1.75,3.6],[-1.9,1.85,.2],[-2.1,1.95,-1.9],[-2.2,2.05,-3.6]],to:[[-1.4,2.2,-9],[-1.4,2.3,-10],[-1.5,2.4,-10],[-1.4,2.6,-10],[-1.2,2.7,-10]]},
 {name:'The back wall',line:'Eight mobile first machines, side by side.',at:[[-13.8,1.8,-6.3],[-9.5,1.75,-6.2],[-5,1.7,-6.1],[-.6,1.75,-6],[2.6,1.8,-6]],to:[[-10.8,1.4,-9.2],[-6.4,1.4,-9.2],[-1.8,1.4,-9.2],[2.4,1.5,-9.2],[5.6,1.5,-8.6]]},
 {name:'The flight line',line:'Desktop only machines, through the opening.',at:[[3.6,1.9,-1.4],[6.6,1.8,-1.2],[9.6,1.8,-1.1],[12.2,1.9,-1.6],[14.2,2,-2.4]],to:[[10,1.7,-1.4],[13,1.7,-2],[15.5,1.6,-3.4],[15.4,1.5,-6.4],[16.6,1.5,-7.6]]},
 {name:'The car park',line:'Moving car cabinets with wheels and pedals.',at:[[-6,2.5,.4],[-8.5,2.2,.3],[-10.4,1.95,-.4],[-11,1.8,-2.6],[-10.9,1.8,-5.6]],to:[[-14.4,1.2,.6],[-14.4,1.1,-.6],[-14.4,1.1,-1.8],[-14.4,1.1,-4],[-14.4,1.2,-5.4]]},
-{name:'Over the main hall',line:'24 games that play on phones and computers.',at:[[6.6,3.75,6.8],[2,3.8,5.2],[-3.4,3.8,3.6],[-8.6,3.8,3],[-12.4,3.7,4.6]],to:[[-1,1,-1.6],[-3,1,-3],[-6.6,1,-4.4],[-11,1,-4.6],[-14.6,1,-3]]}];
+{name:'Over the main hall',line:`${GAMES.filter(g=>g.area==='m').length} games that play on phones and computers.`,at:[[6.6,3.75,6.8],[2,3.8,5.2],[-3.4,3.8,3.6],[-8.6,3.8,3],[-12.4,3.7,4.6]],to:[[-1,1,-1.6],[-3,1,-3],[-6.6,1,-4.4],[-11,1,-4.6],[-14.6,1,-3]]}];
 // A copy has its own name and its own mix of machines, so it only names the views
 if(OWN)FLIGHTS.forEach((f,i)=>{if(!i)f.name=SITE.name;f.line=''});
 const line=p=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)));
@@ -55,11 +56,11 @@ export function orbit(o,free,solid){const cx=(o.box[0]+o.box[1])/2,cz=(o.box[2]+
   return best||{r:1.4+big*.5,a:.1,b:.1,cx,cz}}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 export function tour({items,by,C,free,solid,calm,slow,wake}){
-  const $=i=>document.getElementById(i),card=$('spot'),link=$('sp'),veil=$('veil'),stop=$('hold');let shot=null,n=0,t=0,last=0,seen=0,on=false,held=false,air=[],deck=[];const p=new T.Vector3,q=new T.Vector3;
+  const $=i=>document.getElementById(i),card=$('spot'),link=$('sp'),veil=$('veil'),stop=$('hold');let shot=null,n=0,t=0,last=0,seen=0,on=false,held=false,air=[],deck=[],first0=true;/* new games lead the first time round */const p=new T.Vector3,q=new T.Vector3;
   // The machine sits in the part of the window that the words and the menu leave free
   const lens=()=>{const W=innerWidth,H=innerHeight,wide=W>820,cx=wide?(W-$('list').offsetWidth)/2:W/2,cy=wide?H*.45:Math.min(H*.24,190);C.fov=wide?LENS:64;C.aspect=W/H;C.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);C.updateProjectionMatrix()};
-  function next(first){t=0;const fly=n%3===0;if(fly){if(!air.length)air=first?[0,...mix([1,2,3,4])]:mix(FLIGHTS.map((_,i)=>i));shot={fly:air.shift()}}else{if(!deck.length){const m=mix(items.filter(o=>o.area==='m')),d=mix(items.filter(o=>o.area==='d'));while(m.length||d.length){deck.push(...m.splice(0,3));if(d.length)deck.push(d.shift())}}const o=deck.shift();shot={o,k:orbit(o,free,solid),way:Math.random()<.5?1:-1}}n++;
-    const o=shot.o,f=o?null:FLIGHTS[shot.fly];card.className=o?o.area:'fly';$('st').textContent=o?o.name:f.name;$('sl').textContent=o?o.own?o.about:ABOUT[o.slug][0]:f.line;$('sc').textContent=o&&!o.own?ABOUT[o.slug][1]:'';$('sa').textContent=o?(o.area==='m'?'Mobile first':'Desktop only'):'';
+  function next(first){t=0;const fly=n%3===0;if(fly){if(!air.length)air=first?[0,...mix([1,2,3,4])]:mix(FLIGHTS.map((_,i)=>i));shot={fly:air.shift()}}else{if(!deck.length){const m=mix(items.filter(o=>o.area==='m')),d=mix(items.filter(o=>o.area==='d'));while(m.length||d.length){deck.push(...m.splice(0,3));if(d.length)deck.push(d.shift())}if(first0){first0=false;deck.sort((a,b)=>isNew(b.slug)-isNew(a.slug))}}const o=deck.shift();shot={o,k:orbit(o,free,solid),way:Math.random()<.5?1:-1}}n++;
+    const o=shot.o,f=o?null:FLIGHTS[shot.fly];card.className=o?o.area:'fly';$('st').textContent=o?o.name:f.name;$('sl').textContent=o?o.own?o.about:ABOUT[o.slug][0]:f.line;$('sw').hidden=!o||!isNew(o.slug);$('sc').textContent=o&&!o.own?ABOUT[o.slug][1]:'';$('sa').textContent=o?(o.area==='m'?'Mobile first':'Desktop only'):'';
     const i=$('si');i.hidden=!o;if(o){i.src=`/thumb/${o.slug}.webp`;link.href='/'+o.slug;link.dataset.g=o.slug}else{link.removeAttribute('href');delete link.dataset.g}pose()}
   function pose(){const u=calm?.5:Math.min(1,t/LONG);if(shot.o){const{k,o,way}=shot,s=way>0?u:1-u,span=Math.min(1,1.35/(k.a+k.b)),a=o.turn+(-k.a+(k.a+k.b)*s)*span,y=o.look.y;p.set(k.cx+Math.sin(a)*k.r,1.95-.35*u,k.cz+Math.cos(a)*k.r);q.set(k.cx,Math.min(1.5,Math.max(1.05,y)),k.cz)}
     else{const[a,b]=paths[shot.fly],e=.03+.94*(u*.86+.14*u*u*(3-2*u));a.getPoint(e,p);b.getPoint(e,q)}

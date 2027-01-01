@@ -59,3 +59,6 @@ button.main,.btn.main{background:#ffc46b;color:#22102f}button.main:hover,.btn.ma
 @media(max-width:600px){#play.cab #vol{position:absolute;top:calc(60px + env(safe-area-inset-top));right:8px;font-size:14px;padding:0 10px}}
 @media(min-width:601px){#play.cab #bar{inset:0 0 auto auto;flex-direction:column;align-items:flex-end}#play.cab #pn{display:none}#play.cab #away{order:-2}#play.cab #vol{order:-1}}
 @media(max-width:600px){#hud{flex-wrap:wrap;right:14px}#noise{order:1}#play.cab #bar #hush{position:absolute;top:calc(60px + env(safe-area-inset-top));left:8px;width:86px;padding:0 4px;font-size:13px;white-space:normal}}
+/* the tag on a game that has just joined the arcade */
+.new{display:inline-block;padding:2px 8px;border-radius:5px;background:#ffd426;color:#1c0b2e;font-style:normal;font-weight:600;font-size:13px;line-height:1.35;white-space:nowrap}.new[hidden]{display:none}
+#list li a{position:relative}#list li .new{position:absolute;top:6px;left:6px}#st{margin-right:8px}#spot .new{margin-right:8px;vertical-align:2px}#here .new{margin:2px 0}

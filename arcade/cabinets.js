@@ -57,7 +57,7 @@ export class Kit{
   wheels(xs,zs,r=.3,w=.17,hub='metal'){for(const x of xs)for(const z of zs)this.cyl('tyre',r,w,x,r,z,[0,0,Q]).cyl(hub,r*.56,w+.02,x,r,z,[0,0,Q]).cyl('trim',r*.16,w+.035,x,r,z,[0,0,Q]);return this}
 }
 // Machines with a light-up marquee, and the colours of its bulbs
-const WARM=[0xffd27a],MARQUEE={outbackrun:WARM,handbrakehero:WARM,tiltrally:[0xff7a3a,0xfff0d0],baublesmash:[0xff4a5a,0x5dff8a,0xffd34d],pumpkinsmash:[0xff8a2a,0xb06bff],jingleflip:WARM,kestrelstrike:[0x20f0e0,0xff4fc0],bubblebauble:[0x59c8ff,0xff6fb0,0xffd34d],typerush:[0xffffff],breakdancehero:[0x22d8ff,0xff2fb0],crossfaderhero:[0x31c5ff,0xff9a2e],sugarbrickroad:[0xff8fd0,0xffe14a,0x59d8ff],santaputt:[0xff4a4a,0xffffff],tablahero:WARM,striketris:[0xffcf33],shaperush:[0xff2fa0,0x3ff3ff],ranairwing:WARM};
+const WARM=[0xffd27a],MARQUEE={freohunt:[0x5cf2b0,0xffffff],outbackrun:WARM,handbrakehero:WARM,tiltrally:[0xff7a3a,0xfff0d0],baublesmash:[0xff4a5a,0x5dff8a,0xffd34d],pumpkinsmash:[0xff8a2a,0xb06bff],jingleflip:WARM,kestrelstrike:[0x20f0e0,0xff4fc0],bubblebauble:[0x59c8ff,0xff6fb0,0xffd34d],typerush:[0xffffff],breakdancehero:[0x22d8ff,0xff2fb0],crossfaderhero:[0x31c5ff,0xff9a2e],sugarbrickroad:[0xff8fd0,0xffe14a,0x59d8ff],santaputt:[0xff4a4a,0xffffff],tablahero:WARM,striketris:[0xffcf33],shaperush:[0xff2fa0,0x3ff3ff],ranairwing:WARM};
 const UP=[[-.38,0],[.42,0],[.42,.86],[.5,.92],[.5,.99],[.2,1.12],[.08,1.62],[.3,1.72],[.3,1.98],[-.38,1.98]];
 // w: how wide it stands; scr: the size of its screen; e: extra height, for a tall screen
 function up(k,bits,{w=.8,scr=k.rig===2?[.43,.58]:[.64,.48],e=0}={}){const a=glow(k.g.acc,1.7),h=w/2,n=w-.04,U=e?UP.map(([z,y])=>y>1.2?[z===.08?z-.24*e:z,y+e]:[z,y]):UP;
@@ -363,6 +363,24 @@ const B={
   else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
   // Barry's hat on the roof
   k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
+ // a shipping container stood on end, under Fremantle's rainbow of sea containers, with a harbour viewer to look through
+ freohunt:k=>up(k,k=>{const SEA=0x2f7f8f,DK=0x0f3a4d;
+  if(k.rig)k.push('zout',0x3fb0ff,-.375,1.045,.36,.036).push('zin',0x5fe07a,-.25,1.045,.36,.036).push('sel','red',.235,1.045,.36,.054).go(.39,1.045,.36,.028);
+  else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl(glow(0xff3a2e,1.05),.054,.034,.235,1.045,.36).cyl(glow(0xffffff,1.3),.028,.032,.39,1.045,.36);
+  // the viewer: two barrels on a swivel, eyepieces towards the player, a coin slot on its back
+  k.cyl('metal',.07,.02,0,1.03,.34).cyl(DK,.035,.05,0,1.045,.34).part('stick',[0,1.055,.34],k=>{k.box(SEA,.17,.075,.15,0,1.1,.34).box('metal',.178,.012,.155,0,1.1,.34);
+    for(const s of[-1,1])k.cyl(SEA,.037,.1,s*.045,1.105,.235,[Q,0,0],.043).cyl('metal',.046,.014,s*.045,1.105,.183,[Q,0,0]).cyl('glass',.038,.018,s*.045,1.105,.18,[Q,0,0]).cyl('trim',.028,.045,s*.045,1.105,.432,[Q,0,0],.022).tube('metal',[s*.085,1.08,.36],[s*.135,1.07,.4],.009).ball('trim',.016,s*.138,1.069,.403);
+    k.box('metal',.03,.022,.006,0,1.078,.418).box('trim',.004,.014,.008,0,1.078,.419)});
+  // corrugated flanks, corner castings
+  for(const s of[-1,1]){for(let i=0;i<11;i++)k.box('body',.022,1.08,.03,s*.535,1.9,-.34+i*.041);for(const y of[.06,2.47])for(const z of[-.35,y>1?.27:.38])k.box('metal',.06,.07,.07,s*.52,y,z);
+    // the doors are at the back
+    k.box('body',.5,2.3,.02,s*.255,1.27,-.385);for(const x of[.1,.38]){k.cyl('metal',.011,2.26,s*x,1.27,-.408);for(const y of[.35,1.02,2.2])k.box('metal',.05,.03,.03,s*x,y,-.4)}k.box('metal',.16,.018,.014,s*.17,1.0,-.42)}
+  k.pic('side',.8,.42,0,1.62,-.424,[0,PI,0]);
+  // the rainbow
+  const C=[0xe2322f,0xf0762a,0xf7c62f,0x8cc63f,0x2fa866,0x29b6c8,0x2f6fd0,0x6a4bc4,0xd0489a],R=.43,y0=2.54;
+  C.forEach((c,i)=>{const a=PI*(1-(i+.5)/9),x=Math.cos(a)*R,y=y0+Math.sin(a)*R*1.12,r=a-Q;k.box(c,.152,.13,.15,x,y,-.06,[0,0,r]);if(!k.low)for(let j=-3;j<=3;j++)k.box(c,.01,.136,.156,x+Math.cos(r)*j*.02,y+Math.sin(r)*j*.02,-.06,[0,0,r])});
+  // South Mole's green lighthouse under it
+  k.cyl(0xe9e4d6,.085,.03,0,2.535,-.06).cyl(0x1f8a55,.06,.2,0,2.65,-.06,[0,0,0],.042).cyl('white',.058,.014,0,2.755,-.06).cyl(glow(0x5cffa0,2),.03,.05,0,2.787,-.06).cyl(0x1f8a55,.042,.04,0,2.832,-.06,[0,0,0],.004)},{w:1,scr:[.64,1.067],e:.54}),
  // one giant touch screen on a foot, and nothing else to work
  findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);
