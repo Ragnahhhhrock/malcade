@@ -6,7 +6,7 @@ import {look,rng} from './cast.js';
 import {Bot,HOW} from './bots.js';
 // Who plays and how many watch, busiest first. Phones get the ones marked 1, with about half the watchers. The machines left out are free for the taking.
 // mood: dance = the crowd moves to the music. line = they queue instead
-const PLAN=[['outbackrun',7,1],['breakdancehero',10,1,'dance'],['hornetbay',5,1],['kickflipcity',4,1],['jingleflip',3,1],['pumpkinsmash',3,1],['stuckinline',4,1,'line'],['kestrelstrike',3,1],['tiltrally',2,1],['crossfaderhero',6,1,'dance'],['tablahero',3,1,'dance'],['shaperush',2,1],['bellhop',1,1],['santaputt',1,1],['striketris',3,1],['lanparty1998',2,1],['flykaitak',2,1],['bubblebauble',1],['baublesmash',1],['sketchbound',1],['doodleduel',1],['findbarry',1],['tinselpatrol',1],['sausagesizzlehero',2]];
+const PLAN=[['outbackrun',7,1],['breakdancehero',10,1,'dance'],['hornetbay',5,1],['kickflipcity',4,1],['jingleflip',3,1],['pumpkinsmash',3,1],['stuckinline',4,1,'line'],['kestrelstrike',3,1],['tiltrally',2,1],['crossfaderhero',6,1,'dance'],['tablahero',3,1,'dance'],['shaperush',2,1],['bellhop',1,1],['santaputt',1,1],['freohunt',3,1],['striketris',3,1],['lanparty1998',2,1],['flykaitak',2,1],['bubblebauble',1],['baublesmash',1],['sketchbound',1],['doodleduel',1],['findbarry',1],['tinselpatrol',1],['sausagesizzlehero',2]];
 const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0],turn=(a,b)=>((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI,WALK=1.25;
 export function people({S,items,solid,free,low,calm}){
   const r=rng(1989),all=[],games=[],clear=(x,z,d=.24)=>free(x,z)&&!solid.some(b=>x>b[0]-d&&x<b[1]+d&&z>b[2]-d&&z<b[3]+d),hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

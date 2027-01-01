@@ -1,9 +1,10 @@
 import {DEF,Machine} from './machine.js';
 import * as T from 'three';
-import {GAMES,PAGE,ASKS} from './games.js';
+import {GAMES,PAGE,ASKS,isNew} from './games.js';
 import {build} from './cabinets.js';
 import {floor} from './floor.js';
 import {tour} from './tour.js';
+import {newSign} from './new.js';
 import {DONATE,changer} from './change.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {people} from './people.js';
@@ -49,7 +50,8 @@ for(const g of GAMES){const D=g.own?null:DEF[g.slug],b=build(g.slug,low,D&&(D.ri
   waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,Object.assign(b.art,{lit:!!b.bulbs})),artMat(tx)));o.updateMatrixWorld(true);
   const s=b.art.find(a=>a.k==='screen'),c=Math.abs(Math.cos(g.turn)),n=Math.abs(Math.sin(g.turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;
   const it={...g,screen:{c:V(s.p,o),w:s.w,h:s.h,tilt:s.r[0]},look:V(b.look,o),stand:V([b.side||0,EYE,b.stand],o),box:[g.x-w/2,g.x+w/2,g.z-d/2,g.z+d/2]};
-  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,tablet:b.tablet,drum:b.drum,bed:b.bed,screen:s,lift:b.lift,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it}
+  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,tablet:b.tablet,drum:b.drum,bed:b.bed,screen:s,lift:b.lift,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it;
+  if(isNew(g.slug))newSign({S,o:it,top:new T.Box3().setFromObject(spot).max.y,low,solidMat,lamp})}
 // the change machine: a place to walk up to, but not a game
 const bank=DONATE&&changer({S,low,solidMat,lamp,calm}),stops=bank?[...items,bank]:items;if(bank)hit.push(...bank.hit);
 const solid=[...room(S,R,low,stops),...stops.map(o=>o.box)];
@@ -100,7 +102,7 @@ function back(nav){const o=at;if(!o)return;clearTimeout(slow);frame?.remove();fr
 $('full').onclick=()=>{full=!full;place();frame?.focus()};$('away').onclick=()=>back();
 addEventListener('popstate',()=>{if(at)back(1);else{const o=asked();if(o){enter();goTo(o)}}});
 // ---- panels and prompts
-function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('act').hidden=!!o.give;if(bank)$('give').hidden=!o.give;$('ha').textContent=o.give?o.give.label||'Opens Stripe in a new tab':o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area||'c'}
+function ui(){const o=near,show=inside&&!!o&&!at&&!glide;$('here').hidden=!show;if(show){$('hn').textContent=o.name;$('hw').hidden=!isNew(o.slug);$('act').hidden=!!o.give;if(bank)$('give').hidden=!o.give;$('ha').textContent=o.give?o.give.label||'Opens Stripe in a new tab':o.area==='m'?'Mobile first':'Desktop only: needs a keyboard and mouse';$('here').className=o.area||'c'}
   $('hud').hidden=!inside||!!at;$("help").hidden=!inside||!!at||moved||!!near;$('stick').hidden=!touch||!inside||!!at;dirty=true}
 function enter(cut=true){if(inside)return;inside=true;tr.end(cut===true);size();$('list').hidden=true;fl.enter();$('start').hidden=true;cvs.focus({preventScroll:true});ui()}
 function list(v){$('list').hidden=!v;$('games').setAttribute('aria-expanded',v);if(v)$('list').querySelector('a').focus({preventScroll:true})}
@@ -109,6 +111,7 @@ for(const a of document.querySelectorAll('[data-give]'))if(!bank)a.remove();else
 $('act').onclick=()=>near&&stepUp(near);$('in').onclick=()=>enter();$('games').onclick=()=>list($('list').hidden);$('shut').onclick=()=>{list(false);$('games').focus()};
 for(const box of[$('list'),$('spot')])box.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();list(false);enter(false);moved=true;const o=by[a.dataset.g];goTo(o,()=>stepUp(o))});
 for(const a of $('list').querySelectorAll('a[data-g]'))a.href='/'+a.dataset.g; // copying a link gives the game's address here
+for(const t of document.querySelectorAll('[data-until]'))if(Date.now()>=Date.parse(t.dataset.until))t.remove(); // no longer new
 // One parent open at a time. Its child buttons choose which games show
 for(const d of $('list').querySelectorAll('.cat')){d.addEventListener('toggle',()=>{if(d.open)for(const e of $('list').querySelectorAll('.cat[open]'))if(e!==d)e.open=false});
   d.querySelector('.kids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of d.querySelectorAll('.kids button'))x.setAttribute('aria-pressed',x===b);for(const s of d.querySelectorAll('section'))s.hidden=!!b.dataset.k&&s.dataset.k!==b.dataset.k})}

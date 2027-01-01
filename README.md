@@ -7,7 +7,7 @@ A 3D arcade you can walk around, with a cabinet for each of Mal Gordon's browser
 **Like it?** [Buy Mal a coffee](https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05) (A$5, through Stripe).
 
 - `my-arcade.json`: empty here. A copy fills it in, and `arcade/own.js` and `arcade/mine.mjs` (`npm run mine`) build that copy.
-- `arcade/`: the arcade. `games.js` lists the 31 games, `cabinets.js` builds each cabinet, `room.js` the room, `main.js` the walking and playing.
+- `arcade/`: the arcade. `games.js` lists the 32 games, `cabinets.js` builds each cabinet, `room.js` the room, `main.js` the walking and playing.
   `npm run build` bundles it into `public/arcade` (commit the result, the deploy doesn't build). Set `ART_DIR` to a folder of 1200x630 game pictures to redraw `public/art` too. `npm run check` walks the built arcade in Chrome.
 - `public/`: the site.
 - `src/worker.js`: Cloudflare Worker. Serves the site with security headers and adds Google Analytics when `GA_ID` is set.
@@ -52,6 +52,12 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 - `arcade/floor.js` runs the idle machines: demo loops on the nearest screens, blinking lamps, and sound that grows as you walk closer (the Background sound button turns it off, also while playing, and the choice is remembered). On a touch screen the room is silent while you play, because a phone may stop the game's sound when anything else plays, and `public/bridge.js` starts a game's sound again if the phone stopped it. The loops are `public/attract/<slug>.mp4` and `.mp3`. A machine without them shows its artwork and stays quiet.
 - `arcade/attract.mjs video|sound <port> <slug>` records a loop from a local copy of the game (`GAMES=<folder of repos>`, `BUILT=<folder of built games>`).
 - `arcade/check-machines.mjs <slug> [phone]` plays a machine in headless Chrome. `CONTROLS=1` works every control and lists what the game received. `arcade/check-floor.mjs` walks the room.
+
+## New games
+
+Every game added to the arcade wears a "New game" tag for 30 days: a lit sign hanging over its machine, and a label in the menu, on the opening tour and in the prompt when you walk up. To tag a game, give it its date in `ADDED` in `arcade/games.js` (`NEW_DAYS` is how long it lasts). The tag goes away by itself, with no new build. A test fails if a game is added without a date. `arcade/new.js` is the sign.
+
+Freo Hunt runs on `freohunt` in `cabinets.js`, a sea container with Fremantle's container rainbow on its roof. The harbour viewer pans the view (a `stick` with `scope`), and the other controls are two zoom buttons and Find. Find checks whatever is in the middle of the screen, turns the view by itself when a building is in the way, and moves on to the next search.
 
 ## The gamers
 

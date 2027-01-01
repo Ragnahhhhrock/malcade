@@ -52,6 +52,20 @@ export const PLAY = {
         for(const t of['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(t,e=>this.follow(e),{capture:true,passive:true});
         const key=d=>e=>{const k={Equal:1,Minus:-1}[e.code];if(k){this.z=d?k:0;if(d&&!e.repeat)this.zoom(k>0?1.25:.8)}else if(e.code==='Space'){e.preventDefault();if(d&&!e.repeat)this.select()}};addEventListener('keydown',key(1));addEventListener('keyup',key(0));
         const f=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(this.z)this.zoom(Math.exp(this.z*dt*1.6));if(this.up()&&!on){this.fit();this.x=innerWidth/2;this.y=(innerHeight+64)/2}on=this.up();this.show();requestAnimationFrame(f)};requestAnimationFrame(f)}`) },
+  // The harbour viewer swings the view about, and Find picks whatever is in the ring. Starts in lighter detail, because the arcade is drawing too
+  freohunt: { from: 'https://hunt.freoport.com', css: '#hAim[hidden]{display:none!important}',
+    hook: ['<script>window.LOAD=', "<script>try{if(!localStorage.getItem('freoport.detail'))localStorage.setItem('freoport.detail',parent.matchMedia('(any-pointer: fine)').matches?'medium':'low')}catch{}</script>"],
+    tail: cab(`lx:0,ly:0,z:0,left:0,t:0,$:(i)=>document.getElementById(i),
+      set(n,v){this[n]=v},
+      start(){const s=this.$('sfxBtn');if(!this.heard&&s){this.heard=true;if(s.getAttribute('aria-pressed')!=='true')s.click()}
+        for(const q of['#hNext','#hDlg [data-do=start]','#huntGo']){const b=document.querySelector(q);if(b&&b.getClientRects().length){this.soon=false;b.click();return}}
+        if(!window.HUNT?.on)this.soon=true},
+      find(){const g=window.HUNT;if(g?.phase==='show'||!g?.on)return this.start();if(g.phase!=='play')return;g.tap(W/2,H/2);const m=this.$('hMsg');
+        if(/in the way/.test(m.textContent)&&!m.hidden){m.textContent='Something is in the way. The view is turning, so try again.';this.left=.9}},
+      get(){const n=performance.now(),dt=Math.min(.05,(n-this.t)/1000);this.t=n;const g=window.HUNT,on=!!g?.on,play=on&&g.phase==='play';if(this.$('hAim'))this.$('hAim').hidden=!play;
+        if(play){const f=(v)=>Math.sign(v)*Math.abs(v)**1.6*Math.max(W,H)*.85*dt;if(this.lx||this.ly){const a=unP(W/2,H/2),b=unP(W/2+f(this.lx),H/2+f(this.ly));cam.x+=b[0]-a[0];cam.y+=b[1]-a[1]}
+          if(this.z)zoomAt(Math.exp(this.z*dt*1.7));if(this.left>0){const r=Math.min(this.left,dt*1.8);this.left-=r;rotate(r)}}else this.left=0;
+        return{on}}`) + "{const k=(d)=>(e)=>{const z={Equal:1,Minus:-1}[e.code];if(z)window.__cab.z=d?z:0};addEventListener('keydown',k(1),true);addEventListener('keyup',k(0),true);addEventListener('portready',()=>window.__cab.soon&&window.__cab.start())}" },
   tinselpatrol: { from: 'https://tinselpatrol.com' },
   stuckinline: { from: 'https://stuckinline.com', net: 'wss://stuckinline.com', live: 1 },
   sugarbrickroad: { from: 'https://sugarbrickroad.com', // the Camera button: play with your face, or press again to go back to the stick

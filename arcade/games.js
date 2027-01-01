@@ -6,6 +6,10 @@ export const HORNET='arcade';
 export const RAN='arcade',KAITAK='arcade';
 const ARCADE={hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;
+// When a game joined the arcade after the first 31. It wears the "New game" tag for NEW_DAYS days from then: a sign over its machine, and a label in the menu, the tour and the prompt.
+// Every new game needs its date here (test/site.test.js checks)
+export const ADDED={freohunt:'2027-01-01'},NEW_DAYS=30;
+export const newUntil=slug=>ADDED[slug]?Date.parse(ADDED[slug])+NEW_DAYS*864e5:0,isNew=(slug,now=Date.now())=>now<newUntil(slug);
 export const MALCADE=[
 ['bellhop','Bellhop','m',-14.2,-9.2,0,0x5a86b8,0xffb347,'https://bellhop.30products30days.com/',[.02,.28,.54,.6]],
 ['moonpaw','Moonpaw','m',-13,-9.2,0,0x3b1f86,0xffc34d,'https://moonpaw.30products30days.com/',[.01,.36,.53,.63]],
@@ -23,6 +27,7 @@ export const MALCADE=[
 ['pumpkinsmash','Pumpkin Smash','m',-5.4,-3,0,0x3a1766,0xff7a14,'https://pumpkinsmash.me/',[.31,.17,.67,.31]],
 ['santaputt','Santa Putt','m',2.8,1.4,0,0xc3202c,0x2f9c4c,'https://santaputt.com/',[.05,.21,.44,.67]],
 ['findbarry','Find Barry','m',-7.4,2.6,0,0x4fa05a,0xffd24a,'https://findbarry.30products30days.com/',[.05,.2,.47,.66]],
+['freohunt','Freo Hunt','m',-4.2,1.6,0,0x14506b,0x5cf2b0,'https://hunt.freoport.com/',[.05,.2,.32,.54],'#5cf2b0',0x0b1218],
 ['breakdancehero','Breakdance Hero','m',5.4,-7.9,0,0x25104a,0x22d8ff,'https://breakdancehero.com/',[.06,.22,.6,.58]],
 ['sausagesizzlehero','Sausage Sizzle Hero','m',7.3,3.8,-Q,0xb5161c,0x1f7a48,'https://sausagesizzlehero.com/',[.05,.26,.42,.84]],
 ['shaperush','Shape Rush','m',.5,-3.7,0,0x2b0f63,0xff2fa0,'https://shaperush.me/',[.23,.18,.77,.64]],
