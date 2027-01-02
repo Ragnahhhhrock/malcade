@@ -1,5 +1,5 @@
 // What is painted over the picture: score, fuel, targets, prompts, and the title, briefing and score screens.
-import {W,H,LINE} from 'game/config.js';import {ui,AMB,ICE,RED,GRN} from '../../shooter/ui.js';import {MISSIONS} from './missions.js';
+import {W,H,LINE} from 'game/config.js';import {ui,AMB,ICE,RED,GRN} from '../../shooter/ui.js';import {PHONE} from '../../shooter/phone.js';import {MISSIONS} from './missions.js';
 const ARM={rkt:'ROCKETS',bomb:'BOMB',aim:'MISSILE',torp:'TORPEDO'};
 export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root),shade=a=>{x.fillStyle=`rgba(4,10,28,${a})`;x.fillRect(0,0,W,H)};
   const plane=(px,py,s,col)=>{x.fillStyle=col;x.beginPath();for(const[a,b]of[[0,-1],[.16,-.3],[.8,.4],[.8,.6],[.2,.5],[.18,.7],[.4,.95],[-.4,.95],[-.18,.7],[-.2,.5],[-.8,.6],[-.8,.4],[-.16,-.3]])x.lineTo(px+a*s,py+b*s);x.fill()};
@@ -27,7 +27,7 @@ export function hud(root){const{x,text,logo,n0,blink,table,naming}=ui(root),shad
     if(live){text('SCORE',44,50,24,AMB);text(n0(G.score),44,96,46);text('TOP',W/2,46,23,AMB,'center');text(n0(Math.max(G.score,G.table[0][1])),W/2,82,32,ICE,'center');text(`MISSION ${G.n+1+G.tour*MISSIONS.length}`,W-44,50,24,AMB,'right');for(let i=0;i<G.lives-1;i++)plane(W-62-i*42,84,18,ICE);
       const y=H-46,f=Math.max(0,Math.min(1,G.fuel/G.full)),low=f<.2;if(!low||blink(G.t,3))text('FUEL',44,y-32,23,low?RED:AMB);x.fillStyle='rgba(4,10,28,.7)';x.fillRect(42,y-20,244,24);x.fillStyle=low?RED:f<.45?AMB:GRN;x.fillRect(44,y-18,240*f,20);
       if(play&&G.mode!=='cat'){const s=G.mode==='app'||G.done&&m.land?'LAND ON THE CARRIER':G.out?'':m.goal(goalOf(G));text(s,W/2,H-46,30,ICE,'center');if(m.arm&&G.mode==='fly'&&!G.done){text('YELLOW BUTTON',W-44,y-32,20,AMB,'right');text(ARM[m.arm],W-44,y+6,34,ICE,'right')}else if(G.mode==='fly'&&m.ac==='a4'&&G.targets.length){text('RED BUTTON',W-44,y-32,20,AMB,'right');text('GUN',W-44,y+6,34,ICE,'right')}}}
-    if(G.mode==='cat'&&!G.shot&&!G.demo&&e>1){if(blink(G.t,2.5))text('THROTTLE UP!',W/2,250,64,AMB,'center');text('Push the throttle, or press Shift',W/2,292,26,ICE,'center')}
+    if(G.mode==='cat'&&!G.shot&&!G.demo&&e>1){if(blink(G.t,2.5))text('THROTTLE UP!',W/2,250,64,AMB,'center');text(PHONE?'Push the throttle up and hold it':'Push the throttle, or press Shift',W/2,292,26,ICE,'center')}
     if(G.out&&!G.demo){if(blink(G.t,5))text('ENGINE FAILURE!',W/2,210,60,RED,'center');text('PRESS A BUTTON TO EJECT',W/2,270,44,AMB,'center')}
     if(G.say&&G.t-G.say.at<G.say.t&&!G.demo&&!['brief','win','lost'].includes(G.mode)&&!G.out){const w=G.say.k==='warn';if(!w||blink(G.t,4))text(G.say.s,W/2,180,44,w?RED:ICE,'center')}
     if(G.mode==='brief'&&!G.demo){const k=Math.min(1,e*4,(4-e)*4);x.globalAlpha=Math.max(0,k);x.fillStyle='rgba(4,10,28,.62)';x.fillRect(0,206,W,212);text(`MISSION ${G.n+1+G.tour*MISSIONS.length}${m.date?', '+m.date:''}`,W/2,246,28,AMB,'center');text(m.name,W/2,308,m.name.length>20?50:62,ICE,'center');text(m.line,W/2,352,27,ICE,'center');text(m.hint,W/2,396,27,AMB,'center');x.globalAlpha=1}

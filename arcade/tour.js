@@ -42,7 +42,7 @@ lanparty1998:['A 1998 basement LAN party with DOOM, Quake and more.','Keyboard a
 export const FLIGHTS=[
 {name:'Malcade',line:`${GAMES.length} working machines, each with its own game.`,at:[[-1.4,1.7,6.6],[-1.5,1.75,3.6],[-1.9,1.85,.2],[-2.1,1.95,-1.9],[-2.2,2.05,-3.6]],to:[[-1.4,2.2,-9],[-1.4,2.3,-10],[-1.5,2.4,-10],[-1.4,2.6,-10],[-1.2,2.7,-10]]},
 {name:'The back wall',line:'Eight mobile first machines, side by side.',at:[[-13.8,1.8,-6.3],[-9.5,1.75,-6.2],[-5,1.7,-6.1],[-.6,1.75,-6],[2.6,1.8,-6]],to:[[-10.8,1.4,-9.2],[-6.4,1.4,-9.2],[-1.8,1.4,-9.2],[2.4,1.5,-9.2],[5.6,1.5,-8.6]]},
-{name:'The flight line',line:'Desktop only machines, through the opening.',at:[[3.6,1.9,-1.4],[6.6,1.8,-1.2],[9.6,1.8,-1.1],[12.2,1.9,-1.6],[14.2,2,-2.4]],to:[[10,1.7,-1.4],[13,1.7,-2],[15.5,1.6,-3.4],[15.4,1.5,-6.4],[16.6,1.5,-7.6]]},
+{name:'The flight line',line:'Aircraft and more, through the opening.',at:[[3.6,1.9,-1.4],[6.6,1.8,-1.2],[9.6,1.8,-1.1],[12.2,1.9,-1.6],[14.2,2,-2.4]],to:[[10,1.7,-1.4],[13,1.7,-2],[15.5,1.6,-3.4],[15.4,1.5,-6.4],[16.6,1.5,-7.6]]},
 {name:'The car park',line:'Moving car cabinets with wheels and pedals.',at:[[-6,2.5,.4],[-8.5,2.2,.3],[-10.4,1.95,-.4],[-11,1.8,-2.6],[-10.9,1.8,-5.6]],to:[[-14.4,1.2,.6],[-14.4,1.1,-.6],[-14.4,1.1,-1.8],[-14.4,1.1,-4],[-14.4,1.2,-5.4]]},
 {name:'Over the main hall',line:`${GAMES.filter(g=>g.area==='m').length} games that play on phones and computers.`,at:[[6.6,3.75,6.8],[2,3.8,5.2],[-3.4,3.8,3.6],[-8.6,3.8,3],[-12.4,3.7,4.6]],to:[[-1,1,-1.6],[-3,1,-3],[-6.6,1,-4.4],[-11,1,-4.6],[-14.6,1,-3]]}];
 // A copy has its own name and its own mix of machines, so it only names the views
