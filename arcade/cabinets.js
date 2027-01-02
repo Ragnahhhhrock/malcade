@@ -1,5 +1,5 @@
 // Every cabinet. The player stands on the +z side, facing -z.
-// Each builder returns {view, look, size:[w,d], stand}: where a player's eyes go, and the floor it takes up.
+// Each builder returns {view, look, size:[w,d], stand}: where a player's eyes go, and the floor it takes up (mid: how far in front of its spot that is centred).
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -363,31 +363,37 @@ const B={
   else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
   // Barry's hat on the roof
   k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
- // a giant pair of harbour binoculars on a pedestal, with the screen standing on them. The whole head turns and tips on its pivot (machine.js)
- freohunt:k=>{const C=0x1c7c8c,D=0x0f3a4d,BR=[0xd9a441,.3,.7],a=glow(k.g.acc,1.7);k.m.brass=BR;k.m.lens=[0x3a86bd,.07,.35];const Y=.95;
-  // the pedestal and its yoke stay put
-  const foot=k=>{k.cyl(D,.46,.06,0,.03,-.05,[0,0,0],.43).cyl('brass',.4,.025,0,.072,-.05,[0,0,0],.39).lathe(D,[[.34,.08],[.2,.16],[.135,.34],[.125,.6],[.17,.7],[.17,.73]],0,0,-.05).cyl('brass',.178,.03,0,.72,-.05).box(D,.3,.2,.16,0,.36,.09).box('metal',.24,.14,.012,0,.36,.174).box(glow(0xff5a2a,1.4),.035,.05,.014,-.05,.38,.178).box(glow(0xff5a2a,1.4),.035,.05,.014,.05,.38,.178);k.cyl('metal',.06,.2,0,.8,-.05);return k};
-  if(k.rig)k.base(foot);else foot(k);
-  for(const s of[-1,1]){const x=s*.285;
-    // barrel, rubber armour, brass rims and the big front lens
-    k.cyl(C,.15,.62,x,Y,-.4,[-Q,0,0],.205).cyl('trim',.158,.16,x,Y,-.2,[-Q,0,0],.172).cyl('brass',.222,.05,x,Y,-.71,[Q,0,0]).cyl(0x4a86b8,.19,.056,x,Y,-.712,[Q,0,0]).ring(a,.226,x,Y,-.735,[0,0,0],.03).ball('lens',.17,x,Y,-.72,[1,1,.16]);
-    // the prism housing, flat on top for the buttons, and the eyepiece
-    k.box(C,.38,.28,.36,x,Y,.14).box('trim',.33,.03,.3,x,Y+.145,.14).box('brass',.386,.014,.366,x,Y-.07,.14).cyl('brass',.118,.03,x,Y,.33,[Q,0,0]).cyl(D,.105,.14,x,Y,.39,[Q,0,0],.096).cyl('trim',.1,.07,x,Y,.48,[Q,0,0],.124).cyl('glass',.085,.006,x,Y,.514,[Q,0,0]).cyl(glow(0x2a6f9a,.9),.05,.007,x,Y,.515,[Q,0,0])}
-  // the hinge between them
-  k.cyl('metal',.045,.9,0,Y,-.2,[Q,0,0]).box(D,.2,.06,.1,0,Y+.03,-.3).box(D,.2,.06,.1,0,Y,.06);
-  // the zoom wheel sits on the hinge, where a thumb finds it
-  for(const s of[-1,1])k.box('metal',.014,.13,.06,s*.082,Y+.075,.2);
-  k.part('zoom',[0,Y+.12,.2],k=>{k.cyl('brass',.098,.1,0,Y+.12,.2,[0,0,Q]).cyl('metal',.03,.17,0,Y+.12,.2,[0,0,Q]);const n=k.low?12:20;for(let i=0;i<n;i++){const q=i/n*PI*2;k.box(i%5?'trim':a,.104,.016,.016,0,Y+.12+Math.cos(q)*.1,.2+Math.sin(q)*.1,[q,0,0])}});
-  k.push('sel','red',.285,Y+.165,.15,.07).go(-.285,Y+.165,.15,.045);
-  // grips to swing it by
-  k.part('stick',[-.56,Y,.2],k=>{for(const s of[-1,1]){const x=s*.57;k.tube('metal',[s*.46,Y+.06,.1],[x,Y+.06,.2],.016).tube('metal',[s*.46,Y-.1,.1],[x,Y-.1,.24],.016).put(new T.CylinderGeometry(.031,.031,.25,16),'trim',[x,Y-.015,.222],[-.24,0,0]).ball('brass',.034,x,Y+.115,.19).ball('brass',.034,x,Y-.145,.253)}});
-  // the screen, bolted to the hinge on two brass posts
-  for(const s of[-1,1])k.cyl('brass',.026,.34,s*.06,Y+.13,-.1);
-  k.box(D,.84,1.27,.1,0,1.74,-.08).box('trim',.78,1.2,.02,0,1.74,-.024).screen(.64,1.067,0,1.745,.005,-.03);
-  for(const s of[-1,1])k.tube(a,[s*.428,1.13,-.028],[s*.428,2.35,-.028],.009);
-  k.pic('side',.7,.9,0,1.76,-.135,[0,PI,0]);
-  k.box(D,.84,.25,.15,0,2.49,-.07).sign(.82,.23,0,2.49,.008);k.box('brass',.86,.02,.16,0,2.625,-.07);
-  return{view:[0,1.6,1.15],look:[0,1.5,0],size:[1.25,1.35],stand:1.3,pivot:[0,Y-.1,-.05]}},
+ // a coin-operated tower viewer at a lookout rail, with the harbour on a big screen beyond it. You put your eyes to it and play through its
+ // lenses: `lens` is where the game shows while you do. The head turns and tips on its pivot (machine.js), and the yoke only turns
+ freohunt:k=>{const V=[0,1.5,-.06],BK=0x17181d,a=glow(k.g.acc,1.7);Object.assign(k.m,{steel:[0xa9afba,.26,.6],dimple:[0xc6ccd6,.22,.55],shell:[0x6d7480,.3,.6],brass:[0xd9a441,.3,.7],lens:[0x3a86bd,.07,.35]});
+  const spin=new T.SplineCurve([[0,2.07],[.2,2.06],[.37,2.0],[.465,1.87],[.49,1.7],[.485,1.45],[.455,1.25],[.385,1.06],[.26,.92],[.11,.84],[0,.825]].map(q=>new T.Vector2(...q))).getPoints(k.low?22:40).map(v=>[v.x,v.y]);
+  const shape=f=>{const r=spin.map(([x,y])=>[x*f,1.5+(y-1.5)*f]);return[...r,...r.slice(1,-1).reverse().map(([x,y])=>[-x,y])]};
+  k.part('head',V,k=>{k.front('shell',shape(.97),.4,0,0,-.27).front('steel',shape(1),.06,0,0,.1).front(0x3a3f49,shape(.945),.012,0,0,.16);
+    // hammered metal
+    const R=spin.map(([x,y])=>[x*.91,1.5+(y-1.5)*.91]),half=y=>{for(let i=1;i<R.length;i++)if(R[i][1]<=y){const[x0,y0]=R[i-1],[x1,y1]=R[i];return x0+(x1-x0)*(y0-y)/(y0-y1||1)}return 0},st=k.low?.05:.04;
+    for(let y=.9,j=0;y<2.04;y+=st*.87,j++){const w=half(y);for(let x=-w+(j%2)*st/2;x<=w;x+=st)k.put(new T.SphereGeometry(st*.5,k.low?5:6,k.low?2:3,0,PI*2,0,Q).rotateX(Q).scale(1,1,.2),'dimple',[x,y,.17])}
+    // the coin plate the controls sit on
+    k.box('steel',.66,.15,.02,0,1.085,.186).box('brass',.6,.012,.024,0,1.155,.187);
+    // the front lenses, looking out at the harbour
+    for(const s of[-1,1])k.cyl('shell',.15,.1,s*.19,1.66,-.3,[Q,0,0]).ring('steel',.15,s*.19,1.66,-.35,[0,0,0],.1).ball('lens',.14,s*.19,1.66,-.34,[1,1,.2]);
+    for(const s of[-1,1])k.cyl('steel',.05,.16,s*.53,1.5,-.06,[0,0,Q])});
+  // the eyepieces. They make way for the view once you look in
+  k.part('eyes',[0,1.68,.17],k=>{k.box('shell',.5,.24,.07,0,1.69,.19).box('steel',.44,.04,.1,0,1.8,.2);for(const s of[-1,1])k.cyl('steel',.095,.06,s*.125,1.68,.235,[Q,0,0]).cyl('steel',.07,.13,s*.125,1.68,.28,[Q,0,0]).cyl('trim',.066,.05,s*.125,1.68,.355,[Q,0,0],.08).cyl('glass',.058,.006,s*.125,1.68,.379,[Q,0,0]).cyl(glow(0x2a86b9,.9),.034,.007,s*.125,1.68,.38,[Q,0,0]);
+    k.cyl('steel',.062,.03,0,1.9,.19,[Q,0,0]).cyl('red',.05,.035,0,1.9,.193,[Q,0,0]).box('brass',.5,.17,.014,0,1.37,.188).box(BK,.46,.13,.016,0,1.37,.189).box('brass',.34,.018,.018,0,1.4,.19).box('brass',.26,.012,.018,0,1.365,.19).box('brass',.3,.012,.018,0,1.34,.19)});
+  // the yoke and its knurled knobs
+  k.part('yoke',V,k=>{const U=new T.CatmullRomCurve3([[-.6,1.53],[-.6,1.36],[-.52,1.1],[-.32,.84],[0,.7],[.32,.84],[.52,1.1],[.6,1.36],[.6,1.53]].map(([x,y])=>new T.Vector3(x,y,-.06)));
+    k.put(new T.TubeGeometry(U,k.low?24:48,.042,k.low?7:10),BK);for(const s of[-1,1])k.ball(BK,.062,s*.6,1.52,-.06).cyl('steel',.06,.05,s*.675,1.5,-.06,[0,0,Q]).cyl('steel',.04,.04,s*.64,1.5,-.06,[0,0,Q]);k.cyl(BK,.085,.14,0,.66,-.06)});
+  // two handles to swing it by
+  k.part('stick',[-.5,1.3,.1],k=>{for(const s of[-1,1])k.tube('steel',[s*.47,1.42,.08],[s*.53,1.41,.24],.014).tube('steel',[s*.44,1.2,.08],[s*.51,1.2,.25],.014).put(new T.CylinderGeometry(.026,.026,.25,14),'trim',[s*.52,1.305,.245],[0,0,0]).ball('steel',.03,s*.52,1.435,.245).ball('steel',.03,s*.52,1.175,.245)});
+  // zoom wheel, Tag it and Start, along the bottom of the face
+  k.part('zoom',[0,1.085,.19],k=>{k.cyl('brass',.066,.1,0,1.085,.19,[0,0,Q]).cyl('steel',.072,.012,-.056,1.085,.19,[0,0,Q]).cyl('steel',.072,.012,.056,1.085,.19,[0,0,Q]);const n=k.low?12:18;for(let i=0;i<n;i++){const q=i/n*PI*2;k.box(i%6?'trim':a,.1,.012,.012,0,1.085+Math.cos(q)*.067,.19+Math.sin(q)*.067,[q,0,0])}});
+  const knob=(n,x,r,c)=>k.part(n,[x,1.085,.196],k=>k.cyl('trim',r*1.25,.02,x,1.085,.2,[Q,0,0]).cyl(glow(c,n==='start'?1.3:1.05),r,.04,x,1.085,.21,[Q,0,0]));knob('sel',.235,.055,0xff3a2e);knob('start',-.235,.04,0xffffff);
+  // the pedestal with its compass ring, and the lookout's rail with the screen on it
+  k.cyl(BK,.34,.05,0,.025,-.06,[0,0,0],.32).cyl(BK,.2,.08,0,.08,-.06,[0,0,0],.11).cyl(BK,.095,.5,0,.33,-.06).cyl('steel',.19,.02,0,.56,-.06).cyl('steel',.17,.012,0,.576,-.06);if(!k.low)for(let i=0;i<24;i++){const q=i/24*PI*2;k.box(BK,.006,.004,i%6?.02:.04,Math.sin(q)*.145,.584,-.06+Math.cos(q)*.145,[0,q,0])}
+  const Z=-.82,n=k.low?6:10;for(const s of[-1,1])k.box('white',.07,1.72,.07,s*.7,.86,Z).box('white',.2,.03,.2,s*.7,.015,Z);for(const y of[.28,1.02])k.box('white',1.36,.05,.045,0,y,Z);for(let i=1;i<n;i++)k.box('white',.022,.72,.022,-.7+1.4*i/n,.65,Z);
+  k.box('body',1.56,1.0,.12,0,2.16,Z).box('trim',1.5,.94,.02,0,2.16,Z+.062).screen(1.4,.84,0,2.16,Z+.1).pic('side',1.4,.8,0,2.16,Z-.064,[0,PI,0]);for(const s of[-1,1])k.tube(a,[s*.765,1.68,Z+.066],[s*.765,2.64,Z+.066],.009);
+  k.box('body',1.2,.28,.14,0,2.81,Z).sign(1.16,.25,0,2.81,Z+.074);
+  return{view:[0,1.6,1.15],look:[0,1.7,0],size:[1.5,1.35],mid:-.29,stand:1.3,pivot:V,lens:{w:.76,h:.84,p:[0,1.59,.212],r:[0,0,0]}}},
  // one giant touch screen on a foot, and nothing else to work
  findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);

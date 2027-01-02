@@ -57,7 +57,7 @@ Every game has its own address, `malcade.malgordon.com/<slug>`, with its own tit
 
 Every game added to the arcade wears a "New game" tag for 30 days: a lit sign hanging over its machine, and a label in the menu, on the opening tour and in the prompt when you walk up. To tag a game, give it its date in `ADDED` in `arcade/games.js` (`NEW_DAYS` is how long it lasts). The tag goes away by itself, with no new build. A test fails if a game is added without a date. `arcade/new.js` is the sign.
 
-Freo Hunt runs on `freohunt` in `cabinets.js`, a giant pair of binoculars on a pedestal with the screen standing on them. Hold them anywhere and move them, and the whole head turns and tips on its `pivot` while the view follows (`swing` in `machine.js`). The wheel between the barrels zooms (a `dial` control). Tag it checks whatever is in the middle of the screen, turns the view by itself when a building is in the way, and moves on to the next search.
+Freo Hunt runs on `freohunt` in `cabinets.js`, a coin-operated tower viewer at a lookout rail, with the demo on a big screen beyond it. Step up and you look through it: while you hunt, the glass (`lens`) becomes its two round lenses with the clue on a plate under them (`eyes` in the shader in `machine.js`, `body.eyes` in `src/play.js`). Hold it anywhere, lenses too, and its head turns and tips on its `pivot` while the view follows (`swing`). The wheel zooms (a `dial` control). Tag it checks whatever is in the ring, turns the view by itself when a building is in the way, and moves on to the next search. It always opens in the game's lowest detail, which loads fastest.
 
 ## The gamers
 

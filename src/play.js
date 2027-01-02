@@ -52,9 +52,10 @@ export const PLAY = {
         for(const t of['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(t,e=>this.follow(e),{capture:true,passive:true});
         const key=d=>e=>{const k={Equal:1,Minus:-1}[e.code];if(k){this.z=d?k:0;if(d&&!e.repeat)this.zoom(k>0?1.25:.8)}else if(e.code==='Space'){e.preventDefault();if(d&&!e.repeat)this.select()}};addEventListener('keydown',key(1));addEventListener('keyup',key(0));
         const f=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(this.z)this.zoom(Math.exp(this.z*dt*1.6));if(this.up()&&!on){this.fit();this.x=innerWidth/2;this.y=(innerHeight+64)/2}on=this.up();this.show();requestAnimationFrame(f)};requestAnimationFrame(f)}`) },
-  // The binoculars swing the view about, their wheel zooms, and Tag it picks whatever is in the ring. Starts in lighter detail, because the arcade is drawing too
-  freohunt: { from: 'https://hunt.freoport.com', css: '#hAim[hidden]{display:none!important}',
-    hook: ['<script>window.LOAD=', "<script>try{if(!localStorage.getItem('freoport.detail'))localStorage.setItem('freoport.detail',parent.matchMedia('(any-pointer: fine)').matches?'medium':'low')}catch{}</script>"],
+  // A tower viewer: it swings the view about, its wheel zooms, and Tag it picks whatever is in the ring. Always opens in the lowest detail, the quickest to load.
+  // While you look through it (body.eyes) the middle of the picture sits behind the lenses and the clue is on a plate below. No buttons there: the machine has them. The game is told its panel is out of the way, so it puts what you found in the middle
+  freohunt: { from: 'https://hunt.freoport.com', css: '#hAim[hidden]{display:none!important}body.eyes>canvas{transform:translateY(-15%)}body.eyes{background:#05080b!important}body.eyes :is(#hAim,#hArrow){top:35%}body.eyes #hMsg{top:54%!important;left:50%;max-width:66%;transform:translateX(-50%);font-size:14px}body.eyes #hHud{--fp-ink:#3a3226;--fp-ink-strong:#17130c;--fp-muted:#6b5f49;--fp-phosphor:#17130c;--fp-amber:#b3261e;--fp-bg:#cfc3a1;inset:72.4% 2.4% 0!important;width:auto;transform:none;box-sizing:border-box;padding:10px 18px 0;overflow:hidden;border:0;border-radius:0;background:#ece2c4;box-shadow:none}body.eyes #hTop{align-items:center}body.eyes #hTop h2{font-size:18px}body.eyes #hNo{font-size:11px;line-height:1.2}body.eyes #hSec{font-size:24px}body.eyes #hBar{height:4px;margin:5px 0}body.eyes #hClues li{font-size:14px;line-height:1.3;color:#17130c}body.eyes #hClues li:not(:last-child){display:none}body.eyes #hAct{position:fixed;left:-999px}@media(min-width:500px){body.eyes #hHud{padding:14px 26px 0}body.eyes #hTop h2{font-size:24px}body.eyes #hSec{font-size:30px}body.eyes #hClues li{font-size:18px}body.eyes #hMsg{font-size:17px}}',
+    hook: ['<script>window.LOAD=', "<script>try{localStorage.setItem('freoport.detail','low')}catch{}</script>"],
     tail: cab(`lx:0,ly:0,z:0,left:0,t:0,$:(i)=>document.getElementById(i),
       set(n,v){this[n]=v},
       start(){const s=this.$('sfxBtn');if(!this.heard&&s){this.heard=true;if(s.getAttribute('aria-pressed')!=='true')s.click()}
@@ -66,7 +67,8 @@ export const PLAY = {
       get(){const n=performance.now(),dt=Math.min(.05,(n-this.t)/1000);this.t=n;const g=window.HUNT,on=!!g?.on,play=on&&g.phase==='play';if(this.$('hAim'))this.$('hAim').hidden=!play;
         if(play){const f=(v)=>Math.sign(v)*Math.abs(v)**1.6*Math.max(W,H)*.85*dt;if(this.lx||this.ly){const a=unP(W/2,H/2),b=unP(W/2+f(this.lx),H/2+f(this.ly));cam.x+=b[0]-a[0];cam.y+=b[1]-a[1]}
           if(this.z)zoomAt(Math.exp(this.z*dt*1.7));if(this.left>0){const r=Math.min(this.left,dt*1.8);this.left-=r;rotate(r)}}else this.left=0;
-        return{on}}`) + "{const k=(d)=>(e)=>{const z={Equal:1,Minus:-1}[e.code];if(z)window.__cab.z=d?z:0};addEventListener('keydown',k(1),true);addEventListener('keyup',k(0),true);addEventListener('portready',()=>window.__cab.soon&&window.__cab.start())}" },
+        return{on,see:on&&!this.$('hHud').hidden}},
+      look(v){document.body.classList.toggle('eyes',v);const h=this.$('hHud');if(v)h.getBoundingClientRect=()=>new DOMRect(0,0,W,H*.05);else delete h.getBoundingClientRect}`) + "{const k=(d)=>(e)=>{const z={Equal:1,Minus:-1}[e.code];if(z)window.__cab.z=d?z:0};addEventListener('keydown',k(1),true);addEventListener('keyup',k(0),true);addEventListener('portready',()=>window.__cab.soon&&window.__cab.start())}" },
   tinselpatrol: { from: 'https://tinselpatrol.com' },
   stuckinline: { from: 'https://stuckinline.com', net: 'wss://stuckinline.com', live: 1 },
   sugarbrickroad: { from: 'https://sugarbrickroad.com', // the Camera button: play with your face, or press again to go back to the stick
