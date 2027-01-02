@@ -4,7 +4,9 @@ import {keeps,games} from './own.js';
 export const HORNET='arcade';
 // The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (cab/ranairwing, cab/flykaitak) or 'sim' (ranairwing.com, flykaitak.com)
 export const RAN='arcade',KAITAK='arcade';
-const ARCADE={hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
+// Crossfader Hero: 'sim' (crossfaderhero.com) or 'arcade' (cab/crossfaderhero, two records and a crossfader)
+export const DECKS='sim';
+const ARCADE={crossfaderhero:DECKS,hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;
 // When a game joined the arcade after the first 31. It wears the "New game" tag for NEW_DAYS days from then: a sign over its machine, and a label in the menu, the tour and the prompt.
 // Every new game needs its date here (test/site.test.js checks)
@@ -41,7 +43,7 @@ export const MALCADE=[
 ['projectx15','Project X-15','d',18,-7.4,0,0x17181d,0x6fe08a,'https://projectx15.com/',[.05,.36,.65,.49]],
 ['flykaitak',KAITAK==='arcade'?'Fly Kai Tak Arcade':'Fly Kai Tak','d',18,-1.8,-Q,0xeef1ef,0x0d7a4e,'https://flykaitak.com/',[.04,.36,.46,.51]],
 ['striketris','StrikeTris','d',19.4,1.4,-Q,0x15182a,0xffcf33,'https://striketris.com/',[.05,.23,.58,.42]],
-['crossfaderhero','Crossfader Hero','d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
+['crossfaderhero',DECKS==='arcade'?'Crossfader Hero Arcade':'Crossfader Hero',DECKS==='arcade'?'m':'d',18.9,4.7,-Q,0x1b1430,0x31c5ff,'https://crossfaderhero.com/',[.05,.2,.5,.48]],
 ['lanparty1998',"LAN Party '98",'d',12,6.7,PI,0xd8cdb0,0x2a4fd0,'https://lanparty1998.com/',[.325,.27,.49,.325]]
 ].map(([slug,name,area,x,z,turn,body,acc,url,title,letters,board])=>({slug,name,area,x,z,turn,body,acc,url,title,letters,board,...ARCADE[slug]==='arcade'&&{page:`/g/${slug}-arcade/`}})); // page: where "New tab" goes, if not the game's own site
 // Floor space for a copy's own games (own.js): the places of any machines it leaves out, then these gaps along the walls, [x, z, quarter turns]
@@ -52,7 +54,7 @@ export const GAMES=[...KEPT,...games(SPOTS)];
 // The page size each kind of game is laid out for. On a smaller cabinet screen the game is shown scaled down, so nothing is cut off.
 export const PAGE={m:[0,740],d:[1240,790]};
 // The only games that may ask for a camera or microphone
-export const ASKS={sugarbrickroad:'camera',crossfaderhero:'camera',lanparty1998:'microphone',...Object.fromEntries(GAMES.filter(g=>g.asks).map(g=>[g.slug,g.asks]))};
+export const ASKS={sugarbrickroad:'camera',...DECKS==='sim'&&{crossfaderhero:'camera'},lanparty1998:'microphone',...Object.fromEntries(GAMES.filter(g=>g.asks).map(g=>[g.slug,g.asks]))};
 // Find Barry has two machines: 'trackball' (stand up, trackball and buttons) or 'touch' (one giant touch screen)
 export const BARRY='trackball';
 // StrikeTris: 'slide' (the gun slides on rails to walk and turns to aim) or 'stick' (a joystick to walk, a fixed gun to aim)
