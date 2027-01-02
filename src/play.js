@@ -107,6 +107,7 @@ const HERE = {
   'hornetbay-arcade': { dir: '/cab/hornetbay/', music: 'https://www.hornetbay.com/audio/hornet-bay-anthem.mp3', sfx: 'https://www.hornetbay.com/sfx/' },
   'ranairwing-arcade': { dir: '/cab/ranairwing/', music: 'https://ranairwing.com/assets/theme.mp3' },
   'flykaitak-arcade': { dir: '/cab/flykaitak/', sfx: 'https://flykaitak.com/assets/radio/' },
+  'crossfaderhero-arcade': { dir: '/cab/crossfaderhero/' },
 };
 async function here(u, slug, file, req, env) {
   const g = HERE[slug], snd = file.startsWith('sfx/') && !file.includes('..') ? g.sfx && g.sfx + file.slice(4) : file === 'music.mp3' ? g.music : '', h = new Headers();

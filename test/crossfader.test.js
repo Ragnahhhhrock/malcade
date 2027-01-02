@@ -1,0 +1,9 @@
+// Crossfader Hero Arcade: the stage can be played with two hands, and the rules score it fairly.
+import test from 'node:test';import assert from 'node:assert';import {STAGE,chart,lineAt} from '../cab/crossfaderhero/src/stage.js';import {game,robot} from '../cab/crossfaderhero/src/rules.js';
+const C=chart(),run=f=>{const G=game(chart());for(let t=-.2;t<C.length+1&&!G.over;t+=1/60){const x=f(G,t);G.step(t,x)}return G};
+test('every bar has 16 steps, and the stage is about a minute',()=>{for(const[i,b]of STAGE.bars.entries())for(const s of b.slice(1))assert.match(s,/^[xo.-]{16}$/,`bar ${i}`);assert.ok(C.length>50&&C.length<75)});
+test('hands are free to move the fader, and nothing is asked of a deck that is faded out',()=>{for(const l of C.line.slice(1))for(const n of C.notes)assert.ok(n.end<=l.t-C.beat+.001&&n.t<l.t||n.t>=l.t-.001,`note at step ${n.step} while the line moves at ${l.step}`);for(const n of C.notes)for(const t of[n.t,n.end-.01])assert.ok(lineAt(C,t)!==(n.d?-1:1),`step ${n.step}`)});
+test('perfect play fills the crowd and gets five stars',()=>{const G=run(robot);assert.equal(G.over,'won');assert.equal(G.stars(),5);assert.equal(G.hits,G.notes.length);assert.ok(G.crowd>.95)});
+test('doing nothing empties the floor, but not before the controls are shown',()=>{const G=run(()=>0);assert.equal(G.over,'lost');assert.ok(G.t>9&&G.t<25,`${G.t}`)});
+test('hammering both decks loses',()=>{let k=0;const G=run(G=>{k++;for(const d of[0,1])k%6<3?G.held[d]||G.down(d,G.t):G.up(d);return 0});assert.equal(G.over,'lost')});
+test('a late, clumsy player who hits three in four still finishes',()=>{const G=run((G,t)=>{for(const d of[0,1]){const n=G.notes.find(n=>n.d===d&&!n.done);if(n&&G.notes.indexOf(n)%4&&t>=n.t+.08&&!G.held[d])G.down(d,t);if(G.held[d])G.turn(d,9);if(G.held[d]&&!G.notes.some(n=>n.d===d&&n.grab&&!n.done))G.up(d)}return lineAt(C,t-.25)});assert.equal(G.over,'won',`lost at ${G.t}`);assert.ok(G.stars()<4)});
