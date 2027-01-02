@@ -12,6 +12,8 @@ export function play(n,vol=1,rate=1,len){if(!A||A.state!=='running')return;const
   const s=A.createBufferSource(),f=A.createBiquadFilter(),L=n==='boom'?.9:n==='whoosh'?.6:.06;s.buffer=nz;f.type='lowpass';f.frequency.setValueAtTime(n==='boom'?900:2400,t);f.frequency.exponentialRampToValueAtTime(80,t+L);g.gain.setValueAtTime(vol*.8,t);g.gain.exponentialRampToValueAtTime(.001,t+L);s.connect(f);f.connect(g);s.start(t,Math.random());s.stop(t+L)}
 export function beep(f=880,d=.06,vol=.12,type='square',to){if(!A||A.state!=='running')return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)}
 export const tune=(a,vol=.12)=>a.forEach(([f,at,d])=>setTimeout(()=>beep(f,d,vol,'triangle'),at*1000));
-export function music(on){if(!mus){mus=new Audio('music.mp3');mus.loop=true;mus.volume=.5}if(on)mus.play().catch(()=>{});else mus.pause()}
+export function music(on){if(!mus){mus=new Audio('music.mp3');mus.loop=true;mus.volume=.5}want=on;if(on)mus.play().catch(()=>{});else mus.pause()}
+// a phone only lets music start as a finger lifts, and the arcade calls __cabWake then
+let want=false;{const w=window.__cabWake;window.__cabWake=()=>{w?.();if(want&&mus.paused&&!document.hidden)mus.play().catch(()=>{})}}
 // quiet while the browser tab is out of sight: the picture stops there too
 let hushed=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){hushed=!!mus&&!mus.paused;if(hushed)mus.pause();engine(0,false)}else if(hushed){hushed=false;mus.play().catch(()=>{})}});

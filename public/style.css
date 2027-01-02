@@ -62,3 +62,5 @@ button.main,.btn.main{background:#ffc46b;color:#22102f}button.main:hover,.btn.ma
 /* the tag on a game that has just joined the arcade */
 .new{display:inline-block;padding:2px 8px;border-radius:5px;background:#ffd426;color:#1c0b2e;font-style:normal;font-weight:600;font-size:13px;line-height:1.35;white-space:nowrap}.new[hidden]{display:none}
 #list li a{position:relative}#list li .new{position:absolute;top:6px;right:6px}#st{margin-right:8px}#spot .new{margin-right:8px;vertical-align:2px}#here .new{margin:2px 8px 2px 0}
+/* a phone on its side: the volume goes in the other corner, so nothing covers the screen or the controls */
+@media(max-height:480px) and (min-width:601px){#play.cab #vol{position:fixed;left:calc(8px + env(safe-area-inset-left));top:8px;font-size:14px;padding:0 10px;gap:6px}#play.cab #vol input{width:70px}#play.cab #vol output{display:none}#play.cab #bar{padding-right:calc(8px + env(safe-area-inset-right))}#play.cab #bar #new{display:none}#play.cab #bar button{padding:0 10px;font-size:14px}}

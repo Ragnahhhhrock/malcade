@@ -40,7 +40,7 @@ function artGeo(g,list){const sg=list.find(a=>a.k==='name'),strip=Math.round(640
   const G=new T.BufferGeometry;for(const[n,d,s]of[['position',pos,3],['uv',uv,2],['a',a,2],['st',st,2]])G.setAttribute(n,new T.Float32BufferAttribute(d,s));return G}
 const items=[],hit=[],by={},ld=new T.TextureLoader;let waiting=0;
 const V=(a,g)=>new T.Vector3(...a).applyMatrix4(g.matrixWorld);
-for(const g of GAMES){const D=g.own?null:DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1)),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
+for(const g of GAMES){const D=g.own?null:DEF[g.slug],b=build(g.slug,low,D&&(D.rig||1),touch&&!!D?.phone),spot=new T.Group,o=D?new T.Group:spot;spot.position.set(g.x,0,g.z);spot.rotation.y=g.turn;S.add(spot);if(D)spot.add(o);const parts={},idle=new T.Group,live=new T.Group;live.visible=false;o.add(idle,live);
   if(b.under){const u=new T.Mesh(b.under.solid,solidMat);u.castShadow=u.receiveShadow=true;spot.add(u)}
   for(const p of b.parts){const q=parts[p.name]=new T.Group;q.position.set(...p.p);q.userData.axis=p.axis;if(p.solid){const a=new T.Mesh(p.solid,solidMat);a.receiveShadow=true;q.add(a)}if(p.lit)q.add(new T.Mesh(p.lit,q.userData.lamp=new T.MeshBasicMaterial({vertexColors:true})));live.add(q)}
   // at rest the working pieces are one mesh, so a room full of machines stays quick to draw

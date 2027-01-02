@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SITE} from './own.js';
+import {MALCADE} from './games.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 export const X0=-16,X1=20.4,Z0=-10,Z1=8,XP=8.6,H=4.2;
 const PI=Math.PI,PINK=0xff2f86,BLUE=0x25d3ff,AMBER=0xffc46b;
@@ -52,9 +53,9 @@ export function room(S,R,low,games){
   const sign=(a,b,w,x,y,z,ry,c)=>neon([[a,'Pacifico',130,.36],[b,'Rubik',52,.82,1]],w,w*.3,x,y,z,ry,c,1.5);
   const mb=['Mobile first','Plays on phones and computers'],db=['Desktop only','Needs a keyboard and mouse'];
   sign(...mb,3.6,-10.6,3.05,Z0+.09,0,'#ff5fa6');sign(...mb,3.2,5.4,3.05,Z0+.09,0,'#ff5fa6');sign(...mb,3.6,X0+.09,3.05,-.8,PI/2,'#ff5fa6');
-  sign(...db,3.6,14.4,3.05,Z0+.09,0,'#4fdcff');sign(...db,3.6,X1-.09,3.05,2.4,-PI/2,'#4fdcff');
+  if(MALCADE.find(g=>g.slug==='hornetbay').area==='m'){sign(...mb,3.6,12.5,3.05,Z0+.09,0,'#ff5fa6');sign(...db,2.6,17.7,3.05,Z0+.09,0,'#4fdcff');sign(...mb,3,X1-.09,3.05,-1.8,-PI/2,'#ff5fa6');sign(...db,3.6,X1-.09,3.05,3.05,-PI/2,'#4fdcff')}else{sign(...db,3.6,14.4,3.05,Z0+.09,0,'#4fdcff');sign(...db,3.6,X1-.09,3.05,2.4,-PI/2,'#4fdcff')}
   // Over the opening: what's on the other side
-  sign(...db,3.3,XP-.17,3.5,oz,-PI/2,'#4fdcff');sign(...mb,3.3,XP+.17,3.5,oz,PI/2,'#ff5fa6');
+  sign('More machines','Some need a keyboard and mouse',3.3,XP-.17,3.5,oz,-PI/2,'#4fdcff');sign(...mb,3.3,XP+.17,3.5,oz,PI/2,'#ff5fa6');
   neon([['Way out','Pacifico',170,.5]],1.7,.55,-1.4,2.85,Z1-.09,PI,'#6fe38a');
   // pools of coloured light on the carpet, and soft dark under each cabinet: painted on, so they cost almost nothing
   const blob=cv(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});

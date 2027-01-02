@@ -1,6 +1,6 @@
 // Everything drawn in 3D: aircraft, ground, sky, buildings, clouds, smoke and fire.
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import MODELS from 'game/models.json';import {W,H} from 'game/config.js';
+import MODELS from 'game/models.json';import {W,H} from 'game/config.js';import {suit} from './phone.js';
 T.ColorManagement.enabled=false;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 export const solid=new T.MeshLambertMaterial({vertexColors:true});
@@ -86,7 +86,7 @@ export class Puffs{
 export class Bits{constructor(n,mat){this.m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,n);this.m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);this.m.frustumCulled=false;this.o=new T.Object3D;this.k=0}
   begin(){this.k=0}put(x,y,z,sx,sy,sz,c,look,r){if(this.k>=this.m.instanceMatrix.count)return;const o=this.o;o.position.set(x,y,z);o.scale.set(sx,sy,sz);if(look)o.lookAt(look);else o.rotation.set(...r);o.updateMatrix();this.m.setMatrixAt(this.k,o.matrix);this.m.instanceColor.setXYZ(this.k,...c);this.k++}
   end(){this.m.count=this.k;this.m.instanceMatrix.needsUpdate=this.m.instanceColor.needsUpdate=true}}
-export const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.outputColorSpace=T.LinearSRGBColorSpace;R.setPixelRatio(1);R.setSize(W,H,false);
+export const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.outputColorSpace=T.LinearSRGBColorSpace;R.setPixelRatio(1);R.setSize(W,H,false);suit(R,W,H);
 export const S=new T.Scene,C=new T.PerspectiveCamera(58,W/H,1,6500);S.fog=new T.Fog(0xffffff,500,2300);
 export const amb=new T.HemisphereLight(0xffffff,0x445566,2.1),key=new T.DirectionalLight(0xffffff,2);S.add(amb,key,sky,ground,city,hills);
 export {T};
