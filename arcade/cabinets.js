@@ -379,7 +379,7 @@ const B={
     // the eyepieces stand out round the lenses, and a brass edge round the plate
     sheet(k,'steel',eyes(.775),[eyes(.69)],.17,.05);sheet(k,'trim',eyes(.75),[eyes(.7)],.22,.03);sheet(k,'brass',plate(.9,.295),[plate(.858,.27)],.17,.022);
     // hammered metal
-    const R=spin.map(([x,y])=>[x*.91,1.5+(y-1.5)*.91]),half=y=>{for(let i=1;i<R.length;i++)if(R[i][1]<=y){const[x0,y0]=R[i-1],[x1,y1]=R[i];return x0+(x1-x0)*(y0-y)/(y0-y1||1)}return 0},st=k.low?.05:.04;
+    const R=spin.map(([x,y])=>[x*.91,1.5+(y-1.5)*.91]),half=y=>{if(y>R[0][1])return -1;for(let i=1;i<R.length;i++)if(R[i][1]<=y){const[x0,y0]=R[i-1],[x1,y1]=R[i];return x0+(x1-x0)*(y0-y)/(y0-y1||1)}return 0},st=k.low?.05:.04;
     for(let y=.9,j=0;y<2.06;y+=st*.87,j++){const w=half(y);for(let x=-w+(j%2)*st/2;x<=w;x+=st){if(Math.hypot(Math.abs(x)-.202*U,y-CY-.3*U)<.8*U||Math.abs(x)<.92*U&&Math.abs(y-CY+.72*U)<.32*U)continue;k.put(new T.SphereGeometry(st*.5,k.low?5:6,k.low?2:3,0,PI*2,0,Q).rotateX(Q).scale(1,1,.2),'dimple',[x,y,.17])}}
     // the coin plate the controls sit on
     k.box('steel',.66,.15,.02,0,1.085,.186);
