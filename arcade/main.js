@@ -50,7 +50,7 @@ for(const g of GAMES){const D=g.own?null:DEF[g.slug],b=build(g.slug,low,D&&(D.ri
   waiting++;const tx=ld.load(`/art/${g.slug}.webp`,()=>{waiting--;dirty=true},undefined,()=>{waiting--});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=low?4:8;o.add(new T.Mesh(artGeo(g,Object.assign(b.art,{lit:!!b.bulbs})),artMat(tx)));o.updateMatrixWorld(true);
   const s=b.art.find(a=>a.k==='screen'),c=Math.abs(Math.cos(g.turn)),n=Math.abs(Math.sin(g.turn)),w=b.size[0]*c+b.size[1]*n,d=b.size[0]*n+b.size[1]*c;
   const it={...g,screen:{c:V(s.p,o),w:s.w,h:s.h,tilt:s.r[0]},look:V(b.look,o),stand:V([b.side||0,EYE,b.stand],o),box:[g.x-w/2,g.x+w/2,g.z-d/2,g.z+d/2]};
-  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,tablet:b.tablet,drum:b.drum,bed:b.bed,screen:s,lift:b.lift,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it;
+  m.userData.o=it;if(D)it.m=new Machine(D,{slug:g.slug,asks:ASKS[g.slug],name:g.name,cab:o,parts,tablet:b.tablet,drum:b.drum,bed:b.bed,screen:s,lift:b.lift,pivot:b.pivot,C,cvs,touch,esc:()=>back(),wake(){idle.visible=false;live.visible=true},rest(){idle.visible=true;live.visible=false}});it.cab=o;it.tube=s;it.level=()=>(volOf(it)/100)**2;items.push(it);hit.push(m);by[g.slug]=it;
   if(isNew(g.slug))newSign({S,o:it,top:new T.Box3().setFromObject(spot).max.y,low,solidMat,lamp})}
 // the change machine: a place to walk up to, but not a game
 const bank=DONATE&&changer({S,low,solidMat,lamp,calm}),stops=bank?[...items,bank]:items;if(bank)hit.push(...bank.hit);

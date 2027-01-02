@@ -10,7 +10,7 @@ bellhop:jump,moonpaw:jump,sketchbound:jump,typerush:upright('rest',['k0','k1','k
 bubblebauble:upright('cannon',['fire'],{beat:[.7,1.4],la:[0,.16,-.06]}),tinselpatrol:upright('rest','tool',{z:.76}),stuckinline:{z:.42,L:'hip',R:'stick',edge:[0,0,0]},
 outbackrun:car,handbrakehero:{...car,hand:1},tiltrally:{z:1.03,wheel:1},kestrelstrike:upright('stick',['p0','p1'],{beat:[.12,.4]}),
 jingleflip:{z:.95,L:['fl'],R:['fr'],beat:[.3,1],side:1,lean:.1},baublesmash:{z:1.06,hammer:1},pumpkinsmash:{z:1.06,hammer:1},
-freohunt:upright('stick',['sel'],{beat:[2,4]}),santaputt:{at:[-.52,-.36],yaw:-PI/2,up:.14,putt:1},findbarry:upright('ball',['sel'],{beat:[2,4]}),breakdancehero:{at:[0,.3],up:.18,dance:1},sausagesizzlehero:{z:.72,L:'rest',R:'tool',edge:[-.5,1.0,.3]},
+freohunt:upright('stick',['sel'],{z:.74,adult:1,beat:[2,4]}),santaputt:{at:[-.52,-.36],yaw:-PI/2,up:.14,putt:1},findbarry:upright('ball',['sel'],{beat:[2,4]}),breakdancehero:{at:[0,.3],up:.18,dance:1},sausagesizzlehero:{z:.72,L:'rest',R:'tool',edge:[-.5,1.0,.3]},
 shaperush:draw,shaperecall:draw,doodleduel:draw,kickflipcity:{at:[0,.42],yaw:-PI/2,up:.36,skate:1},tablahero:{z:1.02,drum:1},
 hornetbay:fly,ranairwing:fly,projectx15:fly,flykaitak:{...fly,yoke:1},striketris:{z:.9,gun:1},crossfaderhero:{z:.62,dj:1,lean:.22},lanparty1998:{seat:[.62,.68],desk:1}};
 const v=new T.Vector3,q=new T.Vector3;
@@ -36,7 +36,7 @@ export class Bot{
     const joy=this.joy>0,busy=!joy||h.seat,set=(c,x,r=7)=>{if(Array.isArray(c.v))c.v=c.v.map((a,i)=>to(a,x[i],r*dt));else c.v=to(c.v,x,r*dt)};
     // sticks and the like: push somewhere, hold, push somewhere else
     if(!(this.wait>0)){this.wait=rnd(.18,.7);this.push=any([[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[0,0]])}this.wait-=dt;
-    for(const c of m.controls){if(c.t==='stick'&&!h.fly)set(c,busy?this.push:[0,0]);else if(c.t==='aim')set(c,busy?this.noise(0,.8):0,2);else if(c.t==='ball'){if(busy){const s=dt*(2+2*Math.abs(this.noise(1)));c.p.rotateOnWorldAxis(AX,Math.sin(this.t*1.1)*s);c.p.rotateOnWorldAxis(AZ,Math.cos(this.t*.9)*s)}}else if(c.t==='press'&&!c.hit2)c.v=to(c.v,c.bot?1:0,(c.bot?18:10)*dt)}
+    for(const c of m.controls){if(c.t==='stick'&&!h.fly)set(c,busy?this.push:[0,0]);else if(c.t==='aim')set(c,busy?this.noise(0,.8):0,2);else if(c.t==='dial'){if(busy&&this.noise(2,.6)>.35)c.p.rotation.x-=dt*2.4}else if(c.t==='ball'){if(busy){const s=dt*(2+2*Math.abs(this.noise(1)));c.p.rotateOnWorldAxis(AX,Math.sin(this.t*1.1)*s);c.p.rotateOnWorldAxis(AZ,Math.cos(this.t*.9)*s)}}else if(c.t==='press'&&!c.hit2)c.v=to(c.v,c.bot?1:0,(c.bot?18:10)*dt)}
     if(h.fly)this.pilot(dt,set,D);if(h.car)this.drive(dt,set,D);
     if(h.wheel){const c=D('wheel');set(c,busy?clamp(this.noise(0,.9)*.75,-.6,.6):0,2.4);D('brake').bot=busy&&this.noise(2,.8)>.72}
     if(m.smash){if(busy)this.hammer(dt);m.smash.update(dt)}if(m.drum)m.drum.update(dt);

@@ -22,7 +22,7 @@ baublesmash:['Smash the baubles hanging on the Christmas tree.','A hammer, and r
 pumpkinsmash:['Smash the pumpkins before they hide. Leave the black cats alone.','A hammer, and real pumpkins to hit'],
 santaputt:['Christmas mini golf at the North Pole, over 12 holes.','A putter: pull back, aim, let go'],
 findbarry:['Spot Barry in the crowd before time runs out.','Trackball, zoom buttons and Select'],
-freohunt:['Find five Fremantle landmarks and locals in a 3D port before the clock runs out.','A harbour viewer to swing, zoom buttons and Find'],
+freohunt:['Find five Fremantle landmarks and locals in a 3D port before the clock runs out.','Giant binoculars to swing and zoom, and a button to tag what you find'],
 breakdancehero:['Hit the arrows to 80s electro and land windmills and headspins.','Four arrows'],
 sausagesizzlehero:['Grab the tongs, flip snags and feed the Saturday rush.','A pair of tongs'],
 shaperush:['Draw each falling shape before it lands.','Tablet and stylus'],

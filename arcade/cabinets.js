@@ -363,24 +363,31 @@ const B={
   else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
   // Barry's hat on the roof
   k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
- // a shipping container stood on end, under Fremantle's rainbow of sea containers, with a harbour viewer to look through
- freohunt:k=>up(k,k=>{const SEA=0x2f7f8f,DK=0x0f3a4d;
-  if(k.rig)k.push('zout',0x3fb0ff,-.375,1.045,.36,.036).push('zin',0x5fe07a,-.25,1.045,.36,.036).push('sel','red',.235,1.045,.36,.054).go(.39,1.045,.36,.028);
-  else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl(glow(0xff3a2e,1.05),.054,.034,.235,1.045,.36).cyl(glow(0xffffff,1.3),.028,.032,.39,1.045,.36);
-  // the viewer: two barrels on a swivel, eyepieces towards the player, a coin slot on its back
-  k.cyl('metal',.07,.02,0,1.03,.34).cyl(DK,.035,.05,0,1.045,.34).part('stick',[0,1.055,.34],k=>{k.box(SEA,.17,.075,.15,0,1.1,.34).box('metal',.178,.012,.155,0,1.1,.34);
-    for(const s of[-1,1])k.cyl(SEA,.037,.1,s*.045,1.105,.235,[Q,0,0],.043).cyl('metal',.046,.014,s*.045,1.105,.183,[Q,0,0]).cyl('glass',.038,.018,s*.045,1.105,.18,[Q,0,0]).cyl('trim',.028,.045,s*.045,1.105,.432,[Q,0,0],.022).tube('metal',[s*.085,1.08,.36],[s*.135,1.07,.4],.009).ball('trim',.016,s*.138,1.069,.403);
-    k.box('metal',.03,.022,.006,0,1.078,.418).box('trim',.004,.014,.008,0,1.078,.419)});
-  // corrugated flanks, corner castings
-  for(const s of[-1,1]){for(let i=0;i<11;i++)k.box('body',.022,1.08,.03,s*.535,1.9,-.34+i*.041);for(const y of[.06,2.47])for(const z of[-.35,y>1?.27:.38])k.box('metal',.06,.07,.07,s*.52,y,z);
-    // the doors are at the back
-    k.box('body',.5,2.3,.02,s*.255,1.27,-.385);for(const x of[.1,.38]){k.cyl('metal',.011,2.26,s*x,1.27,-.408);for(const y of[.35,1.02,2.2])k.box('metal',.05,.03,.03,s*x,y,-.4)}k.box('metal',.16,.018,.014,s*.17,1.0,-.42)}
-  k.pic('side',.8,.42,0,1.62,-.424,[0,PI,0]);
-  // the rainbow
-  const C=[0xe2322f,0xf0762a,0xf7c62f,0x8cc63f,0x2fa866,0x29b6c8,0x2f6fd0,0x6a4bc4,0xd0489a],R=.43,y0=2.54;
-  C.forEach((c,i)=>{const a=PI*(1-(i+.5)/9),x=Math.cos(a)*R,y=y0+Math.sin(a)*R*1.12,r=a-Q;k.box(c,.152,.13,.15,x,y,-.06,[0,0,r]);if(!k.low)for(let j=-3;j<=3;j++)k.box(c,.01,.136,.156,x+Math.cos(r)*j*.02,y+Math.sin(r)*j*.02,-.06,[0,0,r])});
-  // South Mole's green lighthouse under it
-  k.cyl(0xe9e4d6,.085,.03,0,2.535,-.06).cyl(0x1f8a55,.06,.2,0,2.65,-.06,[0,0,0],.042).cyl('white',.058,.014,0,2.755,-.06).cyl(glow(0x5cffa0,2),.03,.05,0,2.787,-.06).cyl(0x1f8a55,.042,.04,0,2.832,-.06,[0,0,0],.004)},{w:1,scr:[.64,1.067],e:.54}),
+ // a giant pair of harbour binoculars on a pedestal, with the screen standing on them. The whole head turns and tips on its pivot (machine.js)
+ freohunt:k=>{const C=0x1c7c8c,D=0x0f3a4d,BR=[0xd9a441,.3,.7],a=glow(k.g.acc,1.7);k.m.brass=BR;k.m.lens=[0x3a86bd,.07,.35];const Y=.95;
+  // the pedestal and its yoke stay put
+  const foot=k=>{k.cyl(D,.46,.06,0,.03,-.05,[0,0,0],.43).cyl('brass',.4,.025,0,.072,-.05,[0,0,0],.39).lathe(D,[[.34,.08],[.2,.16],[.135,.34],[.125,.6],[.17,.7],[.17,.73]],0,0,-.05).cyl('brass',.178,.03,0,.72,-.05).box(D,.3,.2,.16,0,.36,.09).box('metal',.24,.14,.012,0,.36,.174).box(glow(0xff5a2a,1.4),.035,.05,.014,-.05,.38,.178).box(glow(0xff5a2a,1.4),.035,.05,.014,.05,.38,.178);k.cyl('metal',.06,.2,0,.8,-.05);return k};
+  if(k.rig)k.base(foot);else foot(k);
+  for(const s of[-1,1]){const x=s*.285;
+    // barrel, rubber armour, brass rims and the big front lens
+    k.cyl(C,.15,.62,x,Y,-.4,[-Q,0,0],.205).cyl('trim',.158,.16,x,Y,-.2,[-Q,0,0],.172).cyl('brass',.222,.05,x,Y,-.71,[Q,0,0]).cyl(0x4a86b8,.19,.056,x,Y,-.712,[Q,0,0]).ring(a,.226,x,Y,-.735,[0,0,0],.03).ball('lens',.17,x,Y,-.72,[1,1,.16]);
+    // the prism housing, flat on top for the buttons, and the eyepiece
+    k.box(C,.38,.28,.36,x,Y,.14).box('trim',.33,.03,.3,x,Y+.145,.14).box('brass',.386,.014,.366,x,Y-.07,.14).cyl('brass',.118,.03,x,Y,.33,[Q,0,0]).cyl(D,.105,.14,x,Y,.39,[Q,0,0],.096).cyl('trim',.1,.07,x,Y,.48,[Q,0,0],.124).cyl('glass',.085,.006,x,Y,.514,[Q,0,0]).cyl(glow(0x2a6f9a,.9),.05,.007,x,Y,.515,[Q,0,0])}
+  // the hinge between them
+  k.cyl('metal',.045,.9,0,Y,-.2,[Q,0,0]).box(D,.2,.06,.1,0,Y+.03,-.3).box(D,.2,.06,.1,0,Y,.06);
+  // the zoom wheel sits on the hinge, where a thumb finds it
+  for(const s of[-1,1])k.box('metal',.014,.13,.06,s*.082,Y+.075,.2);
+  k.part('zoom',[0,Y+.12,.2],k=>{k.cyl('brass',.098,.1,0,Y+.12,.2,[0,0,Q]).cyl('metal',.03,.17,0,Y+.12,.2,[0,0,Q]);const n=k.low?12:20;for(let i=0;i<n;i++){const q=i/n*PI*2;k.box(i%5?'trim':a,.104,.016,.016,0,Y+.12+Math.cos(q)*.1,.2+Math.sin(q)*.1,[q,0,0])}});
+  k.push('sel','red',.285,Y+.165,.15,.07).go(-.285,Y+.165,.15,.045);
+  // grips to swing it by
+  k.part('stick',[-.56,Y,.2],k=>{for(const s of[-1,1]){const x=s*.57;k.tube('metal',[s*.46,Y+.06,.1],[x,Y+.06,.2],.016).tube('metal',[s*.46,Y-.1,.1],[x,Y-.1,.24],.016).put(new T.CylinderGeometry(.031,.031,.25,16),'trim',[x,Y-.015,.222],[-.24,0,0]).ball('brass',.034,x,Y+.115,.19).ball('brass',.034,x,Y-.145,.253)}});
+  // the screen, bolted to the hinge on two brass posts
+  for(const s of[-1,1])k.cyl('brass',.026,.34,s*.06,Y+.13,-.1);
+  k.box(D,.84,1.27,.1,0,1.74,-.08).box('trim',.78,1.2,.02,0,1.74,-.024).screen(.64,1.067,0,1.745,.005,-.03);
+  for(const s of[-1,1])k.tube(a,[s*.428,1.13,-.028],[s*.428,2.35,-.028],.009);
+  k.pic('side',.7,.9,0,1.76,-.135,[0,PI,0]);
+  k.box(D,.84,.25,.15,0,2.49,-.07).sign(.82,.23,0,2.49,.008);k.box('brass',.86,.02,.16,0,2.625,-.07);
+  return{view:[0,1.6,1.15],look:[0,1.5,0],size:[1.25,1.35],stand:1.3,pivot:[0,Y-.1,-.05]}},
  // one giant touch screen on a foot, and nothing else to work
  findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);
