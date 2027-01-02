@@ -52,7 +52,7 @@ export const PLAY = {
         for(const t of['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(t,e=>this.follow(e),{capture:true,passive:true});
         const key=d=>e=>{const k={Equal:1,Minus:-1}[e.code];if(k){this.z=d?k:0;if(d&&!e.repeat)this.zoom(k>0?1.25:.8)}else if(e.code==='Space'){e.preventDefault();if(d&&!e.repeat)this.select()}};addEventListener('keydown',key(1));addEventListener('keyup',key(0));
         const f=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(this.z)this.zoom(Math.exp(this.z*dt*1.6));if(this.up()&&!on){this.fit();this.x=innerWidth/2;this.y=(innerHeight+64)/2}on=this.up();this.show();requestAnimationFrame(f)};requestAnimationFrame(f)}`) },
-  // The harbour viewer swings the view about, and Find picks whatever is in the ring. Starts in lighter detail, because the arcade is drawing too
+  // The binoculars swing the view about, their wheel zooms, and Tag it picks whatever is in the ring. Starts in lighter detail, because the arcade is drawing too
   freohunt: { from: 'https://hunt.freoport.com', css: '#hAim[hidden]{display:none!important}',
     hook: ['<script>window.LOAD=', "<script>try{if(!localStorage.getItem('freoport.detail'))localStorage.setItem('freoport.detail',parent.matchMedia('(any-pointer: fine)').matches?'medium':'low')}catch{}</script>"],
     tail: cab(`lx:0,ly:0,z:0,left:0,t:0,$:(i)=>document.getElementById(i),
@@ -60,6 +60,7 @@ export const PLAY = {
       start(){const s=this.$('sfxBtn');if(!this.heard&&s){this.heard=true;if(s.getAttribute('aria-pressed')!=='true')s.click()}
         for(const q of['#hNext','#hDlg [data-do=start]','#huntGo']){const b=document.querySelector(q);if(b&&b.getClientRects().length){this.soon=false;b.click();return}}
         if(!window.HUNT?.on)this.soon=true},
+      zoom(f){if(window.HUNT?.on&&HUNT.phase==='play')zoomAt(f)},
       find(){const g=window.HUNT;if(g?.phase==='show'||!g?.on)return this.start();if(g.phase!=='play')return;g.tap(W/2,H/2);const m=this.$('hMsg');
         if(/in the way/.test(m.textContent)&&!m.hidden){m.textContent='Something is in the way. The view is turning, so try again.';this.left=.9}},
       get(){const n=performance.now(),dt=Math.min(.05,(n-this.t)/1000);this.t=n;const g=window.HUNT,on=!!g?.on,play=on&&g.phase==='play';if(this.$('hAim'))this.$('hAim').hidden=!play;

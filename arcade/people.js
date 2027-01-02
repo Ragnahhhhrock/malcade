@@ -18,7 +18,7 @@ export function people({S,items,solid,free,low,calm}){
   // a copy of the arcade has its own games: some of those get players and watchers too, standing at the front
   for(const o of items)if(o.own&&['upright','tall'].includes(o.cabinet)&&plan.length<24&&r()<.6)plan.push({o,n:1+(r()*3|0),phone:1});
   for(const g of plan){const{o}=g,h=o.m&&HOW[o.slug]||{z:.82},[lx,lz]=h.seat?[0,h.seat[1]]:h.at||[0,h.z],w=out(o,lx,lz);g.h=h;g.lx=lx;g.lz=lz;taken.push({...w,r:.55})}
-  for(const g of plan){const{o,h}=g,grown=h.seat||h.skate||h.putt||h.hammer||h.dj||h.gun;let z=g.lz;const p=add({age:grown?'adult':r()<.25?'kid':'adult',cup:undefined,...h.dj&&{hat:'phones',hair:'short'}},0,0,o.turn,{role:'play',g:o,bot:o.m&&new Bot(o,o.slug),h,lx:g.lx});
+  for(const g of plan){const{o,h}=g,grown=h.adult||h.seat||h.skate||h.putt||h.hammer||h.dj||h.gun;let z=g.lz;const p=add({age:grown?'adult':r()<.25?'kid':'adult',cup:undefined,...h.dj&&{hat:'phones',hair:'short'}},0,0,o.turn,{role:'play',g:o,bot:o.m&&new Bot(o,o.slug),h,lx:g.lx});
     if(p.l.tall<.9&&h.z)z-=.07;p.lz=z;const w=out(o,g.lx,z);Object.assign(p,w);p.yaw=o.turn+(h.yaw||0);p.home={...w,yaw:p.yaw};p.lift=!!(h.seat||h.up);p.mount=p.lift?1:0;g.p=p;games.push(g);
     // where they stand while you have a go: off to one side, just behind you
     const eye=o.m?Math.max(o.m.d.eye[2],o.m.d.tall.eye[2]):1.2;p.aside=null;for(const d of[.35,.6,.9,.1])for(const x of[.85,-.85,1.1,-1.1,1.4,-1.4]){const sx=x,q=out(o,sx*(h.seat&&!h.desk?1.5:h.up?1.5:1),Math.max(eye,h.seat?1.2:0)+d);if(!p.aside&&room(q.x,q.z,.5))p.aside=q}
