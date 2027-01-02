@@ -10,7 +10,7 @@ bellhop:jump,moonpaw:jump,sketchbound:jump,typerush:upright('rest',['k0','k1','k
 bubblebauble:upright('cannon',['fire'],{beat:[.7,1.4],la:[0,.16,-.06]}),tinselpatrol:upright('rest','tool',{z:.76}),stuckinline:{z:.42,L:'hip',R:'stick',edge:[0,0,0]},
 outbackrun:car,handbrakehero:{...car,hand:1},tiltrally:{z:1.03,wheel:1},kestrelstrike:upright('stick',['p0','p1'],{beat:[.12,.4]}),
 jingleflip:{z:.95,L:['fl'],R:['fr'],beat:[.3,1],side:1,lean:.1},baublesmash:{z:1.06,hammer:1},pumpkinsmash:{z:1.06,hammer:1},
-freohunt:upright('stick',['sel'],{z:.66,adult:1,lean:.1,la:[-.02,.0,.145],beat:[2,4]}),santaputt:{at:[-.52,-.36],yaw:-PI/2,up:.14,putt:1},findbarry:upright('ball',['sel'],{beat:[2,4]}),breakdancehero:{at:[0,.3],up:.18,dance:1},sausagesizzlehero:{z:.72,L:'rest',R:'tool',edge:[-.5,1.0,.3]},
+freohunt:upright('stick',['sel'],{z:.5,adult:1,lean:.12,la:[-.01,0,.075],beat:[2,4]}),santaputt:{at:[-.52,-.36],yaw:-PI/2,up:.14,putt:1},findbarry:upright('ball',['sel'],{beat:[2,4]}),breakdancehero:{at:[0,.3],up:.18,dance:1},sausagesizzlehero:{z:.72,L:'rest',R:'tool',edge:[-.5,1.0,.3]},
 shaperush:draw,shaperecall:draw,doodleduel:draw,kickflipcity:{at:[0,.42],yaw:-PI/2,up:.36,skate:1},tablahero:{z:1.02,drum:1},
 hornetbay:fly,ranairwing:fly,projectx15:fly,flykaitak:{...fly,yoke:1},striketris:{z:.9,gun:1},crossfaderhero:{z:.62,dj:1,lean:.22},lanparty1998:{seat:[.62,.68],desk:1}};
 const v=new T.Vector3,q=new T.Vector3;

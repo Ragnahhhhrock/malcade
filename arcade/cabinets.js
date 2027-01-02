@@ -11,14 +11,14 @@ export class Kit{
   constructor(g,low,rig){this.g=g;this.low=low;this.rig=rig;this.parts=[];this.under=null;this.bulbs=[];this.solid=[];this.lit=[];this.art=[];this.m={body:[g.body,.28,.05],acc:[g.acc,.35,0]}}
   put(geo,c,p=[0,0,0],r=[0,0,0]){
     const g=geo.index?geo.toNonIndexed():geo;g.deleteAttribute('uv');
-    g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(1,1,1)));
+    g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(1,1,1)));if(this.fit)g.applyMatrix4(this.fit);
     const n=g.attributes.position.count,col=new Float32Array(n*3);
     if(c.glow!==undefined){const k=new T.Color(c.glow).multiplyScalar(c.i);for(let i=0;i<n;i++)k.toArray(col,i*3);g.deleteAttribute('normal');g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('bl',new T.BufferAttribute(new Float32Array(n),1));this.lit.push(g);return this}
     const [hex,ro,me]=typeof c==='number'?[c,.5,0]:this.m[c]||MAT[c],k=new T.Color(hex),rm=new Float32Array(n*2);
     for(let i=0;i<n;i++){k.toArray(col,i*3);rm[i*2]=ro;rm[i*2+1]=me}
     g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('rm',new T.BufferAttribute(rm,2));this.solid.push(g);return this}
   // A piece that moves by itself about pivot p. Only machines with working controls (rig) keep these apart
-  part(name,p,fn,o={}){if(!this.rig){fn(this);return this}const s=[this.solid,this.lit];this.solid=[];this.lit=[];fn(this);const b={name,p,solid:this.solid,lit:this.lit,...o};for(const g of this.lit)g.attributes.bl.array.fill(name==='tail'?5:name==='start'?1:2+this.parts.length*.37);for(const g of[...b.solid,...b.lit])g.translate(-p[0],-p[1],-p[2]);[this.solid,this.lit]=s;this.parts.push(b);return this}
+  part(name,p,fn,o={}){if(this.fit)p=new T.Vector3(...p).applyMatrix4(this.fit).toArray();if(!this.rig){fn(this);return this}const s=[this.solid,this.lit];this.solid=[];this.lit=[];fn(this);const b={name,p,solid:this.solid,lit:this.lit,...o};for(const g of this.lit)g.attributes.bl.array.fill(name==='tail'?5:name==='start'?1:2+this.parts.length*.37);for(const g of[...b.solid,...b.lit])g.translate(-p[0],-p[1],-p[2]);[this.solid,this.lit]=s;this.parts.push(b);return this}
   // What stays on the floor when the cabinet moves on its rams
   base(fn){if(!this.rig)return this;const s=[this.solid,this.lit];this.solid=[];this.lit=[];fn(this);this.under={solid:this.solid,lit:this.lit};[this.solid,this.lit]=s;return this}
   rams(x,z,w,d){if(!this.rig)return this;for(const a of[-x,x])for(const b of[-z,z])this.cyl('metal',.035,.5,a,.02,b).cyl('trim',.075,.05,a,.2,b);
@@ -363,37 +363,42 @@ const B={
   else k.buttons(2,-.375,1.045,.36,.125,[0x3fb0ff,0x5fe07a]).cyl('trim',.095,.02,-.03,1.03,.36).ball(0xffd24a,.07,-.03,1.045,.36).cyl('trim',.071,.02,.205,1.039,.36).cyl(glow(0xff3a2e,1.05),.054,.034,.205,1.045,.36).cyl('trim',.039,.02,.38,1.039,.36).cyl(glow(0xffffff,1.3),.028,.032,.38,1.045,.36);
   // Barry's hat on the roof
   k.cyl(0xe5bd3a,.3,.03,0,2.545,-.04).cyl(0xe5bd3a,.19,.2,0,2.655,-.04,[0,0,0],.165).cyl('trim',.196,.045,0,2.585,-.04,[0,0,0],.19)},{w:1,scr:[.64,1.067],e:.54}),
- // a coin-operated tower viewer at a lookout rail, with the harbour on a big screen beyond it. You put your eyes to it and play through its
- // lenses: `lens` is where the game shows while you do. The head turns and tips on its pivot (machine.js), and the yoke only turns
- freohunt:k=>{const V=[0,1.5,-.06],BK=0x17181d,a=glow(k.g.acc,1.7);Object.assign(k.m,{steel:[0xa9afba,.26,.6],dimple:[0xc6ccd6,.22,.55],shell:[0x6d7480,.3,.6],brass:[0xd9a441,.3,.7],lens:[0x3a86bd,.07,.35]});
-  const spin=new T.SplineCurve([[0,2.07],[.2,2.06],[.37,2.0],[.465,1.87],[.49,1.7],[.485,1.45],[.455,1.25],[.385,1.06],[.26,.92],[.11,.84],[0,.825]].map(q=>new T.Vector2(...q))).getPoints(k.low?22:40).map(v=>[v.x,v.y]);
+ // a coin-operated tower viewer, life size, with its screen built in: the game shows in its two lenses and on the plate under them. It is drawn
+ // at twice the size round y 1.5 and brought down by `fit`. The head turns and tips on its pivot (machine.js), and the yoke only turns
+ freohunt:k=>{const s0=.52,Y0=1.4,X=p=>[p[0]*s0,Y0+(p[1]-1.5)*s0,p[2]*s0],V=[0,1.5,-.06],BK=0x17181d,a=glow(k.g.acc,1.7),U=.42,CY=1.59;Object.assign(k.m,{steel:[0xa9afba,.26,.6],dimple:[0xc6ccd6,.22,.55],shell:[0x6d7480,.3,.6],brass:[0xd9a441,.3,.7],lens:[0x3a86bd,.07,.35]});
+  k.fit=new T.Matrix4().makeScale(s0,s0,s0).setPosition(0,Y0-1.5*s0,0);
+  const spin=new T.SplineCurve([[0,2.09],[.2,2.085],[.38,2.035],[.475,1.9],[.495,1.7],[.488,1.45],[.465,1.25],[.395,1.06],[.265,.92],[.11,.84],[0,.825]].map(q=>new T.Vector2(...q))).getPoints(k.low?22:40).map(v=>[v.x,v.y]);
   const shape=f=>{const r=spin.map(([x,y])=>[x*f,1.5+(y-1.5)*f]);return[...r,...r.slice(1,-1).reverse().map(([x,y])=>[-x,y])]};
-  k.part('head',V,k=>{k.front('shell',shape(.97),.4,0,0,-.27).front('steel',shape(1),.06,0,0,.1).front(0x3a3f49,shape(.945),.012,0,0,.16);
+  // the two holes in the face: a pair of lenses run together, and the plate. The same shapes as the shader in machine.js
+  const eyes=q=>{const c=.202*U,R=q*U,t=Math.acos(-c/R),n=k.low?16:28,o=[];for(let i=0;i<=n;i++){const z=-t+2*t*i/n;o.push([c+Math.cos(z)*R,CY+.3*U+Math.sin(z)*R])}for(let i=1;i<n;i++){const z=PI-t+2*t*i/n;o.push([-c+Math.cos(z)*R,CY+.3*U+Math.sin(z)*R])}return o};
+  const plate=(w,h)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[x*U,CY-.72*U+y*U]),vec=l=>l.map(q=>new T.Vector2(...q));
+  const sheet=(k,c,out,holes,z,d)=>{const S=new T.Shape(vec(out));for(const h of holes)S.holes.push(new T.Path(vec(h)));return k.put(new T.ExtrudeGeometry(S,{depth:d,bevelEnabled:false}),c,[0,0,z])};
+  k.part('head',V,k=>{k.front('shell',shape(.97),.36,0,0,-.27);const H=[eyes(.675),plate(.845,.258)];sheet(k,'steel',shape(1),H,.09,.07);sheet(k,0x3a3f49,shape(.945),H,.16,.012);
+    // what you see in them before the demo has loaded
+    sheet(k,'lens',eyes(.69),[],.1,.004);sheet(k,'cream',plate(.87,.27),[],.1,.004);
+    // the eyepieces stand out round the lenses, and a brass edge round the plate
+    sheet(k,'steel',eyes(.775),[eyes(.69)],.17,.05);sheet(k,'trim',eyes(.75),[eyes(.7)],.22,.03);sheet(k,'brass',plate(.9,.295),[plate(.858,.27)],.17,.022);
     // hammered metal
     const R=spin.map(([x,y])=>[x*.91,1.5+(y-1.5)*.91]),half=y=>{for(let i=1;i<R.length;i++)if(R[i][1]<=y){const[x0,y0]=R[i-1],[x1,y1]=R[i];return x0+(x1-x0)*(y0-y)/(y0-y1||1)}return 0},st=k.low?.05:.04;
-    for(let y=.9,j=0;y<2.04;y+=st*.87,j++){const w=half(y);for(let x=-w+(j%2)*st/2;x<=w;x+=st)k.put(new T.SphereGeometry(st*.5,k.low?5:6,k.low?2:3,0,PI*2,0,Q).rotateX(Q).scale(1,1,.2),'dimple',[x,y,.17])}
+    for(let y=.9,j=0;y<2.06;y+=st*.87,j++){const w=half(y);for(let x=-w+(j%2)*st/2;x<=w;x+=st){if(Math.hypot(Math.abs(x)-.202*U,y-CY-.3*U)<.8*U||Math.abs(x)<.92*U&&Math.abs(y-CY+.72*U)<.32*U)continue;k.put(new T.SphereGeometry(st*.5,k.low?5:6,k.low?2:3,0,PI*2,0,Q).rotateX(Q).scale(1,1,.2),'dimple',[x,y,.17])}}
     // the coin plate the controls sit on
-    k.box('steel',.66,.15,.02,0,1.085,.186).box('brass',.6,.012,.024,0,1.155,.187);
+    k.box('steel',.66,.15,.02,0,1.085,.186);
     // the front lenses, looking out at the harbour
-    for(const s of[-1,1])k.cyl('shell',.15,.1,s*.19,1.66,-.3,[Q,0,0]).ring('steel',.15,s*.19,1.66,-.35,[0,0,0],.1).ball('lens',.14,s*.19,1.66,-.34,[1,1,.2]);
-    for(const s of[-1,1])k.cyl('steel',.05,.16,s*.53,1.5,-.06,[0,0,Q])});
-  // the eyepieces. They make way for the view once you look in
-  k.part('eyes',[0,1.68,.17],k=>{k.box('shell',.5,.24,.07,0,1.69,.19).box('steel',.44,.04,.1,0,1.8,.2);for(const s of[-1,1])k.cyl('steel',.095,.06,s*.125,1.68,.235,[Q,0,0]).cyl('steel',.07,.13,s*.125,1.68,.28,[Q,0,0]).cyl('trim',.066,.05,s*.125,1.68,.355,[Q,0,0],.08).cyl('glass',.058,.006,s*.125,1.68,.379,[Q,0,0]).cyl(glow(0x2a86b9,.9),.034,.007,s*.125,1.68,.38,[Q,0,0]);
-    k.cyl('steel',.062,.03,0,1.9,.19,[Q,0,0]).cyl('red',.05,.035,0,1.9,.193,[Q,0,0]).box('brass',.5,.17,.014,0,1.37,.188).box(BK,.46,.13,.016,0,1.37,.189).box('brass',.34,.018,.018,0,1.4,.19).box('brass',.26,.012,.018,0,1.365,.19).box('brass',.3,.012,.018,0,1.34,.19)});
+    for(const s of[-1,1])k.cyl('shell',.15,.1,s*.19,1.66,-.3,[Q,0,0]).ring('steel',.15,s*.19,1.66,-.35,[0,0,0],.1).ball('lens',.14,s*.19,1.66,-.34,[1,1,.2]).cyl('steel',.05,.16,s*.53,1.5,-.06,[0,0,Q])});
   // the yoke and its knurled knobs
-  k.part('yoke',V,k=>{const U=new T.CatmullRomCurve3([[-.6,1.53],[-.6,1.36],[-.52,1.1],[-.32,.84],[0,.7],[.32,.84],[.52,1.1],[.6,1.36],[.6,1.53]].map(([x,y])=>new T.Vector3(x,y,-.06)));
-    k.put(new T.TubeGeometry(U,k.low?24:48,.042,k.low?7:10),BK);for(const s of[-1,1])k.ball(BK,.062,s*.6,1.52,-.06).cyl('steel',.06,.05,s*.675,1.5,-.06,[0,0,Q]).cyl('steel',.04,.04,s*.64,1.5,-.06,[0,0,Q]);k.cyl(BK,.085,.14,0,.66,-.06)});
+  k.part('yoke',V,k=>{const C=new T.CatmullRomCurve3([[-.6,1.53],[-.6,1.36],[-.52,1.1],[-.32,.84],[0,.7],[.32,.84],[.52,1.1],[.6,1.36],[.6,1.53]].map(([x,y])=>new T.Vector3(x,y,-.06)));
+    k.put(new T.TubeGeometry(C,k.low?24:48,.042,k.low?7:10),BK);for(const s of[-1,1])k.ball(BK,.062,s*.6,1.52,-.06).cyl('steel',.06,.05,s*.675,1.5,-.06,[0,0,Q]).cyl('steel',.04,.04,s*.64,1.5,-.06,[0,0,Q]);k.cyl(BK,.085,.14,0,.66,-.06)});
   // two handles to swing it by
   k.part('stick',[-.5,1.3,.1],k=>{for(const s of[-1,1])k.tube('steel',[s*.47,1.42,.08],[s*.53,1.41,.24],.014).tube('steel',[s*.44,1.2,.08],[s*.51,1.2,.25],.014).put(new T.CylinderGeometry(.026,.026,.25,14),'trim',[s*.52,1.305,.245],[0,0,0]).ball('steel',.03,s*.52,1.435,.245).ball('steel',.03,s*.52,1.175,.245)});
   // zoom wheel, Tag it and Start, along the bottom of the face
   k.part('zoom',[0,1.085,.19],k=>{k.cyl('brass',.066,.1,0,1.085,.19,[0,0,Q]).cyl('steel',.072,.012,-.056,1.085,.19,[0,0,Q]).cyl('steel',.072,.012,.056,1.085,.19,[0,0,Q]);const n=k.low?12:18;for(let i=0;i<n;i++){const q=i/n*PI*2;k.box(i%6?'trim':a,.1,.012,.012,0,1.085+Math.cos(q)*.067,.19+Math.sin(q)*.067,[q,0,0])}});
   const knob=(n,x,r,c)=>k.part(n,[x,1.085,.196],k=>k.cyl('trim',r*1.25,.02,x,1.085,.2,[Q,0,0]).cyl(glow(c,n==='start'?1.3:1.05),r,.04,x,1.085,.21,[Q,0,0]));knob('sel',.235,.055,0xff3a2e);knob('start',-.235,.04,0xffffff);
-  // the pedestal with its compass ring, and the lookout's rail with the screen on it
-  k.cyl(BK,.34,.05,0,.025,-.06,[0,0,0],.32).cyl(BK,.2,.08,0,.08,-.06,[0,0,0],.11).cyl(BK,.095,.5,0,.33,-.06).cyl('steel',.19,.02,0,.56,-.06).cyl('steel',.17,.012,0,.576,-.06);if(!k.low)for(let i=0;i<24;i++){const q=i/24*PI*2;k.box(BK,.006,.004,i%6?.02:.04,Math.sin(q)*.145,.584,-.06+Math.cos(q)*.145,[0,q,0])}
-  const Z=-.82,n=k.low?6:10;for(const s of[-1,1])k.box('white',.07,1.72,.07,s*.7,.86,Z).box('white',.2,.03,.2,s*.7,.015,Z);for(const y of[.28,1.02])k.box('white',1.36,.05,.045,0,y,Z);for(let i=1;i<n;i++)k.box('white',.022,.72,.022,-.7+1.4*i/n,.65,Z);
-  k.box('body',1.56,1.0,.12,0,2.16,Z).box('trim',1.5,.94,.02,0,2.16,Z+.062).screen(1.4,.84,0,2.16,Z+.1).pic('side',1.4,.8,0,2.16,Z-.064,[0,PI,0]);for(const s of[-1,1])k.tube(a,[s*.765,1.68,Z+.066],[s*.765,2.64,Z+.066],.009);
-  k.box('body',1.2,.28,.14,0,2.81,Z).sign(1.16,.25,0,2.81,Z+.074);
-  return{view:[0,1.6,1.15],look:[0,1.7,0],size:[1.5,1.35],mid:-.29,stand:1.3,pivot:V,lens:{w:.76,h:.84,p:[0,1.59,.212],r:[0,0,0]}}},
+  k.fit=null;
+  // the pedestal with its compass ring, and the name on a lookout's signpost
+  const z=-.03;k.cyl(BK,.25,.035,0,.018,z,[0,0,0],.235).cyl(BK,.13,.06,0,.06,z,[0,0,0],.075).cyl(BK,.062,.9,0,.5,z).cyl('steel',.07,.015,0,.3,z).cyl('steel',.115,.014,0,.935,z).cyl('steel',.1,.008,0,.946,z);if(!k.low)for(let i=0;i<24;i++){const q=i/24*PI*2;k.box(BK,.004,.003,i%6?.012:.024,Math.sin(q)*.085,.951,z+Math.cos(q)*.085,[0,q,0])}
+  k.cyl('white',.022,2.1,0,1.05,-.33).ball('brass',.035,0,2.12,-.33).cyl(BK,.1,.03,0,.015,-.33).box('body',.84,.25,.05,0,1.95,-.3).sign(.8,.21,0,1.95,-.273).pic('side',.62,.21,0,1.95,-.327,[0,PI,0]);
+  k.pic('screen',.76*s0,.84*s0,...X([0,CY,.135]));
+  return{view:[0,1.6,1],look:[0,1.45,0],size:[.8,.72],mid:-.06,stand:1,pivot:X(V),lens:{w:.76*s0,h:.84*s0,p:X([0,CY,.188]),r:[0,0,0]}}},
  // one giant touch screen on a foot, and nothing else to work
  findbarrytouch:k=>{const a=glow(k.g.acc,1.7),t=-.06,at=(x,y,z)=>[x,1.38+y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)],r=[t,0,0];
   k.box('trim',1.24,.07,.8,0,.035,-.05).box('body',.62,.5,.2,0,.3,-.12).box('body',1.22,1.94,.16,...at(0,0,-.09),r).box('trim',1.12,1.8,.03,...at(0,0,0),r).screen(1.02,1.7,...at(0,0,.026),t);
