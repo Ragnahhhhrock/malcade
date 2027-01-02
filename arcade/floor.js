@@ -13,7 +13,7 @@ export function floor({items,mat,C,touch,wake}){
   // ---- the pictures
   function open(o){const a=o.a;a.pic='loading';busy++;fetch(`/attract/${o.slug}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=a.v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.src=a.url=URL.createObjectURL(b);
       v.onloadeddata=()=>{if(a.v!==v||a.mesh)return;const t=new T.VideoTexture(v);t.colorSpace=T.SRGBColorSpace;const s=o.tube,g=new T.PlaneGeometry(s.w,s.h),k=g.attributes.position.count;g.setAttribute('st',g.attributes.uv.clone());g.setAttribute('a',new T.BufferAttribute(new Float32Array(Array.from({length:k*2},(_,i)=>i%2?1:1.12)),2));
-        const m=a.mesh=new T.Mesh(g,mat(t));m.position.set(...s.p);m.rotation.set(...s.r);m.translateZ(.003);m.visible=o!==own;o.cab.add(m);wake()};
+        const m=a.mesh=new T.Mesh(g,mat(t));m.position.set(...s.p);m.rotation.set(...s.r);m.translateZ(.003);m.visible=o!==own;const h=o.m?.pivot&&o.m.body;if(h)m.position.sub(h.position);(h||o.cab).add(m);wake()};
       v.onerror=()=>{a.pic='none'};if(a.want)v.play().catch(()=>{})}).catch(()=>{a.pic='none'}).finally(()=>busy--)}
   function shut(o){const a=o.a;a.v?.pause();if(a.mesh){a.mesh.material.map.dispose();a.mesh.material.dispose();a.mesh.geometry.dispose();a.mesh.removeFromParent()}if(a.url)URL.revokeObjectURL(a.url);a.v=a.mesh=a.url=a.pic=null}
   function pictures(list){C.updateMatrixWorld();fr.setFromProjectionMatrix(pm.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse));let k=0;
