@@ -5,7 +5,7 @@ export const HORNET='arcade';
 // The same choice for the Ran Air Wing and Fly Kai Tak cabinets: 'arcade' (cab/ranairwing, cab/flykaitak) or 'sim' (ranairwing.com, flykaitak.com)
 export const RAN='arcade',KAITAK='arcade';
 // Crossfader Hero: 'sim' (crossfaderhero.com) or 'arcade' (cab/crossfaderhero, two records and a crossfader)
-export const DECKS='sim';
+export const DECKS='arcade';
 const ARCADE={crossfaderhero:DECKS,hornetbay:HORNET,ranairwing:RAN,flykaitak:KAITAK};
 const PI=Math.PI,Q=PI/2;
 // When a game joined the arcade after the first 31. It wears the "New game" tag for NEW_DAYS days from then: a sign over its machine, and a label in the menu, the tour and the prompt.

@@ -1,12 +1,18 @@
 // The two deck tracks run together from one clock. The crossfader and the player's hands only change how loud each is.
-let A,out,master;const src=[],gain=[],scr=[],buf=[];let t0=0,playing=false;
+let A,out,master;// An iPhone with its ring switch on silent mutes web sound unless the page says it is playing music. Newer ones are told so; older ones need a sound file playing, so a silent one loops
+let hush=null;
+export function unlock(){for(const w of[window,parent])try{if(w.navigator.audioSession)w.navigator.audioSession.type='playback'}catch{/* not this page's to set */}
+  if(!A)return;if(A.state!=='running'&&!document.hidden)A.resume().catch(()=>{});
+  if(!hush){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);hush=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hush.loop=true}
+  if(hush.paused)hush.play().catch(()=>{})}
+const src=[],gain=[],scr=[],buf=[];let t0=0,playing=false;
 export const clock=()=>A&&playing?A.currentTime-t0-(A.outputLatency||A.baseLatency||0):0;
 export const ready=()=>!!(buf[0]&&buf[1]);
 let bytes=null,fail=null;
 export const load=s=>{bytes=[s.a,s.b].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.arrayBuffer()}));bytes.forEach(p=>p.catch(e=>{fail=e}))};
 export const failed=()=>fail;
-export async function wake(){if(A){if(A.state!=='running')A.resume().catch(()=>{});return loaded}
-  const K=window.AudioContext||window.webkitAudioContext;A=new K;master=A.createGain();master.gain.value=.8;out=A.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(master);master.connect(A.destination);A.resume().catch(()=>{});
+export async function wake(){if(A){unlock();if(A.state!=='running')A.resume().catch(()=>{});return loaded}
+  const K=window.AudioContext||window.webkitAudioContext;A=new K;master=A.createGain();master.gain.value=.8;out=A.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(master);master.connect(A.destination);unlock();
   for(const i of[0,1]){gain[i]=A.createGain();gain[i].connect(out)}
   return loaded=Promise.all(bytes.map((p,i)=>p.then(b=>A.decodeAudioData(b)).then(b=>{buf[i]=b}))).then(()=>{for(const i of[0,1])scratcher(i)})}
 let loaded;
@@ -24,4 +30,4 @@ export function mix(fader,live,busy){if(!A||!gain[0])return;const t=A.currentTim
 export function blip(f,d=.08,v=.1,type='triangle',to){if(!A||A.state!=='running')return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)}
 export function crowd(v=.3,d=1.6){if(!A||A.state!=='running')return;const t=A.currentTime,n=A.sampleRate*d|0,b=A.createBuffer(1,n,A.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1300,t+d*.4);f.Q.value=.9;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.linearRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t)}
 // quiet while the browser tab is out of sight: the picture stops there too, so the song waits
-document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():A.resume()});
+document.addEventListener('visibilitychange',()=>{if(A)document.hidden?(A.suspend(),hush?.pause()):(A.resume(),unlock())});
