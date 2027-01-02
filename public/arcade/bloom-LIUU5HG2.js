@@ -1,4 +1,4 @@
-import{D as g,E as W,H as E,I as j,J as K,L as v,M as m,Q as X,d as y,f as D,g as N,h as O,i as C,j as z,k as L,l as I,m as Q,n as V,o as H,pa as Y,q as c,s as G,t as l,u as k,v as p,va as Z,x as T}from"./chunk-IB4RJFKX.js";var M={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
+import{D as g,E as W,H as E,I as j,J as K,L as v,M as m,Q as X,d as y,f as D,g as N,h as O,i as C,j as z,k as L,l as I,m as Q,n as V,o as H,q as c,qa as Y,s as G,t as l,u as k,v as p,wa as Z,x as T}from"./chunk-MWFHGRBJ.js";var M={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
 
 		varying vec2 vUv;
 
