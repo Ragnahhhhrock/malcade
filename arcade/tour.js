@@ -1,6 +1,6 @@
 // The moving views behind the home screen: a new one every 10 seconds, by turns a flight through the room and slow orbits of
 // two machines. The card says what is in view, and choosing it goes straight to that machine.
-import {HORNET,RAN,KAITAK,GAMES,isNew} from './games.js';import * as T from 'three';
+import {HORNET,RAN,KAITAK,DECKS,GAMES,isNew} from './games.js';import * as T from 'three';
 import {OWN,SITE} from './own.js';
 export const LONG=10;
 const CUT=.5,LENS=56;
@@ -36,7 +36,7 @@ ranairwing:RAN==='arcade'?['Take off from HMAS Melbourne, fly 13 short missions 
 projectx15:['Drop from a B-52, light the rocket and climb to the edge of space.','Stick, throttle and three buttons in a moving cockpit'],
 flykaitak:KAITAK==='arcade'?['Thread the rings over Kowloon, turn at the checkerboard and land on Runway 13.','Yoke and throttle in a moving cockpit']:['Fly the 1998 checkerboard approach into Hong Kong Kai Tak.','Yoke, throttle, gear and flaps in a moving cockpit'],
 striketris:['Team shooter where giant falling blocks rebuild the map.','A gun you slide to walk and turn to aim'],
-crossfaderhero:['Mix your own MP3s on two decks and headline a festival.','Two decks and a crossfader'],
+crossfaderhero:DECKS==='arcade'?['Tap, scratch and crossfade to keep a festival crowd dancing.','Two records and a crossfader']:['Mix your own MP3s on two decks and headline a festival.','Two decks and a crossfader'],
 lanparty1998:['A 1998 basement LAN party with DOOM, Quake and more.','Keyboard and mouse']};
 // Flights: where the camera goes and what it looks at, both as [x, height, z]
 export const FLIGHTS=[

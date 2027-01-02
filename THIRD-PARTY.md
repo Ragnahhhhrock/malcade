@@ -7,6 +7,7 @@ These parts keep their own licences.
 | three.js | `public/arcade/`, `public/cab/`, `graybox/lib/` | MIT | 2010-2024 three.js authors |
 | Pacifico | `public/fonts/`, `design/art/` | SIL Open Font License 1.1 | 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) |
 | Rubik | `public/fonts/`, `public/cab/` | SIL Open Font License 1.1 | 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) |
+| Chakra Petch | `cab/crossfaderhero/files/`, `public/cab/crossfaderhero/files/` | SIL Open Font License 1.1 | 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch) |
 | Chango | `design/art/` | SIL Open Font License 1.1 | 2011 Fontstage (info@fontstage.com), with Reserved Font Name "Chango" |
 | Space Grotesk | `design/art/` | SIL Open Font License 1.1 | 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) |
 | Kowloon aerial imagery and buildings | `cab/flykaitak/files/`, `public/cab/flykaitak/files/` | CSDI open data terms | Lands Department, HKSAR Government |
